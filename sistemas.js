@@ -75,10 +75,10 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  function atualizar(tempo){
   if(tempo-ultimo>700){fase=(fase+1)%24;ultimo=tempo;
    semaforos.children.forEach(g=>{g.userData.a.material=fase%8<4?vermelhoM:verdeM;g.userData.b.material=fase%8<4?verdeM:vermelhoM});
-   const ciclo=(Math.sin(tempo/120000*Math.PI*2)+1)/2,noite=ciclo<.2;luzes.forEach(l=>l.intensity=noite?1.1:0);
+   const ciclo=(Math.sin(tempo/120000*Math.PI*2)+1)/2,noite=ciclo<.2;const ciclo=(Math.sin(tempo/120000*Math.PI*2)+1)/2,noite=ciclo<.2;luzes.forEach(l=>l.intensity=noite?1.1:0);
   }
   if(tempo-ultimoCalculo>5000){calcular();ultimoCalculo=tempo}
  }
- construirInfraestrutura();calcular();
+ calcular();
  window.sistemasUrbanos={atualizar,calcular,indicadores:()=>indice};
 }
