@@ -2,7 +2,11 @@
 
 Mapa 3D de Lisboa no browser e um jogo simples de gestão da cidade.
 
-**Jogar:** https://andreddias.github.io/lisboa3d/
+**Disponível para jogar:**
+
+- [Jogar (presidente da câmara)](https://andreddias.github.io/lisboa3d/mapa.html?jogo)
+- [Ver Lisboa em 3D](https://andreddias.github.io/lisboa3d/mapa.html)
+- [Menu](https://andreddias.github.io/lisboa3d/)
 
 ## Ficheiros
 
