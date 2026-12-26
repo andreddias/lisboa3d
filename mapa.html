@@ -97,7 +97,7 @@ function atualizarAtores(dt){
   if(a.tempoParado>0){a.tempoParado=Math.max(0,a.tempoParado-dt);continue}
   if(a.ultimaParagem!==undefined&&Math.abs(a.ultimaParagem-d)>22)a.ultimaParagem=undefined;
   const congestionamento=window.sistemasUrbanos?.indicadores?.().congestionamento||0;
-  const fatorTransito=Math.max(.35,1-congestionamento/160);
+  const fatorTransito=a.tipo==="carro"?Math.max(.35,1-congestionamento/160):1;
   a.distancia+=dt*a.velocidade*fatorTransito*(cruzamento!==undefined ? .22 : 1);
   let k=0;while(k<a.acumulado.length-2&&a.acumulado[k+1]<d)k++;
   const p=a.pontos[k],q=a.pontos[k+1],seg=Math.max(.001,a.acumulado[k+1]-a.acumulado[k]),t=(d-a.acumulado[k])/seg;
