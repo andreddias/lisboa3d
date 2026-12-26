@@ -67,8 +67,7 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  }
  function atualizar(tempo){
   if(tempo-ultimo>700){fase=(fase+1)%24;ultimo=tempo;
-   const noite=fase<6||fase>=20,cor= noite?vermelhoM:verdeM;
-   semaforos.children.forEach(g=>{g.userData.a.material=noite?vermelhoM:(fase%8<4?vermelhoM:amareloM);g.userData.b.material=noite?vermelhoM:(fase%8<4?amareloM:verdeM)});
+   semaforos.children.forEach(g=>{g.userData.a.material=fase%8<4?vermelhoM:verdeM;g.userData.b.material=fase%8<4?verdeM:vermelhoM});
    luzes.forEach(l=>l.intensity=noite?1.1:0);
   }
   if(tempo-ultimoCalculo>5000){calcular();ultimoCalculo=tempo}
