@@ -24,21 +24,82 @@ const zona=t=>t>0&&t<4,livre=i=>!agua[i]&&!verde[i]&&!via[i]&&!exist[i]&&!T[i];
 function viz(i,r,f){const x=i%L,y=i/L|0;let n=0;for(let b=Math.max(0,y-r);b<=Math.min(L-1,y+r);b++)for(let a=Math.max(0,x-r);a<=Math.min(L-1,x+r);a++)if(f(b*L+a))n++;return n}
 // desenho
 const caixa=new THREE.BoxGeometry(1,1,1),mats={},mat=k=>mats[k]||(mats[k]=new THREE.MeshLambertMaterial({color:k})),objs=new Map();
-function desenhar(i){if(objs.has(i)){S.remove(objs.get(i));objs.delete(i)}const t=T[i];if(!t)return;
+function desenhar(i){
+ if(objs.has(i)){S.remove(objs.get(i));objs.delete(i)}
+ const t=T[i];if(!t)return;
  const g=new THREE.Group(),x=cx(i),y=cy(i),z=alt(x,y);
  const bl=(dx,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+h/2,-y+dz);m.castShadow=m.receiveShadow=true;g.add(m)};
- bl(0,0,60,2,60,cores[t]);
- if(zona(t)&&nv[i]){const h=[9,22,55][nv[i]-1];for(const[a,b]of[[-15,-15],[15,-15],[-15,15],[15,15]]){bl(a,b,20,h,18,t==2?0x7fa6c4:t==3?0x9a9da0:0xf3e6cc);bl(a,b,22,3,20,0);g.children.at(-1).material=mat(t==1?0xb8502f:0x6b7178);g.children.at(-1).position.y=z+h+1.5}}
- if(t>4&&t!=7){bl(0,0,36,18,28,0xf0ece2);bl(18,18,8,45,8,cores[t])}
- if(t==7)for(const[a,b]of[[-16,-16],[14,-8],[-6,15],[18,18]])bl(a,b,12,14,12,0x2f6b2a);
- S.add(g);objs.set(i,g)}
+ const detalhe=(dx,altura,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+altura,-y+dz);g.add(m)};
+ if(t===4){
+  const vizinha=j=>j>=0&&j<N&&(via[j]||T[j]===4);
+  const esq=i%L?i-1:-1,dir=i%L<L-1?i+1:-1,cima=i-L,baixo=i+L;
+  const E=vizinha(esq),D=vizinha(dir),C=vizinha(cima),B=vizinha(baixo);
+  bl(0,0,18,1.3,18,0x34383b);
+  if(E)bl(-20,0,28,1.3,18,0x34383b);
+  if(D)bl(20,0,28,1.3,18,0x34383b);
+  if(C)bl(0,-20,18,1.3,28,0x34383b);
+  if(B)bl(0,20,18,1.3,28,0x34383b);
+  if(E||D)for(const dz of[-20,0,20])bl(0,dz,1,0.18,7,0xe8d78b);
+  if(C||B)for(const dx of[-20,0,20])bl(dx,0,7,0.18,1,0xe8d78b);
+  // passeios nas margens da estrada
+  if(E||D){bl(0,-11,64,.55,2,0xaaa79f);bl(0,11,64,.55,2,0xaaa79f)}
+  if(C||B){bl(-11,0,2,.55,64,0xaaa79f);bl(11,0,2,.55,64,0xaaa79f)}
+ }else if(zona(t)&&nv[i]){
+  const nivel=nv[i],h=[12,25,43][nivel-1];
+  if(t===3){
+   bl(0,0,42,h*.55,34, nivel===1?0x999b98:nivel===2?0x858b8c:0x747c80);
+   bl(0,0,44,1.5,36,0x5c6265);
+   bl(15,-9,5, h*.9,5,0x777d80);
+   if(nivel>1)bl(-13,10,7,h*.72,7,0x85898a);
+   if(nivel===3){bl(15,-9,3,7,3,0x9b3b2e);detalhe(15,h*.72,-9,2,2,2,0xe4a05b)}
+  }else{
+   const corpo=t===1?(nivel===1?0xe9d9bd:nivel===2?0xd9c8a9:0xc9b99d):(nivel===1?0x83a9c2:nivel===2?0x648eae:0x426f91);
+   bl(0,0,nivel===1?29:34,h,nivel===1?27:30,corpo);
+   bl(0,0,nivel===1?31:36,1.2,nivel===1?29:32,t===1?0x9d573b:0x344e63);
+   const pisos=nivel===1?3:nivel===2?6:10;
+   for(let p=0;p<pisos;p++){
+    const yy=3+p*(h/pisos);
+    for(const dx of[-10,0,10])detalhe(dx,yy,-14,4,1.5,.7,t===1?0x52616a:0xc8e5f4);
+    if(t===1&&nivel>1)detalhe(0,yy-1,-16,24,.6,3,0xb6a58e);
+   }
+   if(nivel===3){bl(-10,h+1,9,2,9,0x77736b);bl(10,h+1,9,2,9,0x77736b)}
+  }
+ }else if(t>4&&t!==7){
+  const h=t===5?34:t===6?22:t===8||t===9?20:t===10?16:t===11?28:18;
+  bl(0,0,38,h,32,cores[t]);
+  bl(0,0,40,1.5,34,0xddd8cc);
+  bl(0,-17,8,h+5,8,cores[t]);
+  if(t===5){bl(0,-17,5,12,5,0x777b80);detalhe(0,h+9,-17,3,2,3,0xffd166)}
+  if(t===6){bl(13,10,12,9,12,0x4c9da6)}
+  if(t===9){bl(0,0,5,28,5,0xd9d9d9)}
+ }else if(t===7){
+  bl(0,0,60,1,60,0x356d38);
+  for(const[a,b]of[[-16,-16],[14,-8],[-6,15],[18,18]]){bl(a,b,12,14,12,0x2f6b2a);bl(a,b,3,2,3,0x6d9d45)}
+ }else{
+  bl(0,0,60,2,60,cores[t]||0x777777);
+ }
+ S.add(g);objs.set(i,g);
+}
+function redesenharVizinhos(i){
+ for(const j of[i%L?i-1:-1,i%L<L-1?i+1:-1,i-L,i+L])if(j>=0&&j<N&&(T[j]===4))desenhar(j);
+}
 function gravar(){const q=[];T.forEach((t,i)=>{if(t)q.push([i,t,nv[i]])});localStorage.setItem(CHAVE,JSON.stringify({din,divida,taxa,mes,q}))}
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){({din,divida,taxa,mes}=s);for(const[i,t,n]of s.q){T[i]=t;nv[i]=n;desenhar(i)}}}catch(e){msg="Não consegui ler a cidade gravada."}
-function construir(i){if(i<0)return;
- if(ferr==13){if(T[i]){T[i]=nv[i]=0;desenhar(i)}else return}
- else{const pode=ferr==4?!agua[i]&&!via[i]&&!T[i]:livre(i);if(!pode){msg=agua[i]?"Isso é água.":"Este quadrado já está ocupado.";return painel()}
-  if(din<preco[ferr]){msg="Sem dinheiro.";return painel()}din-=preco[ferr];T[i]=ferr;nv[i]=0;desenhar(i)}
- gravar();painel()}
+function construir(i,silencioso=false){if(i<0)return false;
+ if(ferr===13){
+  if(!T[i]){msg=exist[i]||via[i]?"Não podes demolir edifícios ou ruas originais do mapa.":"Não há construção tua neste terreno.";if(!silencioso)painel();return false}
+  const tipo=T[i];din+=Math.floor((preco[tipo]||0)*.25);T[i]=nv[i]=0;desenhar(i);redesenharVizinhos(i);
+  msg=tipo===4?"Estrada removida. Recebeste 25% do custo de construção.":"Construção demolida. Recebeste 25% do custo de construção.";
+ }else{
+  const pode=ferr===4?!agua[i]&&!via[i]&&!T[i]&&!exist[i]:livre(i);
+  if(!pode){msg=agua[i]?"Não podes construir na água.":exist[i]?"Este terreno já tem um edifício do mapa.":via[i]?"Já existe uma rua neste local.":"Este terreno já está ocupado.";if(!silencioso)painel();return false}
+  if(din<preco[ferr]){msg="Dinheiro insuficiente.";if(!silencioso)painel();return false}
+  din-=preco[ferr];T[i]=ferr;nv[i]=0;desenhar(i);if(ferr===4)redesenharVizinhos(i);
+  msg=ferr===4?"Estrada construída. Continua a arrastar para prolongá-la.":`Construíste: ${nomes[ferr]}.`;
+ }
+ if(!silencioso){gravar();painel()}
+ return true;
+}
 function propagar(fonte,tem){tem.fill(0);let c=2000;const f=[];for(let i=0;i<N;i++){if(T[i]==fonte)c+=3000;if(T[i]==fonte||exist[i]){tem[i]=1;f.push(i)}}
  for(let k=0;k<f.length;k++){const i=f[k];for(const j of[i%L?i-1:-1,i%L<L-1?i+1:-1,i-L,i+L]){if(j<0||j>=N||tem[j]||(!T[j]&&!via[j]))continue;
   if(zona(T[j])&&nv[j]){const g=cap[T[j]-1][nv[j]-1];if(g>c)continue;c-=g}tem[j]=1;f.push(j)}}}
@@ -58,11 +119,18 @@ function passarMes(){mes++;propagar(5,luz);propagar(6,cano);contas();let semE=0,
   if(viz(i,12,j=>T[j]==9))msg="Os bombeiros apagaram um incêndio.";else{nv[i]=0;desenhar(i);msg="Incêndio! Perdeste um edifício. Faltam bombeiros."}}}
  gravar();painel()}
 // interface
-const css=document.createElement("style");css.textContent="#i{display:none}#hud,#fer{position:fixed;left:8px;right:8px;background:#fffe;color:#123;border-radius:10px;padding:8px}#hud{top:52px;right:auto;max-width:calc(100% - 32px)}#fer{bottom:8px;display:flex;flex-wrap:wrap;gap:4px}#fer button,#hud button{border:1px solid #9ab;padding:4px 8px;margin:2px}#fer button.on{background:#2f74e8;color:#fff}";document.head.appendChild(css);
+const css=document.createElement("style");css.textContent="#i{display:none}#hud,#fer{position:fixed;left:8px;right:8px;background:#fffe;color:#123;border-radius:10px;padding:8px;z-index:10}#hud{top:52px;right:auto;max-width:calc(100% - 32px)}#fer{bottom:8px;display:flex;flex-wrap:wrap;gap:4px}#fer button,#hud button{border:1px solid #9ab;padding:4px 8px;margin:2px}#fer button.on{background:#2f74e8;color:#fff}#ajuda{position:fixed;inset:0;z-index:30;background:#10202cdd;display:none;place-items:center;padding:16px;box-sizing:border-box}#ajuda .painel{width:min(620px,100%);max-height:85vh;overflow:auto;background:#fff;color:#172b3a;border-radius:14px;padding:20px;box-sizing:border-box;box-shadow:0 12px 50px #0008}#ajuda h2{margin:0 0 8px}#ajuda h3{margin:16px 0 5px}#ajuda p{margin:6px 0}#ajuda button{border:0;border-radius:8px;background:#2167a5;color:#fff;padding:10px 16px;font:inherit;cursor:pointer}";document.head.appendChild(css);
 const hud=document.createElement("div"),fer=document.createElement("div");hud.id="hud";fer.id="fer";document.body.append(hud,fer);
 hud.innerHTML='<div id="e"></div><div id="av"></div>';
+const ajuda=document.createElement("div");ajuda.id="ajuda";ajuda.innerHTML='<div class="painel"><h2>Bem-vindo a Lisboa 3D</h2><p>És o presidente da câmara. Planeia a cidade, cria zonas e mantém os serviços a funcionar.</p><h3>Controlos do mapa</h3><p><b>WASD ou setas:</b> andar / deslocar a vista.</p><p><b>Shift:</b> correr no modo Andar na rua.</p><p><b>Arrastar com o botão esquerdo:</b> olhar à volta. Com uma ferramenta de construção selecionada, arrasta para construir.</p><p><b>Botão direito:</b> mover o mapa. <b>Roda do rato:</b> aproximar ou afastar.</p><p><b>Q / E:</b> rodar a câmara.</p><h3>Construir a cidade</h3><p>Escolhe uma ferramenta na barra inferior e clica no terreno. Para fazer estradas, seleciona Estrada e arrasta o rato para desenhar um percurso contínuo.</p><p>As zonas residenciais, comerciais e industriais precisam de acesso a estradas, eletricidade e água para crescer. Os edifícios evoluem até três níveis quando têm condições e procura.</p><h3>Gerir e demolir</h3><p>Consulta população, empregos, saldo mensal e procura no painel superior. Ajusta os impostos ou pede um empréstimo se precisares de dinheiro.</p><p>Seleciona <b>Demolir</b> e clica numa construção tua para a remover. Recebes de volta 25% do custo. Edifícios e ruas originais de Lisboa não podem ser demolidos.</p><p>A cidade é guardada automaticamente neste navegador. Usa <b>Nova cidade</b> apenas se quiseres apagar o teu progresso.</p><button id="fecharAjuda">Começar a jogar</button></div>';
+document.body.appendChild(ajuda);
+const abrirAjuda=()=>{ajuda.style.display="grid"};
+const fecharAjuda=()=>{ajuda.style.display="none";localStorage.setItem("lisboa3d-ajuda-v1","1")};
+ajuda.querySelector("#fecharAjuda").onclick=fecharAjuda;
+if(!localStorage.getItem("lisboa3d-ajuda-v1"))abrirAjuda();
 const bt=(pai,n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{f(b);b.blur();painel()};pai.appendChild(b);return b};
 nomes.forEach((n,k)=>bt(fer,preco[k]?`${n} ${preco[k]}€`:n,()=>{ferr=k;window.pintar=k>0;cursor.visible=false}));
+bt(hud,"Dicas / Controlos",abrirAjuda);
 bt(hud,"Imposto −",()=>taxa=Math.max(0,taxa-1));bt(hud,"Imposto +",()=>taxa=Math.min(20,taxa+1));
 bt(hud,"Empréstimo 50k",()=>{din+=50000;divida+=50000});
 bt(hud,"Terreno livre",()=>{let m=-1,d=1e18;for(let i=0;i<N;i++){const q=(cx(i)-alvo.x)**2+(cy(i)+alvo.z)**2;if(q<d&&q>300**2&&livre(i)&&viz(i,2,livre)>18){d=q;m=i}}if(m>=0){alvo.set(cx(m),0,-cy(m));perto(600)}});
@@ -75,9 +143,23 @@ const cursor=new THREE.Mesh(caixa,new THREE.MeshBasicMaterial({transparent:true,
 const raio=new THREE.Raycaster();
 function apontar(ev){raio.setFromCamera({x:ev.clientX/innerWidth*2-1,y:1-ev.clientY/innerHeight*2},cam);const p=raio.ray.origin.clone();
  for(let k=0;k<4000;k++){p.addScaledVector(raio.ray.direction,6);if(p.y<=Math.max(0,alt(p.x,-p.z)))return idx(p.x,-p.z)}return -1}
-function sobre(ev){if(!ferr)return;const i=apontar(ev);cursor.visible=i>=0;if(i<0)return;cursor.position.set(cx(i),alt(cx(i),cy(i))+4,-cy(i));
- cursor.material.color.set((ferr==13?T[i]:ferr==4?!agua[i]&&!via[i]&&!T[i]:livre(i))?0x22ff55:0xff3322);if(ev.buttons&1)construir(i)}
-c.addEventListener("pointermove",sobre);c.addEventListener("pointerdown",ev=>{if(ev.button==0)sobre(ev)});
+let ultimoPintado=-1;
+function sobre(ev){
+ if(!ferr)return;
+ const i=apontar(ev);cursor.visible=i>=0;if(i<0){if(!(ev.buttons&1))ultimoPintado=-1;return}
+ cursor.position.set(cx(i),alt(cx(i),cy(i))+4,-cy(i));
+ cursor.material.color.set((ferr===13?T[i]:ferr===4?!agua[i]&&!via[i]&&!T[i]&&!exist[i]:livre(i))?0x22ff55:0xff3322);
+ if(ev.buttons&1){
+  if(ferr===4&&ultimoPintado>=0&&ultimoPintado!==i){
+   const x0=ultimoPintado%L,y0=ultimoPintado/L|0,x1=i%L,y1=i/L|0;
+   let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy,x=x0,y=y0,alterou=false;
+   for(;;){const j=y*L+x;if(construir(j,true))alterou=true;if(x===x1&&y===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}
+   if(alterou){gravar();painel()}
+  }else construir(i);
+  ultimoPintado=i;
+ }else ultimoPintado=-1;
+}
+c.addEventListener("pointermove",sobre);c.addEventListener("pointerdown",ev=>{if(ev.button===0){ultimoPintado=-1;sobre(ev)}});c.addEventListener("pointerup",()=>ultimoPintado=-1);c.addEventListener("pointercancel",()=>ultimoPintado=-1);
 painel();setInterval(passarMes,3000);
 window.jogo={livres:()=>{let n=0;for(let i=0;i<N;i++)n+=livre(i);return n},ferramenta:k=>fer.children[k].click()};
 }
