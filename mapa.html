@@ -9,8 +9,9 @@ const passo=(v,txt)=>{lp.value=v;if(txt)lt.textContent=txt};
 async function relevo(){const r=await fetch("dados/heightmap.r16");if(!r.ok)throw new Error("falta dados/heightmap.r16");
  const b=new Uint8Array(33570818),leitor=r.body.getReader();let n=0;
  for(;;){const{done,value}=await leitor.read();if(done)break;b.set(value,n);n+=value.length;passo(n/b.length*65,"A carregar o relevo…")}return b.buffer}
-const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const mobile=matchMedia("(max-width: 700px)").matches||(navigator.hardwareConcurrency||8)<=4;
+const R=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:"high-performance"});R.setPixelRatio(Math.min(devicePixelRatio,mobile?1:1.5));
+R.shadowMap.enabled=!mobile;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
 const S=new THREE.Scene(),ceu=0xb9d4ea,ceuDia=new THREE.Color(ceu),ceuNoite=new THREE.Color(0x101a30);S.background=ceuDia.clone();S.fog=new THREE.Fog(ceu,900,4500);
 const cam=new THREE.PerspectiveCamera(55,1,1,30000);
 const ambiente=new THREE.HemisphereLight(0xdcecff,0x8a745c,.7);S.add(ambiente);
@@ -28,7 +29,8 @@ for(let i=0;i<p.length;i+=4){const c=p[i+2]>127?[70,105,130]:p[i+1]>127?[104,138
 g.putImageData(d,0,0);const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;
 passo(75,"A construir o terreno…");await new Promise(r=>setTimeout(r,30));
 const chaoM=new THREE.MeshLambertMaterial({map:tex});
-for(let a=0;a<8;a++)for(let b=0;b<8;b++){const geo=new THREE.PlaneGeometry(2048,2048,256,256);geo.rotateX(-Math.PI/2);
+const segmentosTerreno=mobile?128:256;
+for(let a=0;a<8;a++)for(let b=0;b<8;b++){const geo=new THREE.PlaneGeometry(2048,2048,segmentosTerreno,segmentosTerreno);geo.rotateX(-Math.PI/2);
  const q=geo.attributes.position,uv=geo.attributes.uv,cx=-8192+a*2048+1024,cz=-8192+b*2048+1024;
  for(let k=0;k<q.count;k++){const x=q.getX(k)+cx,z=q.getZ(k)+cz;q.setXYZ(k,x,alt(x,-z),z);uv.setXY(k,(x+8192)/16384,(8192-z)/16384)}
  geo.computeVertexNormals();const m=new THREE.Mesh(geo,chaoM);m.receiveShadow=true;S.add(m)}
@@ -83,7 +85,15 @@ function atualizarAtores(dt){
   a.tempo+=dt;
   let d=(a.fase+a.distancia)%(a.comprimento*2);if(d>a.comprimento)d=a.comprimento*2-d;
   const cruzamento=a.tipo==="carro"?a.paragens.find(p=>Math.abs(p-d)<9):undefined;
-  if(cruzamento!==undefined&&a.ultimaParagem!==cruzamento&&!a.tempoParado){a.ultimaParagem=cruzamento;a.tempoParado=.45}
+  if(cruzamento!==undefined&&!a.tempoParado){
+   let j=0;while(j<a.acumulado.length-2&&a.acumulado[j+1]<cruzamento)j++;
+   const p0=a.pontos[j],p1=a.pontos[j+1],seg=Math.max(.001,a.acumulado[j+1]-a.acumulado[j]);
+   const t0=(cruzamento-a.acumulado[j])/seg;
+   const sx=p0[0]+(p1[0]-p0[0])*t0,sy=p0[1]+(p1[1]-p0[1])*t0;
+   const verde=window.sistemasUrbanos?.sinalAberto?.(sx,sy);
+   if(verde===false)a.tempoParado=.2;
+   else if(a.ultimaParagem!==cruzamento){a.ultimaParagem=cruzamento;a.tempoParado=.12}
+  }
   if(a.tempoParado>0){a.tempoParado=Math.max(0,a.tempoParado-dt);continue}
   if(a.ultimaParagem!==undefined&&Math.abs(a.ultimaParagem-d)>22)a.ultimaParagem=undefined;
   a.distancia+=dt*a.velocidade*(cruzamento!==undefined ? .22 : 1);

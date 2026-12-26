@@ -79,7 +79,7 @@ Os percursos, paragens e estações são filtrados para a área coberta pelo map
 ### Simulação
 
 - Autocarros, elétricos, composições de metro e comboios são representados sobre os percursos geográficos importados.
-- A circulação rodoviária do mapa percorre sequências de ruas ligadas; os veículos abrandam nos cruzamentos.
+- A circulação rodoviária do mapa percorre sequências de ruas ligadas; no modo de jogo, os carros consultam os semáforos simulados próximos e aguardam quando estão vermelhos. A sinalização é uma simulação local, não uma reprodução dos ciclos reais da cidade.
 - Semáforos visuais são colocados em cruzamentos da rede viária.
 - O ciclo de dia/noite altera a iluminação ambiente, acende postes e ilumina as janelas dos edifícios.
 - O painel urbano calcula satisfação, qualidade de vida, acesso rodoviário, eletricidade, água, saúde, segurança, poluição, criminalidade e congestionamento estimado.
@@ -102,3 +102,14 @@ Os percursos, paragens e estações são filtrados para a área coberta pelo map
 - Município de Lisboa — [Dados Abertos](https://dados.cm-lisboa.pt/) (datasets geográficos CC0).
 
 Os feeds são descarregados pelo utilizador no primeiro arranque e guardados localmente; os ficheiros ZIP não são redistribuídos pelo repositório.
+
+
+## Melhorias técnicas (fase 1)
+
+- O importador GTFS valida os percursos, modos e coordenadas antes de substituir o ficheiro publicado. Se os dados novos forem inválidos, conserva a última rede válida.
+- O workflow executa testes unitários de GTFS antes da importação e publicação.
+- Em ecrãs pequenos ou dispositivos com poucos núcleos, o mapa reduz a resolução interna, desativa sombras dinâmicas e usa uma malha de terreno menos densa para melhorar a fluidez.
+
+### Próximas fases da simulação urbana
+
+A evolução para um gémeo digital urbano será incremental. As próximas fases previstas são: horários e frequências GTFS nos veículos; circulação rodoviária com semáforos e encaminhamento pela rede; procura e deslocações de habitantes; indicadores urbanos alimentados por fontes identificadas; meteorologia e eventos. Até essas fases serem implementadas, os elementos correspondentes continuam a ser aproximações visuais ou indicadores de jogo, não dados operacionais em tempo real.
