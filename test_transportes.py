@@ -28,7 +28,7 @@ class TestLeituraStreaming(unittest.TestCase):
     def test_leitura_csv_em_streaming(self):
         memoria = io.BytesIO()
         with zipfile.ZipFile(memoria, "w") as arquivo:
-            arquivo.writestr("tiny.txt", "stop_id,stop_name\n1,Teste\n")
+            arquivo.writestr("tiny.txt", "stop_id,stop_name" + chr(10) + "1,Teste" + chr(10))
         memoria.seek(0)
         with zipfile.ZipFile(memoria) as arquivo:
             self.assertEqual(
