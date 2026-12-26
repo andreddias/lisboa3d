@@ -33,7 +33,7 @@ Abre em http://localhost:8000.
 - **Roda do rato:** aproximar ou afastar
 - **Q / E:** rodar a câmara
 - **Pausar / Retomar:** interrompe ou retoma a evolução mensal.
-- **Velocidade ×1 / ×2 / ×4:** controla o ritmo da simulação.
+- **Velocidade ×1 / ×2 / ×4:** ×1 = 30 segundos por mês (6 minutos por ano), ×2 = 15 segundos por mês (3 minutos por ano), ×4 = 7,5 segundos por mês (1,5 minutos por ano).
 - **Guardar:** grava imediatamente a cidade neste navegador.
 
 No primeiro acesso ao jogo é apresentado um guia com instruções de construção, gestão e demolição. O botão **Dicas / Controlos** permite voltar a abri-lo. A barra de ferramentas do mapa pode ser deslocada horizontalmente em ecrãs pequenos. O modo de jogo é exclusivo para PC: ao selecionar **Jogar** num telemóvel, é apresentada uma mensagem a recomendar computador com rato e teclado, sem iniciar a simulação pesada. O mapa de Lisboa em 3D continua disponível em telemóveis.
@@ -77,9 +77,12 @@ Ao iniciar o projeto com `python lisboa.py`, o programa atualiza automaticamente
 - **Fertagus:** serviço ferroviário da Ponte 25 de Abril, com as estações e percursos do feed GTFS do operador.
 - **Carris Metropolitana:** carreiras e paragens metropolitanas a partir do feed GTFS oficial.
 
-Os percursos, paragens e estações são filtrados para a área coberta pelo mapa e convertidos para o sistema de coordenadas local de Lisboa 3D. A camada pode ser ligada/desligada pelo botão **Transportes**. As estações mantêm as coordenadas fornecidas pelos feeds, não são colocadas manualmente.
+Os percursos, paragens e estações são filtrados para a área coberta pelo mapa e convertidos para o sistema de coordenadas local de Lisboa 3D. A camada pode ser ligada/desligada pelo botão **Transportes**. Existem filtros independentes para autocarros, elétricos, metro e comboios. As paragens e estações são selecionáveis para consultar nome, operador e modo, quando estes dados existem no feed. As estações mantêm as coordenadas fornecidas pelos feeds, não são colocadas manualmente.
 
 ### Simulação
+
+- No mapa de exploração, carros e peões podem ser ocultados independentemente; o ciclo visual dia/noite pode ser pausado. O painel Mobilidade resume dados GTFS e o estado dos mosaicos carregados.
+- No modo de jogo, semáforos, iluminação e agentes pendulares têm controlos de visibilidade independentes no painel urbano.
 
 - Autocarros, elétricos, composições de metro e comboios são representados sobre os percursos geográficos importados.
 - A circulação rodoviária do mapa percorre sequências de ruas ligadas; no modo de jogo, os carros consultam os semáforos simulados próximos e aguardam quando estão vermelhos. A sinalização é uma simulação local, não uma reprodução dos ciclos reais da cidade.
@@ -132,3 +135,8 @@ A evolução para um gémeo digital urbano será incremental. As próximas fases
 
 ### Compatibilidade do modo de jogo
 O modo de gestão da cidade é destinado a computadores (rato e teclado). Em telemóveis, a opção **Jogar** apresenta uma mensagem explicativa e permite regressar ao menu ou continuar a explorar apenas o mapa 3D. Esta proteção é apresentada antes do carregamento do terreno e dos recursos da simulação.
+
+
+## Ritmo da simulação e controlos de mobilidade
+
+A simulação mensal usa 30 segundos por mês em ×1, 15 segundos em ×2 e 7,5 segundos em ×4. Pausar suspende o relógio sem acumular tempo em segundo plano. O HUD apresenta mês e ano. No mapa de exploração, os filtros GTFS, a seleção de paragens, os controlos de carros/peões e o ciclo dia/noite são independentes. No modo de jogo, semáforos, iluminação e agentes pendulares podem ser ocultados individualmente. As métricas e atores são aproximações demonstrativas, não dados operacionais em tempo real.
