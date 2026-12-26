@@ -39,6 +39,11 @@ No primeiro acesso ao jogo é apresentado um guia com instruções de construç�
 
 - As estradas podem ser desenhadas continuamente ao arrastar o rato; os segmentos ligam-se e formam cruzamentos.
 - Os edifícios residenciais, comerciais e industriais evoluem até três níveis, com aparência e altura diferentes.
+- A ferramenta **Novo bairro** cria um quarteirão misto de habitação, comércio e ruas em terreno livre, incluindo zonas periféricas.
+- **Parque** pode ser construído também em áreas verdes existentes, para criar novos espaços públicos.
+- **Requalificar** recupera e eleva um edifício da cidade do jogador, mediante pagamento.
+- **Ponte** permite construir troços elevados sobre água; liga as margens com estradas.
+- **Zona ribeirinha** cria desenvolvimento residencial/comercial junto à água, com valorização adicional.
 - A ferramenta **Demolir** remove construções feitas pelo jogador e devolve 25% do respetivo custo. Os edifícios e arruamentos originais do mapa não podem ser demolidos.
 
 ## Jogo
