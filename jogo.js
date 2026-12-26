@@ -168,6 +168,10 @@ ajuda.querySelector("#fecharAjuda").onclick=fecharAjuda;
 if(!localStorage.getItem("lisboa3d-ajuda-v1"))abrirAjuda();
 const bt=(pai,n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{f(b);b.blur();painel()};pai.appendChild(b);return b};
 nomes.forEach((n,k)=>bt(fer,preco[k]?`${n} ${preco[k]}€`:n,()=>{ferr=k;window.pintar=k>0;cursor.visible=false}));
+const categorias=document.createElement("div");categorias.id="categorias-jogo";categorias.style.cssText="position:fixed;left:8px;bottom:70px;z-index:10;display:flex;gap:5px;max-width:calc(100vw - 16px);overflow-x:auto;padding:5px;border-radius:10px;background:#fffffff0;box-shadow:0 2px 10px #0002";
+const gruposFerramentas={Todas:nomes.map((_,k)=>k),Construção:[1,2,3,4,14,15,16,17],Serviços:[5,6,7,8,9,10,11,12],Gestão:[0,13]};
+for(const [nome,indices] of Object.entries(gruposFerramentas)){const b=document.createElement("button");b.textContent=nome;b.style.cssText="border:1px solid #9ab;border-radius:8px;padding:7px 10px;min-height:36px;background:#fff;color:#123;white-space:nowrap";b.onclick=()=>{[...fer.children].forEach((el,k)=>el.hidden=!indices.includes(k));[...categorias.children].forEach(x=>x.style.background="#fff");b.style.background="#dceaf5"};categorias.appendChild(b)}
+document.body.appendChild(categorias);categorias.children[0].click();
 bt(hud,"Dicas / Controlos",abrirAjuda);
 bt(hud,"Imposto −",()=>taxa=Math.max(0,taxa-1));bt(hud,"Imposto +",()=>taxa=Math.min(20,taxa+1));
 bt(hud,"Empréstimo 50k",()=>{din+=50000;divida+=50000});
