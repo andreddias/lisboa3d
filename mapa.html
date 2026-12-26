@@ -242,8 +242,8 @@ function atualizarTransportes(dt){
 const vivos=new Map();let ocupado=false,total=0;
 async function mosaicos(){if(ocupado)return;const ci=Math.floor((alvo.x+8192)/1024),cj=Math.floor((-alvo.z+8192)/1024),r=dist<900?2:3,quer=[];
  for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++)if(i>=0&&j>=0&&i<16&&j<16)quer.push([Math.hypot(i-ci,j-cj),i+"_"+j]);
- for(const[k,m]of vivos)if(!quer.some(q=>q[1]===k)){if(m){S.remove(m);m.children.forEach(o=>o.geometry.dispose())}vivos.delete(k)}
- camadasSinaisMapa.splice(0,camadasSinaisMapa.length,...camadasSinaisMapa.filter(g=>g.parent));camadasLuzesMapa.splice(0,camadasLuzesMapa.length,...camadasLuzesMapa.filter(g=>g.parent));sinaisMapa.splice(0,sinaisMapa.length,...sinaisMapa.filter(s=>s.root.parent));lampasMapa.splice(0,lampasMapa.length,...lampasMapa.filter(x=>x.root.parent));
+ for(const[k,m]of vivos)if(!quer.some(q=>q[1]===k)){if(m){S.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}vivos.delete(k)}
+ camadasSinaisMapa.splice(0,camadasSinaisMapa.length,...camadasSinaisMapa.filter(g=>g.parent?.parent));camadasLuzesMapa.splice(0,camadasLuzesMapa.length,...camadasLuzesMapa.filter(g=>g.parent?.parent));sinaisMapa.splice(0,sinaisMapa.length,...sinaisMapa.filter(s=>s.root.parent?.parent));lampasMapa.splice(0,lampasMapa.length,...lampasMapa.filter(x=>x.root.parent?.parent));
  const falta=quer.sort((a,b)=>a[0]-b[0]).find(q=>!vivos.has(q[1]));if(!falta)return;ocupado=true;
  try{const res=await fetch(`dados/m_${falta[1]}.json`);vivos.set(falta[1],res.ok?construir(await res.json()):null)}catch(e){console.error(e);vivos.set(falta[1],null)}ocupado=false}
 // ponte e Cristo Rei (o resto dos monumentos vem das plantas do OpenStreetMap)
