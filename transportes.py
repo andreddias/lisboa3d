@@ -95,6 +95,15 @@ def tabela(z, nome):
     texto = raw.decode("utf-8-sig", errors="replace")
     return list(csv.DictReader(io.StringIO(texto)))
 
+def linhas(z, nome):
+    """Lê tabelas GTFS grandes em streaming para evitar listas enormes em memória."""
+    try:
+        ficheiro = z.open(nome)
+    except KeyError:
+        return
+    with ficheiro, io.TextIOWrapper(ficheiro, encoding="utf-8-sig", errors="replace", newline="") as texto:
+        yield from csv.DictReader(texto)
+
 def modo_gtfs(valor):
     """Normaliza route_type GTFS standard e os códigos alargados TPEG."""
     try:
@@ -176,8 +185,15 @@ def importar():
                         raise ValueError("O GTFS não indica viagens em serviço para a data atual.")
                 modos_viagem = {trip.get("trip_id", ""): rotas[trip.get("route_id", "")]["mode"]
                     for trip in viagens if trip.get("route_id", "") in rotas}
+                viagens_por_rota = {}
+                for trip in viagens:
+                    rid = trip.get("route_id", "")
+                    if rid in rotas:
+                        viagens_por_rota[rid] = viagens_por_rota.get(rid, 0) + 1
+                for rid, info in rotas.items():
+                    info["trips_per_day"] = viagens_por_rota.get(rid, 0)
                 modos_paragem = {}
-                for passagem in tabela(z, "stop_times.txt"):
+                for passagem in linhas(z, "stop_times.txt"):
                     modo = modos_viagem.get(passagem.get("trip_id", ""))
                     if modo:
                         modos_paragem.setdefault(passagem.get("stop_id", ""), set()).add(modo)
@@ -188,7 +204,7 @@ def importar():
                         key = (rid, trip.get("direction_id", "0"))
                         shape_por_rota.setdefault(key, sid)
                 formas = {}
-                for p in tabela(z, "shapes.txt"):
+                for p in linhas(z, "shapes.txt"):
                     sid = p.get("shape_id", "")
                     try:
                         lat, lon = float(p["shape_pt_lat"]), float(p["shape_pt_lon"])

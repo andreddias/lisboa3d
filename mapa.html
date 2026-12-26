@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Lisboa 3D</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;overflow:hidden;font:14px system-ui}#m{position:fixed;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
-button,#i{background:#fffd;color:#123;border:0;border-radius:7px;padding:6px 10px;font:inherit}#i{position:fixed;bottom:8px;left:8px;font-size:12px}</style>
+button,#i{background:#fffd;color:#123;border:0;border-radius:7px;padding:7px 11px;font:inherit}button{touch-action:manipulation}#i{position:fixed;bottom:8px;left:8px;font-size:12px}@media(max-width:700px){#m{top:6px;left:6px;right:6px;gap:4px}#m button{min-height:42px;font-size:12px;padding:7px 9px}#i{bottom:6px;left:6px;max-width:70vw;background:#ffffffe8;padding:5px;border-radius:6px}}</style>
 <div id="l" style="position:fixed;inset:0;z-index:9;background:#14222f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
 <b id="lt">A carregar Lisboa…</b><progress id="lp" max="100" value="0" style="width:min(320px,70vw)"></progress></div>
 <div id="m"></div><div id="i"></div><script src="three.min.js"></script><script>
@@ -96,7 +96,9 @@ function atualizarAtores(dt){
   }
   if(a.tempoParado>0){a.tempoParado=Math.max(0,a.tempoParado-dt);continue}
   if(a.ultimaParagem!==undefined&&Math.abs(a.ultimaParagem-d)>22)a.ultimaParagem=undefined;
-  a.distancia+=dt*a.velocidade*(cruzamento!==undefined ? .22 : 1);
+  const congestionamento=window.sistemasUrbanos?.indicadores?.().congestionamento||0;
+  const fatorTransito=a.tipo==="carro"?Math.max(.35,1-congestionamento/160):1;
+  a.distancia+=dt*a.velocidade*fatorTransito*(cruzamento!==undefined ? .22 : 1);
   let k=0;while(k<a.acumulado.length-2&&a.acumulado[k+1]<d)k++;
   const p=a.pontos[k],q=a.pontos[k+1],seg=Math.max(.001,a.acumulado[k+1]-a.acumulado[k]),t=(d-a.acumulado[k])/seg;
   const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
@@ -188,8 +190,9 @@ async function carregarTransportes(){
    }
   }
   S.add(grupo);grupoTransportes=grupo;
-  window.transportesLisboa={rotas:nRotas,veiculos:veiculosTransportes.length,paragens:(dados.stops||[]).length,avisos:dados.warnings||[]};
-  const bt=document.createElement("button");bt.textContent="Transportes: ligados";bt.onclick=()=>{grupo.visible=!grupo.visible;bt.textContent=grupo.visible?"Transportes: ligados":"Transportes: ocultos"};m.appendChild(bt);
+  const viagensDia=(dados.routes||[]).reduce((s,r)=>s+(r.trips_per_day||0),0);
+  window.transportesLisboa={rotas:nRotas,veiculos:veiculosTransportes.length,paragens:(dados.stops||[]).length,viagensDia,avisos:dados.warnings||[]};
+  const bt=document.createElement("button");bt.textContent=matchMedia("(pointer:coarse)").matches?"Transportes":"Transportes: ligados ("+nRotas+" percursos)";bt.onclick=()=>{grupo.visible=!grupo.visible;bt.textContent=matchMedia("(pointer:coarse)").matches?(grupo.visible?"Transportes":"Transportes ocultos"):(grupo.visible?"Transportes: ligados ("+nRotas+" percursos)":"Transportes: ocultos")};m.appendChild(bt);
   console.info("Transportes carregados:",window.transportesLisboa);
  }catch(e){console.warn("Transportes públicos:",e.message);window.transportesLisboa={erro:e.message}}
 }
@@ -220,9 +223,10 @@ function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeomet
 // câmara: voo ou rua
 const alvo=new THREE.Vector3(2150,0,2450);let az=.4,el=.55,dist=700,rua=false;
 const locais=[["Praça do Comércio",2122,-2532],["Castelo",2392,-1866],["Belém",-4783,-4341],["Ponte",-1420,-4500],["Marquês",1150,-800],["Parque das Nações",5700,4700]];
-const botao=(n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{f();b.blur()};m.appendChild(b)};
+const botao=(n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{f();b.blur()};m.appendChild(b);return b};
 for(const[n,x,y]of locais)botao(n,()=>{alvo.set(x,0,-y);dist=rua?dist:600});
-botao("Voar / Andar na rua",()=>rua=!rua);
+if(location.search.includes("jogo")&&matchMedia("(pointer:coarse)").matches){[...m.children].slice(0,6).forEach(b=>b.hidden=true)}
+const btModo=botao("Voo",()=>{rua=!rua;btModo.textContent=rua?"Rua":"Voo"});
 botao("Menu",()=>location.href="./");
 const c=R.domElement;c.oncontextmenu=e=>e.preventDefault();
 c.onpointerdown=e=>c.setPointerCapture(e.pointerId);
@@ -230,6 +234,18 @@ c.onpointermove=e=>{if(!e.buttons)return;if(e.buttons&2&&!rua){const k=dist/600;
  else if(!window.pintar){az-=e.movementX*.004;el=Math.max(rua?-.6:.12,Math.min(1.5,el+e.movementY*.003))}};
 c.onwheel=e=>{dist=Math.max(60,Math.min(6000,dist*(e.deltaY>0?1.15:.87)))};
 const T={};
+let clima=0;
+const chuvaPos=new Float32Array(240*3);
+for(let n=0;n<240;n++){const x=alvo.x+(Math.random()-.5)*420,z=alvo.z+(Math.random()-.5)*420;chuvaPos[n*3]=x;chuvaPos[n*3+1]=alt(x,-z)+Math.random()*180+30;chuvaPos[n*3+2]=z}
+const chuvaGeo=new THREE.BufferGeometry();chuvaGeo.setAttribute("position",new THREE.BufferAttribute(chuvaPos,3));
+const chuva=new THREE.Points(chuvaGeo,new THREE.PointsMaterial({color:0xb8d9ef,size:2.2,transparent:true,opacity:.55}));chuva.visible=false;S.add(chuva);
+const btClima=botao("Clima: limpo",()=>{clima=(clima+1)%3;btClima.textContent=["Clima: limpo","Clima: chuva","Clima: nevoeiro"][clima];chuva.visible=clima===1});
+if(location.search.includes("jogo")&&matchMedia("(pointer:coarse)").matches){
+ const pad=document.createElement("div");pad.id="touchpad";pad.style.cssText="position:fixed;left:12px;bottom:94px;z-index:11;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;touch-action:none";
+ pad.innerHTML='<span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button>';
+ pad.querySelectorAll("button").forEach(b=>{b.style.cssText="border-radius:50%;background:#102b42dd;color:white;font-size:19px;border:1px solid #fff9;padding:0;touch-action:none";const key=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);T[key]=1});for(const ev of["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,()=>T[key]=0)});
+ const correr=document.createElement("button");correr.textContent="Correr";correr.style.cssText="position:fixed;left:12px;bottom:202px;z-index:11;background:#102b42dd;color:white;padding:10px 14px";correr.onpointerdown=e=>{e.preventDefault();correr.setPointerCapture(e.pointerId);T.ShiftLeft=1};for(const ev of["pointerup","pointercancel","lostpointercapture"])correr.addEventListener(ev,()=>T.ShiftLeft=0);document.body.append(pad,correr);
+}
 const setas=new Set(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);
 onkeydown=e=>{if(setas.has(e.code))e.preventDefault();T[e.code]=1};
 onkeyup=e=>T[e.code]=0;
@@ -248,9 +264,10 @@ R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
  else{cam.position.copy(alvo).addScaledVector(dir,dist);cam.position.y=Math.max(cam.position.y,alt(cam.position.x,-cam.position.z)+5);cam.lookAt(alvo)}
  sol.target.position.copy(alvo);sol.position.copy(alvo).add(new THREE.Vector3(-600,700,400));
  atualizarAtores(dt);atualizarTransportes(dt);
+ if(chuva.visible){const p=chuva.geometry.attributes.position.array;for(let n=0;n<p.length;n+=3){p[n+1]-=dt*115;if(p[n+1]<alt(p[n],-p[n+2])+4){p[n]=alvo.x+(Math.random()-.5)*420;p[n+2]=alvo.z+(Math.random()-.5)*420;p[n+1]=alt(p[n],-p[n+2])+150}}chuva.geometry.attributes.position.needsUpdate=true;chuva.position.x=0;chuva.position.z=0}
  const ciclo=(Math.sin(performance.now()/120000*Math.PI*2)+1)/2;ambiente.intensity=.12+ciclo*.62;sol.intensity=.12+ciclo*.85;parM.emissiveIntensity=(1-ciclo)*.85;S.background.lerpColors(ceuNoite,ceuDia,ciclo);S.fog.color.copy(S.background);window.sistemasUrbanos?.atualizar(performance.now());
- az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=S.fog.far*.3;mosaicos();R.render(S,cam)});
-i.textContent="Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
+ az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=clima===2?Math.max(80,S.fog.far*.08):S.fog.far*.3;if(clima===2)S.fog.far=Math.max(900,dist*1.5);mosaicos();R.render(S,cam)});
+i.textContent=matchMedia("(pointer:coarse)").matches?(location.search.includes("jogo")?"Desliza para olhar · Usa o direcional para mover · Ferramentas na barra inferior":"Desliza para olhar · Usa os botões superiores para navegar"):"Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
 const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size),"A levantar os edifícios…");if(vivos.size>=20){clearInterval(inicio);l.remove();window.pronto=true}},200);
 if(location.search.includes("jogo")){const sc=document.createElement("script");sc.src="jogo.js";
  sc.onload=()=>{const sistemas=document.createElement("script");sistemas.src="sistemas.js";sistemas.onload=()=>iniciarJogo({S,cam,c,alt,classes,alvo,perto:d=>{dist=d}}).then(()=>window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo}));document.body.appendChild(sistemas)};document.body.appendChild(sc)}
