@@ -23,8 +23,21 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validar sintaxe Python
-        run: python -m py_compile lisboa.py transportes.py
+      - name: Validar sintaxe Python e JavaScript
+        run: |
+          python -m py_compile lisboa.py transportes.py
+          node --check jogo.js
+          node --check sistemas.js
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("mapa.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("Não foi encontrado JavaScript inline em mapa.html.")
+          Path("/tmp/mapa-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/mapa-inline.js
       - name: Importar feeds GTFS atuais
         run: python transportes.py
       - name: Confirmar dados importados
