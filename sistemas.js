@@ -9,11 +9,11 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  const posteGeo=new THREE.CylinderGeometry(.35,.5,8,6),bracoGeo=new THREE.BoxGeometry(3,.35,.35),lampGeo=new THREE.SphereGeometry(1.1,8,6);
  const postes=new THREE.Group(),semaforos=new THREE.Group();S.add(postes,semaforos);
  const verdeM=mat(0x24b45b),vermelhoM=mat(0xe33c32),posteM=mat(0x343b40),amareloM=mat(0xf1c94b);
- const luzes=[];
+ const luzes=[],sinais=[];
  let fase=0,ultimo=0,ultimoCalculo=0,infraHash=-1,indice={satisfacao:62,poluicao:18,criminalidade:20,congestionamento:15,necessidades:50};
  const perto=(i,raio,fn)=>{const x=i%L,y=i/L|0;let n=0;for(let yy=Math.max(0,y-raio);yy<=Math.min(L-1,y+raio);yy++)for(let xx=Math.max(0,x-raio);xx<=Math.min(L-1,x+raio);xx++)if(fn(yy*L+xx))n++;return n};
  function construirInfraestrutura(){
-  postes.clear();semaforos.clear();luzes.length=0;
+  postes.clear();semaforos.clear();luzes.length=0;sinais.length=0;
   let nPostes=0,nSem=0;
   for(let i=0;i<N;i++){
    if(!(via[i]||T[i]===4))continue;
@@ -33,7 +33,7 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
     const caixa=new THREE.Mesh(new THREE.BoxGeometry(2.2,5,1.3),posteM);caixa.position.set(0,6.1,0);g.add(caixa);
     const a=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),vermelhoM),b=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),verdeM);
     a.position.set(0,7.4,.72);b.position.set(0,4.9,.72);g.add(a,b);g.position.set(x,z,-y);semaforos.add(g);
-    g.userData={a,b};nSem++;
+    g.userData={a,b};sinais.push({x,y});nSem++;
    }
   }
   nota.textContent=nSem+" semáforos em cruzamentos da rede viária; "+nPostes+" pontos de iluminação. Indicadores são estimativas da simulação."
@@ -81,5 +81,10 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
   if(tempo-ultimoCalculo>5000){calcular();ultimoCalculo=tempo}
  }
  calcular();
- window.sistemasUrbanos={atualizar,calcular,indicadores:()=>indice};
+ function sinalAberto(x,y){
+  let menor=45,proximo=null;
+  for(const s of sinais){const d=Math.hypot(s.x-x,s.y-y);if(d<menor){menor=d;proximo=s}}
+  return proximo?fase%8>=4:null;
+ }
+ window.sistemasUrbanos={atualizar,calcular,indicadores:()=>indice,sinalAberto};
 }
