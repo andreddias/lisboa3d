@@ -71,6 +71,7 @@ Ao iniciar o projeto com `python lisboa.py`, o programa atualiza automaticamente
 - **CARRIS:** autocarros e elétricos, a partir do GTFS publicado no gateway da CARRIS.
 - **Metro de Lisboa:** linhas, percursos e estações, a partir do GTFS oficial.
 - **CP:** serviços ferroviários a partir do feed GTFS público.
+- **Fertagus:** serviço ferroviário da Ponte 25 de Abril, com as estações e percursos do feed GTFS do operador.
 - **Carris Metropolitana:** carreiras e paragens metropolitanas a partir do feed GTFS oficial.
 
 Os percursos, paragens e estações são filtrados para a área coberta pelo mapa e convertidos para o sistema de coordenadas local de Lisboa 3D. A camada pode ser ligada/desligada pelo botão **Transportes**. As estações mantêm as coordenadas fornecidas pelos feeds, não são colocadas manualmente.
@@ -96,7 +97,8 @@ Os percursos, paragens e estações são filtrados para a área coberta pelo map
 - Metropolitano de Lisboa — [Dados Abertos / GTFS](https://www.metrolisboa.pt/dados-abertos/) (CC BY 4.0).
 - Carris Metropolitana — [Dados Abertos / GTFS](https://carrismetropolitana.pt/open-data/) (CC BY 4.0).
 - CARRIS — [feed GTFS](https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS); respeitar os termos do publicador.
-- CP — [feed GTFS](https://publico.cp.pt/gtfs/gtfs.zip); confirmar os termos do publicador.
+- CP — [feed GTFS](https://publico.cp.pt/gtfs/gtfs.zip); licença e metadados publicados na [NAP Portugal](https://nap-portugal.imt-ip.pt/nap/multimodalsupplydetail/176).
+- Fertagus — [feed GTFS](https://www.fertagus.pt/GTFSTMLzip/Fertagus_GTFS.zip); metadados na [NAP Portugal](https://nap-portugal.imt-ip.pt/nap/multimodalsupplydetail/185).
 - Município de Lisboa — [Dados Abertos](https://dados.cm-lisboa.pt/) (datasets geográficos CC0).
 
 Os feeds são descarregados pelo utilizador no primeiro arranque e guardados localmente; os ficheiros ZIP não são redistribuídos pelo repositório.
