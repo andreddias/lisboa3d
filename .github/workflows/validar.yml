@@ -1,0 +1,48 @@
+name: Validar Lisboa 3D
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.js"
+      - "**.html"
+      - "**.py"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "**.js"
+      - "**.html"
+      - "**.py"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter repositório
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar Python e executar testes
+        run: |
+          python -m py_compile lisboa.py transportes.py test_transportes.py
+          python -m unittest -v test_transportes.py
+      - name: Validar JavaScript
+        run: |
+          node --check jogo.js
+          node --check sistemas.js
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("mapa.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("Não foi encontrado JavaScript inline em mapa.html.")
+          Path("/tmp/mapa-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/mapa-inline.js
