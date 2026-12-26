@@ -46,6 +46,32 @@ def mundo(lat, lon):
 def dentro(lat, lon):
     return SUL <= lat <= NORTE and OESTE <= lon <= ESTE
 
+def validar_saida(dados):
+    """Impede publicar uma rede GTFS vazia, malformada ou fora da área do mapa."""
+    import math
+    rotas = dados.get("routes") or []
+    paragens = dados.get("stops") or []
+    if not rotas or not paragens:
+        raise ValueError("A rede precisa de conter pelo menos um percurso e uma paragem.")
+    modos = {"bus", "tram", "metro", "train"}
+    for i, rota in enumerate(rotas):
+        shape = rota.get("shape") or []
+        if rota.get("mode") not in modos or len(shape) < 2:
+            raise ValueError(f"Percurso GTFS inválido na posição {i}.")
+        for ponto in shape:
+            if (not isinstance(ponto, (list, tuple)) or len(ponto) != 2
+                    or not all(math.isfinite(float(v)) for v in ponto)
+                    or not all(-10000 <= float(v) <= 10000 for v in ponto)):
+                raise ValueError(f"Coordenada inválida no percurso GTFS {i}.")
+    for i, paragem in enumerate(paragens):
+        try:
+            x, y = float(paragem["x"]), float(paragem["y"])
+        except (KeyError, TypeError, ValueError):
+            raise ValueError(f"Paragem GTFS inválida na posição {i}.")
+        if not math.isfinite(x) or not math.isfinite(y) or not (-10000 <= x <= 10000 and -10000 <= y <= 10000):
+            raise ValueError(f"Coordenada inválida na paragem GTFS {i}.")
+    return True
+
 def baixar(nome, url, caminho):
     os.makedirs(CACHE, exist_ok=True)
     if os.path.exists(caminho) and time.time() - os.path.getmtime(caminho) < 86400:
@@ -225,6 +251,14 @@ def importar():
             print("Aviso GTFS:", aviso)
     saida["warnings"] = avisos
     destino = os.path.join(DADOS, "transportes.json")
+    try:
+        validar_saida(saida)
+    except (TypeError, ValueError) as erro:
+        if os.path.exists(destino):
+            print("Dados GTFS inválidos; a manter a rede anteriormente publicada:", erro)
+            with open(destino, encoding="utf-8") as f:
+                return json.load(f)
+        raise RuntimeError("A validação GTFS impediu a publicação: " + str(erro)) from erro
     if not saida["routes"] or not saida["stops"]:
         if os.path.exists(destino):
             print("Importação sem dados utilizáveis; a manter a rede anteriormente publicada.")
