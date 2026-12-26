@@ -162,3 +162,13 @@ A simulação mensal usa 30 segundos por mês em ×1, 15 segundos em ×2 e 7,5 s
 - Em telemóveis, a pesquisa ocupa a largura disponível, os resultados têm área de toque maior e a lista pode ser percorrida sem esconder os controlos de navegação.
 - Os controlos **Voo/Rua**, clima, mobilidade, transportes e menu continuam disponíveis; apenas os atalhos de destinos predefinidos foram removidos.
 
+
+## Cidadãos, reclamações e jornal municipal
+
+- A população continua a ser estimada a partir da capacidade dos edifícios residenciais; não representa pessoas individuais nem dados demográficos oficiais.
+- No fim de cada mês, o jogo avalia por zona o acesso a água, eletricidade, estradas, saúde e segurança. Também acompanha congestionamento e poluição estimados à escala da cidade.
+- O botão **Reclamações** no painel do jogo apresenta pedidos dos moradores, zona afetada, gravidade, residentes potencialmente afetados e uma resposta municipal sugerida. As quantidades são estimativas do modelo.
+- As reclamações não são aleatórias: são abertas quando uma necessidade está por satisfazer e fechadas automaticamente quando a simulação deixa de detetar o problema. Os pedidos e o histórico são guardados com a cidade no navegador.
+- O **Jornal Municipal** publica um resumo mensal com satisfação, reclamações novas/ativas/resolvidas e o principal problema ou acontecimento do mês.
+- As reclamações são agregadas em quatro zonas técnicas (Norte/Sul e Este/Oeste), não em freguesias oficiais. A simulação não recolhe queixas reais de moradores de Lisboa.
+- A satisfação e os indicadores continuam a ser modelos simplificados do jogo; não são medições oficiais nem uma previsão do comportamento real da população.
