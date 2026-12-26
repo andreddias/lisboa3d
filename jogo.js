@@ -39,8 +39,8 @@ function desenhar(i){
   if(D)bl(20,0,28,1.3,18,0x34383b);
   if(C)bl(0,-20,18,1.3,28,0x34383b);
   if(B)bl(0,20,18,1.3,28,0x34383b);
-  if(E||D)for(const dz of[-20,0,20])bl(0,dz,1,0.18,7,0xe8d78b);
-  if(C||B)for(const dx of[-20,0,20])bl(dx,0,7,0.18,1,0xe8d78b);
+  if(E||D)for(const dx of[-20,0,20])bl(dx,0,7,0.18,1,0xe8d78b);
+  if(C||B)for(const dz of[-20,0,20])bl(0,dz,1,0.18,7,0xe8d78b);
   // passeios nas margens da estrada
   if(E||D){bl(0,-11,64,.55,2,0xaaa79f);bl(0,11,64,.55,2,0xaaa79f)}
   if(C||B){bl(-11,0,2,.55,64,0xaaa79f);bl(11,0,2,.55,64,0xaaa79f)}
@@ -48,14 +48,14 @@ function desenhar(i){
   const nivel=nv[i],h=[12,25,43][nivel-1];
   if(t===3){
    bl(0,0,42,h*.55,34, nivel===1?0x999b98:nivel===2?0x858b8c:0x747c80);
-   bl(0,0,44,1.5,36,0x5c6265);
+   detalhe(0,h*.55+.8,0,44,1.5,36,0x5c6265);
    bl(15,-9,5, h*.9,5,0x777d80);
    if(nivel>1)bl(-13,10,7,h*.72,7,0x85898a);
    if(nivel===3){bl(15,-9,3,7,3,0x9b3b2e);detalhe(15,h*.72,-9,2,2,2,0xe4a05b)}
   }else{
    const corpo=t===1?(nivel===1?0xe9d9bd:nivel===2?0xd9c8a9:0xc9b99d):(nivel===1?0x83a9c2:nivel===2?0x648eae:0x426f91);
    bl(0,0,nivel===1?29:34,h,nivel===1?27:30,corpo);
-   bl(0,0,nivel===1?31:36,1.2,nivel===1?29:32,t===1?0x9d573b:0x344e63);
+   detalhe(0,h+.7,0,nivel===1?31:36,1.2,nivel===1?29:32,t===1?0x9d573b:0x344e63);
    const pisos=nivel===1?3:nivel===2?6:10;
    for(let p=0;p<pisos;p++){
     const yy=3+p*(h/pisos);
@@ -67,7 +67,7 @@ function desenhar(i){
  }else if(t>4&&t!==7){
   const h=t===5?34:t===6?22:t===8||t===9?20:t===10?16:t===11?28:18;
   bl(0,0,38,h,32,cores[t]);
-  bl(0,0,40,1.5,34,0xddd8cc);
+  detalhe(0,h+.75,0,40,1.5,34,0xddd8cc);
   bl(0,-17,8,h+5,8,cores[t]);
   if(t===5){bl(0,-17,5,12,5,0x777b80);detalhe(0,h+9,-17,3,2,3,0xffd166)}
   if(t===6){bl(13,10,12,9,12,0x4c9da6)}
@@ -155,7 +155,11 @@ function sobre(ev){
   }else if(ferr===4&&ultimoPintado>=0&&ultimoPintado!==i){
    const x0=ultimoPintado%L,y0=ultimoPintado/L|0,x1=i%L,y1=i/L|0;
    let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy,x=x0,y=y0,alterou=false;
-   for(;;){const j=y*L+x;if(construir(j,true))alterou=true;if(x===x1&&y===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}
+   // Avança um eixo de cada vez para que todos os segmentos partilhem uma aresta.
+   for(;;){if(x===x1&&y===y1)break;const e2=2*err;
+    if(e2>=dy){err+=dy;x+=sx;if(construir(y*L+x,true))alterou=true}
+    if(e2<=dx){err+=dx;y+=sy;if(construir(y*L+x,true))alterou=true}
+   }
    if(alterou){gravar();painel()}
   }else construir(i);
   ultimoPintado=i;
