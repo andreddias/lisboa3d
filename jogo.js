@@ -1,9 +1,9 @@
 // Presidente da câmara: quadrados de 64 m sobre o mapa 3D. Grava no browser.
 async function iniciarJogo({S,cam,c,alt,classes,alvo,perto}){
 const L=256,Q=64,N=L*L,CHAVE="lisboa3d-cidade";
-const nomes=["Olhar","Residencial","Comercial","Industrial","Estrada","Central elétrica","Bomba de água","Parque","Polícia","Bombeiros","Escola","Hospital","Lixo","Demolir"];
-const preco=[0,100,100,100,200,8000,5000,1000,3000,3000,4000,8000,4000,0],manut=[0,0,0,0,10,800,500,50,500,500,600,1200,500];
-const cores=[0,0x35c04a,0x2f74e8,0xf0c419,0x26262b,0xff8000,0x00cfe0,0x1d7a30,0x23238c,0xd0231c,0x9a4fc4,0xffffff,0x73502c];
+const nomes=["Olhar","Residencial","Comercial","Industrial","Estrada","Central elétrica","Bomba de água","Parque","Polícia","Bombeiros","Escola","Hospital","Lixo","Demolir","Ponte","Zona ribeirinha","Requalificar","Novo bairro"];
+const preco=[0,100,100,100,200,8000,5000,1000,3000,3000,4000,8000,4000,0,1200,180,1200,3400],manut=[0,0,0,0,10,800,500,50,500,500,600,1200,500,0,18,8,0,0];
+const cores=[0,0x35c04a,0x2f74e8,0xf0c419,0x26262b,0xff8000,0x00cfe0,0x1d7a30,0x23238c,0xd0231c,0x9a4fc4,0xffffff,0x73502c,0,0x8c9298,0x2f9da8,0x3c8b68,0x35c04a];
 const cap=[[20,60,200],[10,30,100],[15,40,90]];
 const agua=new Uint8Array(N),verde=new Uint8Array(N),via=new Uint8Array(N),exist=new Uint8Array(N),T=new Uint8Array(N),nv=new Uint8Array(N),luz=new Uint8Array(N),cano=new Uint8Array(N);
 // índice: coluna = oeste→este, linha = sul→norte
@@ -20,25 +20,25 @@ for(let a=0;a<16;a++){aviso.textContent=`A preparar o jogo… ${Math.round(a/16*
    for(let s=0;s<=n;s++){const i=idx(e[k]+(e[k+2]-e[k])*s/n,e[k+1]+(e[k+3]-e[k+1])*s/n);if(i>=0)via[i]=1}}}))}
 aviso.remove();
 let din=100000,divida=0,taxa=9,mes=0,saldo=0,pop=0,ec=0,ei=0,msg="Escolhe uma ferramenta e constrói em terreno livre.",ferr=0,pR=1,pC=1,pI=1;
-const zona=t=>t>0&&t<4,livre=i=>!agua[i]&&!verde[i]&&!via[i]&&!exist[i]&&!T[i];
+const zona=t=>t===1||t===2||t===3||t===15,livre=i=>!agua[i]&&!verde[i]&&!via[i]&&!exist[i]&&!T[i],capacidade=(t,n)=>cap[(t===15?1:t-1)][n-1];
 function viz(i,r,f){const x=i%L,y=i/L|0;let n=0;for(let b=Math.max(0,y-r);b<=Math.min(L-1,y+r);b++)for(let a=Math.max(0,x-r);a<=Math.min(L-1,x+r);a++)if(f(b*L+a))n++;return n}
 // desenho
 const caixa=new THREE.BoxGeometry(1,1,1),mats={},mat=k=>mats[k]||(mats[k]=new THREE.MeshLambertMaterial({color:k})),objs=new Map();
 function desenhar(i){
  if(objs.has(i)){S.remove(objs.get(i));objs.delete(i)}
  const t=T[i];if(!t)return;
- const g=new THREE.Group(),x=cx(i),y=cy(i),z=alt(x,y);
+ const g=new THREE.Group(),x=cx(i),y=cy(i),z=alt(x,y)+(t===14?12:0);
  const bl=(dx,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+h/2,-y+dz);m.castShadow=m.receiveShadow=true;g.add(m)};
  const detalhe=(dx,altura,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+altura,-y+dz);g.add(m)};
- if(t===4){
-  const vizinha=j=>j>=0&&j<N&&(via[j]||T[j]===4);
+ if(t===4||t===14){
+  const vizinha=j=>j>=0&&j<N&&(via[j]||T[j]===4||T[j]===14);
   const esq=i%L?i-1:-1,dir=i%L<L-1?i+1:-1,cima=i-L,baixo=i+L;
   const E=vizinha(esq),D=vizinha(dir),C=vizinha(cima),B=vizinha(baixo);
-  bl(0,0,18,1.3,18,0x34383b);
-  if(E)bl(-20,0,28,1.3,18,0x34383b);
-  if(D)bl(20,0,28,1.3,18,0x34383b);
-  if(C)bl(0,-20,18,1.3,28,0x34383b);
-  if(B)bl(0,20,18,1.3,28,0x34383b);
+  bl(0,0,18,1.3,18,t===14?0x555b60:0x34383b);
+  if(E)bl(-20,0,28,1.3,18,t===14?0x555b60:0x34383b);
+  if(D)bl(20,0,28,1.3,18,t===14?0x555b60:0x34383b);
+  if(C)bl(0,-20,18,1.3,28,t===14?0x555b60:0x34383b);
+  if(B)bl(0,20,18,1.3,28,t===14?0x555b60:0x34383b);
   if(E||D)for(const dx of[-20,0,20])bl(dx,0,7,0.18,1,0xe8d78b);
   if(C||B)for(const dz of[-20,0,20])bl(0,dz,1,0.18,7,0xe8d78b);
   // passeios nas margens da estrada
@@ -52,6 +52,11 @@ function desenhar(i){
    bl(15,-9,5, h*.9,5,0x777d80);
    if(nivel>1)bl(-13,10,7,h*.72,7,0x85898a);
    if(nivel===3){bl(15,-9,3,7,3,0x9b3b2e);detalhe(15,h*.72,-9,2,2,2,0xe4a05b)}
+  }else if(t===15){
+   bl(0,0,38,h,34,nivel===1?0xd7e9e7:nivel===2?0xb7d8d5:0x8fc2bf);
+   detalhe(0,h+.8,0,40,1.6,36,0x3d7778);
+   for(const dx of[-12,0,12])detalhe(dx,h*.55,-17,5,2,1,0xeaf7f4);
+   if(nivel===3){bl(0,h+4,18,3,18,0x527f78);detalhe(0,h+6,0,10,1,10,0x9bc7a2)}
   }else{
    const corpo=t===1?(nivel===1?0xe9d9bd:nivel===2?0xd9c8a9:0xc9b99d):(nivel===1?0x83a9c2:nivel===2?0x648eae:0x426f91);
    bl(0,0,nivel===1?29:34,h,nivel===1?27:30,corpo);
@@ -81,35 +86,57 @@ function desenhar(i){
  S.add(g);objs.set(i,g);
 }
 function redesenharVizinhos(i){
- for(const j of[i%L?i-1:-1,i%L<L-1?i+1:-1,i-L,i+L])if(j>=0&&j<N&&(T[j]===4))desenhar(j);
+ for(const j of[i%L?i-1:-1,i%L<L-1?i+1:-1,i-L,i+L])if(j>=0&&j<N&&(T[j]===4||T[j]===14))desenhar(j);
 }
 function gravar(){const q=[];T.forEach((t,i)=>{if(t)q.push([i,t,nv[i]])});localStorage.setItem(CHAVE,JSON.stringify({din,divida,taxa,mes,q}))}
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){({din,divida,taxa,mes}=s);for(const[i,t,n]of s.q){T[i]=t;nv[i]=n;desenhar(i)}}}catch(e){msg="Não consegui ler a cidade gravada."}
+function criarBairro(i){
+ const x=i%L,y=i/L|0,cells=[];
+ if(x<2||y<2||x>=L-2||y>=L-2){msg="Escolhe um terreno com espaço livre à volta para criar o bairro.";return false}
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  const j=(y+dy)*L+x+dx;
+  if(agua[j]||verde[j]||via[j]||exist[j]||T[j]){msg="O bairro precisa de um bloco contínuo de 5 × 5 quadrículas livres.";return false}
+  const estrada=dx===0||dy===0,tipo=estrada?4:((dx<0)===(dy<0)?1:2);
+  cells.push([j,tipo]);
+ }
+ const custo=cells.reduce((a,[,t])=>a+preco[t],0);
+ if(din<custo){msg="Dinheiro insuficiente para construir o bairro completo.";return false}
+ din-=custo;
+ for(const[j,t]of cells){T[j]=t;nv[j]=0;desenhar(j)}
+ msg="Novo bairro criado: ruas centrais, zonas residenciais e comércio.";
+ gravar();painel();return true;
+}
 function construir(i,silencioso=false){if(i<0)return false;
- if(ferr===13){
+ if(ferr===17)return criarBairro(i);
+ if(ferr===16){
+  if(!zona(T[i])){msg="Seleciona uma zona tua para requalificar.";if(!silencioso)painel();return false}
+  if(nv[i]>=3){msg="Este edifício já está no nível máximo.";if(!silencioso)painel();return false}
+  if(din<preco[16]){msg="Dinheiro insuficiente para requalificar.";if(!silencioso)painel();return false}
+  din-=preco[16];nv[i]=Math.max(1,nv[i]+1);desenhar(i);msg="Área requalificada: edifício recuperado e valorizado.";
+ }else if(ferr===13){
   if(!T[i]){msg=exist[i]||via[i]?"Não podes demolir edifícios ou ruas originais do mapa.":"Não há construção tua neste terreno.";if(!silencioso)painel();return false}
   const tipo=T[i];din+=Math.floor((preco[tipo]||0)*.25);T[i]=nv[i]=0;desenhar(i);redesenharVizinhos(i);
   msg=tipo===4?"Estrada removida. Recebeste 25% do custo de construção.":"Construção demolida. Recebeste 25% do custo de construção.";
  }else{
-  const pode=ferr===4?!agua[i]&&!via[i]&&!T[i]&&!exist[i]:livre(i);
-  if(!pode){msg=agua[i]?"Não podes construir na água.":exist[i]?"Este terreno já tem um edifício do mapa.":via[i]?"Já existe uma rua neste local.":"Este terreno já está ocupado.";if(!silencioso)painel();return false}
+  const pode=ferr===4?!agua[i]&&!via[i]&&!T[i]&&!exist[i]:ferr===14?agua[i]&&!via[i]&&!T[i]&&!exist[i]:ferr===7?!agua[i]&&!via[i]&&!T[i]&&!exist[i]:ferr===15?livre(i)&&viz(i,3,j=>agua[j])>0:livre(i);
+  if(!pode){msg=ferr===14?"A ponte só pode ser construída sobre água.":ferr===15?"A zona ribeirinha tem de ficar junto à água.":agua[i]?"Não podes construir na água.":exist[i]?"Este terreno já tem um edifício do mapa.":via[i]?"Já existe uma rua neste local.":"Este terreno já está ocupado.";if(!silencioso)painel();return false}
   if(din<preco[ferr]){msg="Dinheiro insuficiente.";if(!silencioso)painel();return false}
-  din-=preco[ferr];T[i]=ferr;nv[i]=0;desenhar(i);if(ferr===4)redesenharVizinhos(i);
-  msg=ferr===4?"Estrada construída. Continua a arrastar para prolongá-la.":`Construíste: ${nomes[ferr]}.`;
+  din-=preco[ferr];T[i]=ferr;nv[i]=0;desenhar(i);if(ferr===4||ferr===14)redesenharVizinhos(i);
+  msg=ferr===4?"Estrada construída. Continua a arrastar para prolongá-la.":ferr===14?"Ponte construída. Liga as duas margens com estradas.":ferr===15?"Zona ribeirinha criada. Precisa de estrada, luz e água para evoluir.":`Construíste: ${nomes[ferr]}.`;
  }
  if(!silencioso){gravar();painel()}
  return true;
 }
 function propagar(fonte,tem){tem.fill(0);let c=2000;const f=[];for(let i=0;i<N;i++){if(T[i]==fonte)c+=3000;if(T[i]==fonte||exist[i]){tem[i]=1;f.push(i)}}
  for(let k=0;k<f.length;k++){const i=f[k];for(const j of[i%L?i-1:-1,i%L<L-1?i+1:-1,i-L,i+L]){if(j<0||j>=N||tem[j]||(!T[j]&&!via[j]))continue;
-  if(zona(T[j])&&nv[j]){const g=cap[T[j]-1][nv[j]-1];if(g>c)continue;c-=g}tem[j]=1;f.push(j)}}}
+  if(zona(T[j])&&nv[j]){const g=capacidade(T[j],nv[j]);if(g>c)continue;c-=g}tem[j]=1;f.push(j)}}}
 const proc=(o,u)=>Math.max(-1,Math.min(1,(o-u)/Math.max(1,o+u)-(taxa-9)*.05));
-function contas(){pop=ec=ei=0;for(let i=0;i<N;i++)if(zona(T[i])&&nv[i]){const n=cap[T[i]-1][nv[i]-1];if(T[i]==1)pop+=n;else if(T[i]==2)ec+=n;else ei+=n}
+function contas(){pop=ec=ei=0;for(let i=0;i<N;i++)if(zona(T[i])&&nv[i]){const n=capacidade(T[i],nv[i]);if(T[i]==1)pop+=n;else if(T[i]==2||T[i]===15)ec+=n;else ei+=n}
  pR=proc(ec+ei+40,.5*pop);pC=proc(.2*pop+20,ec);pI=proc(.35*pop+30,ei)}
-function valor(i){let v=40;if(viz(i,5,j=>verde[j]||T[j]==7))v+=10;if(viz(i,4,j=>agua[j]))v+=10;for(let s=8;s<=12;s++)if(viz(i,12,j=>T[j]==s))v+=7;
+function valor(i){let v=40;if(viz(i,5,j=>verde[j]||T[j]==7))v+=10;if(viz(i,4,j=>agua[j]))v+=10;if(T[i]===15)v+=35;for(let s=8;s<=12;s++)if(viz(i,12,j=>T[j]==s))v+=7;
  if(T[i]!=3)v-=Math.min(30,15*viz(i,3,j=>T[j]==3&&nv[j]));return v}
 function passarMes(){mes++;propagar(5,luz);propagar(6,cano);contas();let semE=0,semR=0,custo=divida*.01;
- for(let i=0;i<N;i++){const t=T[i];custo+=manut[t]||0;if(!zona(t))continue;const p=[pR,pC,pI][t-1],estrada=viz(i,2,j=>via[j]||T[j]==4)>0,rede=luz[i]&&cano[i];
+ for(let i=0;i<N;i++){const t=T[i];custo+=manut[t]||0;if(!zona(t))continue;const p=t===15?pC:[pR,pC,pI][t-1],estrada=viz(i,2,j=>via[j]||T[j]===4||T[j]===14)>0,rede=luz[i]&&cano[i];
   if(!estrada)semE++;if(!rede)semR++;const v=valor(i),max=v>=75?3:v>=55?2:1,antes=nv[i];
   if(estrada&&rede&&p>0&&nv[i]<max&&Math.random()<p*.3)nv[i]++;else if(nv[i]&&(!estrada||!rede||p<-.3)&&Math.random()<.2)nv[i]--;
   if(antes!=nv[i])desenhar(i)}
@@ -122,7 +149,7 @@ function passarMes(){mes++;propagar(5,luz);propagar(6,cano);contas();let semE=0,
 const css=document.createElement("style");css.textContent="#i{display:none}#hud,#fer{position:fixed;left:8px;right:8px;background:#fffe;color:#123;border-radius:10px;padding:8px;z-index:10}#hud{top:52px;right:auto;max-width:calc(100% - 32px)}#fer{bottom:8px;display:flex;flex-wrap:wrap;gap:4px}#fer button,#hud button{border:1px solid #9ab;padding:4px 8px;margin:2px}#fer button.on{background:#2f74e8;color:#fff}#ajuda{position:fixed;inset:0;z-index:30;background:#10202cdd;display:none;place-items:center;padding:16px;box-sizing:border-box}#ajuda .painel{width:min(620px,100%);max-height:85vh;overflow:auto;background:#fff;color:#172b3a;border-radius:14px;padding:20px;box-sizing:border-box;box-shadow:0 12px 50px #0008}#ajuda h2{margin:0 0 8px}#ajuda h3{margin:16px 0 5px}#ajuda p{margin:6px 0}#ajuda button{border:0;border-radius:8px;background:#2167a5;color:#fff;padding:10px 16px;font:inherit;cursor:pointer}";document.head.appendChild(css);
 const hud=document.createElement("div"),fer=document.createElement("div");hud.id="hud";fer.id="fer";document.body.append(hud,fer);
 hud.innerHTML='<div id="e"></div><div id="av"></div>';
-const ajuda=document.createElement("div");ajuda.id="ajuda";ajuda.innerHTML='<div class="painel"><h2>Bem-vindo a Lisboa 3D</h2><p>És o presidente da câmara. Planeia a cidade, cria zonas e mantém os serviços a funcionar.</p><h3>Controlos do mapa</h3><p><b>WASD ou setas:</b> andar / deslocar a vista.</p><p><b>Shift:</b> correr no modo Andar na rua.</p><p><b>Arrastar com o botão esquerdo:</b> olhar à volta. Com uma ferramenta de construção selecionada, arrasta para construir.</p><p><b>Botão direito:</b> mover o mapa. <b>Roda do rato:</b> aproximar ou afastar.</p><p><b>Q / E:</b> rodar a câmara.</p><h3>Construir a cidade</h3><p>Escolhe uma ferramenta na barra inferior e clica no terreno. Para fazer estradas, seleciona Estrada e arrasta o rato para desenhar um percurso contínuo.</p><p>As zonas residenciais, comerciais e industriais precisam de acesso a estradas, eletricidade e água para crescer. Os edifícios evoluem até três níveis quando têm condições e procura.</p><h3>Gerir e demolir</h3><p>Consulta população, empregos, saldo mensal e procura no painel superior. Ajusta os impostos ou pede um empréstimo se precisares de dinheiro.</p><p>Seleciona <b>Demolir</b> e clica numa construção tua para a remover. Recebes de volta 25% do custo. Edifícios e ruas originais de Lisboa não podem ser demolidos.</p><p>A cidade é guardada automaticamente neste navegador. Usa <b>Nova cidade</b> apenas se quiseres apagar o teu progresso.</p><button id="fecharAjuda">Começar a jogar</button></div>';
+const ajuda=document.createElement("div");ajuda.id="ajuda";ajuda.innerHTML='<div class="painel"><h2>Bem-vindo a Lisboa 3D</h2><p>És o presidente da câmara. Planeia a cidade, cria zonas e mantém os serviços a funcionar.</p><h3>Controlos do mapa</h3><p><b>WASD ou setas:</b> andar / deslocar a vista.</p><p><b>Shift:</b> correr no modo Andar na rua.</p><p><b>Arrastar com o botão esquerdo:</b> olhar à volta. Com uma ferramenta de construção selecionada, arrasta para construir.</p><p><b>Botão direito:</b> mover o mapa. <b>Roda do rato:</b> aproximar ou afastar.</p><p><b>Q / E:</b> rodar a câmara.</p><h3>Construir a cidade</h3><p>Escolhe uma ferramenta na barra inferior e clica no terreno. Para fazer estradas ou pontes, arrasta para desenhar o percurso. Novo bairro cria automaticamente um quarteirão misto.</p><p>As zonas residenciais, comerciais, industriais e ribeirinhas precisam de acesso a estradas, eletricidade e água para crescer. Usa Requalificar para recuperar edifícios e acelerar a valorização.</p><h3>Gerir e demolir</h3><p>Consulta população, empregos, saldo mensal e procura no painel superior. Ajusta os impostos ou pede um empréstimo se precisares de dinheiro.</p><p>Seleciona <b>Demolir</b> e clica numa construção tua para a remover. Recebes de volta 25% do custo. Edifícios e ruas originais não podem ser demolidos. <b>Ponte</b> permite atravessar o Tejo; <b>Zona ribeirinha</b> só pode ser criada junto à água; <b>Novo bairro</b> cria ruas, habitação e comércio.</p><p>A cidade é guardada automaticamente neste navegador. Usa <b>Nova cidade</b> apenas se quiseres apagar o teu progresso.</p><button id="fecharAjuda">Começar a jogar</button></div>';
 document.body.appendChild(ajuda);
 const abrirAjuda=()=>{ajuda.style.display="grid"};
 const fecharAjuda=()=>{ajuda.style.display="none";localStorage.setItem("lisboa3d-ajuda-v1","1")};
@@ -148,11 +175,11 @@ function sobre(ev){
  if(!ferr)return;
  const i=apontar(ev);cursor.visible=i>=0;if(i<0){if(!(ev.buttons&1))ultimoPintado=-1;return}
  cursor.position.set(cx(i),alt(cx(i),cy(i))+4,-cy(i));
- cursor.material.color.set((ferr===13?T[i]:ferr===4?!agua[i]&&!via[i]&&!T[i]&&!exist[i]:livre(i))?0x22ff55:0xff3322);
+ cursor.material.color.set((ferr===13?T[i]:ferr===14?agua[i]&&!via[i]&&!T[i]&&!exist[i]:ferr===15?livre(i)&&viz(i,3,j=>agua[j])>0:ferr===16?zona(T[i])&&nv[i]<3:ferr===17?true:ferr===7?!agua[i]&&!via[i]&&!T[i]&&!exist[i]:ferr===4?!agua[i]&&!via[i]&&!T[i]&&!exist[i]:livre(i))?0x22ff55:0xff3322);
  if(ev.buttons&1){
-  if(ferr===4&&i===ultimoPintado){
+  if((ferr===4||ferr===14)&&i===ultimoPintado){
    // Mantém a estrada sem repetir a construção dentro da mesma quadrícula.
-  }else if(ferr===4&&ultimoPintado>=0&&ultimoPintado!==i){
+  }else if((ferr===4||ferr===14)&&ultimoPintado>=0&&ultimoPintado!==i){
    const x0=ultimoPintado%L,y0=ultimoPintado/L|0,x1=i%L,y1=i/L|0;
    let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy,x=x0,y=y0,alterou=false;
    // Avança um eixo de cada vez para que todos os segmentos partilhem uma aresta.
