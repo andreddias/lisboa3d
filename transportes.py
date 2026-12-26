@@ -69,11 +69,20 @@ def tabela(z, nome):
     return list(csv.DictReader(io.StringIO(texto)))
 
 def modo_gtfs(valor):
+    """Normaliza route_type GTFS standard e os códigos alargados TPEG."""
     try:
         n = int(valor)
     except (TypeError, ValueError):
         return None
-    return {0: "tram", 1: "metro", 2: "train", 3: "bus"}.get(n)
+    if n == 0 or 900 <= n <= 999:
+        return "tram"
+    if n == 1 or 400 <= n <= 499:
+        return "metro"
+    if n == 2 or 100 <= n <= 199 or 300 <= n <= 399:
+        return "train"
+    if n == 3 or 200 <= n <= 299 or 700 <= n <= 899:
+        return "bus"
+    return None
 
 def importar():
     os.makedirs(DADOS, exist_ok=True)
@@ -199,10 +208,16 @@ def importar():
             print("Aviso GTFS:", aviso)
     saida["warnings"] = avisos
     destino = os.path.join(DADOS, "transportes.json")
-    if not saida["routes"] and os.path.exists(destino):
-        print("Nenhum feed respondeu; a manter a rede de transportes já importada.")
-        with open(destino, encoding="utf-8") as f:
-            return json.load(f)
+    if not saida["routes"] or not saida["stops"]:
+        if os.path.exists(destino):
+            print("Importação sem dados utilizáveis; a manter a rede anteriormente publicada.")
+            with open(destino, encoding="utf-8") as f:
+                return json.load(f)
+        raise RuntimeError(
+            "Nenhum feed GTFS produziu simultaneamente percursos e paragens "
+            "na área do mapa. Não será criado nem publicado um ficheiro vazio. "
+            + " | ".join(avisos)
+        )
     tmp = destino + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(saida, f, ensure_ascii=False, separators=(",", ":"))
