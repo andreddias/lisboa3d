@@ -177,7 +177,8 @@ bt(hud,"Imposto −",()=>taxa=Math.max(0,taxa-1));bt(hud,"Imposto +",()=>taxa=Ma
 bt(hud,"Empréstimo 50k",()=>{din+=50000;divida+=50000});
 bt(hud,"Terreno livre",()=>{let m=-1,d=1e18;for(let i=0;i<N;i++){const q=(cx(i)-alvo.x)**2+(cy(i)+alvo.z)**2;if(q<d&&q>300**2&&livre(i)&&viz(i,2,livre)>18){d=q;m=i}}if(m>=0){alvo.set(cx(m),0,-cy(m));perto(600)}});
 bt(hud,"Nova cidade",()=>{if(confirm("Apagar a tua cidade e começar de novo?")){localStorage.removeItem(CHAVE);location.reload()}});
-const btPausa=bt(hud,"Pausar",()=>{pausado=!pausado;btPausa.textContent=pausado?"Retomar":"Pausar";msg=pausado?"Simulação pausada.":"Simulação retomada."});
+const btPausa=bt(hud,"⏸",()=>{pausado=!pausado;btPausa.textContent=pausado?"▶":"⏸";btPausa.title=pausado?"Retomar a simulação":"Pausar a simulação";btPausa.setAttribute("aria-label",btPausa.title);msg=pausado?"Simulação pausada. O tempo não avança.":"Simulação retomada."});
+btPausa.title="Pausar a simulação";btPausa.setAttribute("aria-label",btPausa.title);btPausa.style.minWidth="46px";btPausa.style.fontSize="18px";btPausa.style.fontWeight="700";
 const btVel=bt(hud,"Velocidade ×1",()=>{velocidadeSim=velocidadeSim===1?2:velocidadeSim===2?4:1;acumuladorTempo=0;btVel.textContent="Velocidade ×"+velocidadeSim+" · "+(30000/velocidadeSim/1000)+" s/mês";msg="Ritmo: "+(30000/velocidadeSim/1000)+" segundos por mês."});
 bt(hud,"Guardar",()=>{gravar();msg="Cidade guardada neste dispositivo."});
 const barra=v=>v>0?"▲".repeat(Math.ceil(v*3)):v<0?"▼".repeat(Math.ceil(-v*3)):"–";
