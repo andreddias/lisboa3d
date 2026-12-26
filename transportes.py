@@ -103,6 +103,13 @@ def importar():
                     raise ValueError("O GTFS não contém tipos de transporte standard (0–3).")
                 shape_por_rota = {}
                 viagens = tabela(z, "trips.txt")
+                modos_viagem = {trip.get("trip_id", ""): rotas[trip.get("route_id", "")]["mode"]
+                    for trip in viagens if trip.get("route_id", "") in rotas}
+                modos_paragem = {}
+                for passagem in tabela(z, "stop_times.txt"):
+                    modo = modos_viagem.get(passagem.get("trip_id", ""))
+                    if modo:
+                        modos_paragem.setdefault(passagem.get("stop_id", ""), set()).add(modo)
                 for trip in viagens:
                     rid = trip.get("route_id", "")
                     sid = trip.get("shape_id", "")
@@ -154,13 +161,17 @@ def importar():
                         continue
                     x, y = mundo(lat, lon)
                     sid = stop.get("stop_id", "")
+                    modos = modos_paragem.get(sid, set())
+                    if modos_paragem and not modos:
+                        continue
                     nome = stop.get("stop_name") or sid or operador
                     chave = (operador, sid or nome, round(x), round(y))
                     if chave in chaves_paragem:
                         continue
                     chaves_paragem.add(chave)
+                    modo_paragem = next(iter(modos), "bus" if operador == "Carris Metropolitana" else "all")
                     saida["stops"].append({"name": nome, "x": x, "y": y, "agency": operador,
-                        "mode": "bus" if operador == "Carris Metropolitana" else "all"})
+                        "mode": modo_paragem})
                 saida["sources"].append({"name": operador, "url": url, "routes": sum(1 for r in saida["routes"] if r["agency"] == operador)})
                 print("GTFS importado:", operador)
         except Exception as e:
