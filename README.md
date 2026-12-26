@@ -62,15 +62,43 @@ No primeiro acesso ao jogo é apresentado um guia com instruções de construç�
 O mapa apresenta carros e peões animados nos percursos rodoviários dos mosaicos carregados. Os atores acompanham as ruas visíveis e são removidos quando os respetivos mosaicos saem da área carregada.
 
 
-## Sistemas urbanos e mobilidade (em desenvolvimento)
+## Transportes públicos, trânsito e gestão urbana
 
-- O jogo apresenta indicadores estimados de satisfação, qualidade de vida, necessidades, poluição, criminalidade e congestionamento, calculados a partir dos serviços e construções do jogador.
-- São desenhados semáforos em cruzamentos de ruas construídas pelo jogador e pontos de iluminação nas ruas.
-- O ciclo de dia/noite altera a iluminação ambiente do mapa; a iluminação pública acende durante a noite.
-- Os carros e peões continuam a circular nos percursos rodoviários existentes.
+Ao iniciar o projeto com `python lisboa.py`, o programa atualiza automaticamente os dados GTFS dos operadores e cria `dados/transportes.json`. O GitHub Actions também atualiza e publica este ficheiro diariamente, para que a versão alojada no site tenha a rede geográfica disponível sem exigir que cada visitante execute Python. A atualização pode ainda ser iniciada manualmente no separador Actions. Os ZIP originais ficam em `dados/cache/` e não são adicionados ao Git. A cache é reutilizada durante 24 horas e, se uma fonte estiver temporariamente indisponível, é usada a cópia anterior.
 
-### Limitações dos transportes públicos
+### Redes importadas
 
-Os ficheiros geográficos atualmente incluídos no repositório guardam edifícios e geometrias rodoviárias, mas não contêm os percursos, carris, identificadores e coordenadas das estações de elétrico, metro e comboio. Por isso, não foi criada uma rede ferroviária fictícia nem foram inventadas estações. A integração fiel dos serviços atuais depende de importar dados geográficos próprios dessas redes e das suas estações.
+- **CARRIS:** autocarros e elétricos, a partir do GTFS publicado no gateway da CARRIS.
+- **Metro de Lisboa:** linhas, percursos e estações, a partir do GTFS oficial.
+- **CP:** serviços ferroviários a partir do feed GTFS público.
+- **Fertagus:** serviço ferroviário da Ponte 25 de Abril, com as estações e percursos do feed GTFS do operador.
+- **Carris Metropolitana:** carreiras e paragens metropolitanas a partir do feed GTFS oficial.
 
-Os semáforos e o congestionamento desta versão são uma simulação de gestão urbana: os veículos existentes ainda não calculam rotas numa rede viária nem param perante sinais vermelhos. Os indicadores de poluição e criminalidade são estimativas de jogo, não dados oficiais de Lisboa.
+Os percursos, paragens e estações são filtrados para a área coberta pelo mapa e convertidos para o sistema de coordenadas local de Lisboa 3D. A camada pode ser ligada/desligada pelo botão **Transportes**. As estações mantêm as coordenadas fornecidas pelos feeds, não são colocadas manualmente.
+
+### Simulação
+
+- Autocarros, elétricos, composições de metro e comboios são representados sobre os percursos geográficos importados.
+- A circulação rodoviária do mapa percorre sequências de ruas ligadas; os veículos abrandam nos cruzamentos.
+- Semáforos visuais são colocados em cruzamentos da rede viária.
+- O ciclo de dia/noite altera a iluminação ambiente, acende postes e ilumina as janelas dos edifícios.
+- O painel urbano calcula satisfação, qualidade de vida, acesso rodoviário, eletricidade, água, saúde, segurança, poluição, criminalidade e congestionamento estimado.
+
+### Limitações conhecidas
+
+- Os veículos de transporte público são animações demonstrativas sobre os percursos GTFS; não reproduzem horários, frequências, lotação, atrasos nem posições reais em tempo real.
+- Os carros ainda não fazem encaminhamento completo por toda a rede entre mosaicos nem obedecem de forma direcional aos semáforos. A redução de velocidade nos cruzamentos é uma aproximação.
+- Os indicadores de poluição, criminalidade e congestionamento são modelos simplificados do jogo, não medições oficiais ou simulações de engenharia.
+- Os comportamentos individuais dos habitantes (casa-trabalho-escola, escolhas de viagem e procura dinâmica) ainda não estão simulados.
+- A primeira atualização de GTFS exige ligação à Internet. Se uma fonte falhar e não existir cache, os outros operadores continuam a ser importados e o aviso é registado em `dados/transportes.json`.
+
+### Fontes e atribuições dos transportes
+
+- Metropolitano de Lisboa — [Dados Abertos / GTFS](https://www.metrolisboa.pt/dados-abertos/) (CC BY 4.0).
+- Carris Metropolitana — [Dados Abertos / GTFS](https://carrismetropolitana.pt/open-data/) (CC BY 4.0).
+- CARRIS — [feed GTFS](https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS); respeitar os termos do publicador.
+- CP — [feed GTFS](https://publico.cp.pt/gtfs/gtfs.zip); licença e metadados publicados na [NAP Portugal](https://nap-portugal.imt-ip.pt/nap/multimodalsupplydetail/176).
+- Fertagus — [feed GTFS](https://www.fertagus.pt/GTFSTMLzip/Fertagus_GTFS.zip); metadados na [NAP Portugal](https://nap-portugal.imt-ip.pt/nap/multimodalsupplydetail/185).
+- Município de Lisboa — [Dados Abertos](https://dados.cm-lisboa.pt/) (datasets geográficos CC0).
+
+Os feeds são descarregados pelo utilizador no primeiro arranque e guardados localmente; os ficheiros ZIP não são redistribuídos pelo repositório.
