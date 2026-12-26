@@ -48,6 +48,7 @@ jobs:
           PY
           node --check /tmp/mapa-inline.js
   atualizar-gtfs:
+    timeout-minutes: 10
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -73,7 +74,7 @@ jobs:
           PY
           node --check /tmp/mapa-inline.js
       - name: Importar feeds GTFS atuais
-        run: python transportes.py
+        run: python -u transportes.py
       - name: Confirmar dados importados
         run: |
           python - <<'PY'
