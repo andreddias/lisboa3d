@@ -51,7 +51,7 @@ function malha(v,c,uv,mat,pai){if(!v.length)return;const g=new THREE.BufferGeome
  if(uv)g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;pai.add(m)}
 const atores=[];
-function adicionarAtor(grupo,pontos,largura,deslocamento,velocidade,fase,tipo){
+function adicionarAtor(grupo,pontos,largura,deslocamento,velocidade,fase,tipo,cruzamentos=[]){
  const acumulado=[0];let comprimento=0;
  for(let i=1;i<pontos.length;i++){comprimento+=Math.hypot(pontos[i][0]-pontos[i-1][0],pontos[i][1]-pontos[i-1][1]);acumulado.push(comprimento)}
  if(comprimento<70)return;
@@ -75,7 +75,7 @@ function adicionarAtor(grupo,pontos,largura,deslocamento,velocidade,fase,tipo){
   pernas.position.y=.75;ator.add(pernas)
  }
  grupo.add(ator);
- atores.push({grupo,ator,pontos,acumulado,comprimento,velocidade,fase,deslocamento,tipo,tempo:0})
+ atores.push({grupo,ator,pontos,acumulado,comprimento,velocidade,fase,deslocamento,tipo,tempo:0,distancia:0,paragens:cruzamentos.map(i=>acumulado[i]).filter(Number.isFinite)})
 }
 function atualizarAtores(dt){
  for(let i=atores.length-1;i>=0;i--){
@@ -101,15 +101,34 @@ function construir(t){const grupo=new THREE.Group(),v=[],c=[],u=[],tv=[],tc=[],r
   for(const tri of THREE.ShapeUtils.triangulateShape(pts,[]))for(const i of tri){tv.push(pts[i].x,topo,-pts[i].y);tc.push(tl.r,tl.g,tl.b)}});
  for(const e of t.r){const w=e[0]/2;for(let i=1;i+3<e.length;i+=2){const ax=e[i],ay=e[i+1],dx=e[i+2]-ax,dy=e[i+3]-ay,l=Math.hypot(dx,dy)||1,n=Math.ceil(l/8),ox=-dy/l*w,oy=dx/l*w;
   for(let k=0;k<n;k++){const P=(s,l)=>{const x=ax+dx*s/n+ox*l,y=ay+dy*s/n+oy*l;return[x,alt(x,y)+.4,-y]},a=P(k,1),b=P(k,-1),cc=P(k+1,1),dd=P(k+1,-1);rv.push(...a,...b,...cc,...b,...dd,...cc)}}}
- // Tráfego e peões percorrem as ruas reais deste mosaico.
+ // Grafo viário: os veículos percorrem várias ruas ligadas, não apenas uma linha isolada.
+ const ruas=t.r.map((e)=>{const pontos=[];for(let j=1;j+1<e.length;j+=2)pontos.push([e[j],e[j+1]]);return{e,pontos}});
+ const chave=p=>Math.round(p[0]/8)+":"+Math.round(p[1]/8),ligacoes=new Map();
+ ruas.forEach((r,i)=>{if(r.pontos.length<2)return;for(const p of[r.pontos[0],r.pontos[r.pontos.length-1]]){const k=chave(p);if(!ligacoes.has(k))ligacoes.set(k,[]);ligacoes.get(k).push(i)}});
+ function percursoLigado(inicio){
+  const usados=new Set(),pontos=[],cruzamentos=[];let atual=inicio,entrada=ruas[inicio]?.pontos[0],comprimento=0;
+  for(let passo=0;passo<9&&atual!==undefined&&!usados.has(atual);passo++){
+   const r=ruas[atual];if(!r||r.pontos.length<2)break;usados.add(atual);
+   const frente=chave(entrada)===chave(r.pontos[0]),segmento=frente?r.pontos:r.pontos.slice().reverse();
+   if(pontos.length)cruzamentos.push(pontos.length-1);
+   for(const p of segmento){if(pontos.length&&chave(p)===chave(pontos[pontos.length-1]))continue;pontos.push(p)}
+   const fim=segmento[segmento.length-1],opcoes=(ligacoes.get(chave(fim))||[]).filter(i=>!usados.has(i));
+   if(!opcoes.length)break;
+   const proximo=opcoes[(inicio+passo*3)%opcoes.length],rr=ruas[proximo];
+   entrada=chave(rr.pontos[0])===chave(fim)?rr.pontos[0]:rr.pontos[rr.pontos.length-1];atual=proximo;
+   comprimento=pontos.slice(1).reduce((n,p,j)=>n+Math.hypot(p[0]-pontos[j][0],p[1]-pontos[j][1]),0);
+   if(comprimento>1300)break;
+  }
+  return{pontos,cruzamentos};
+ }
  let carros=0,peoes=0;
- for(let ri=0;ri<t.r.length;ri++){
-  const e=t.r[ri],pontos=[];for(let j=1;j+1<e.length;j+=2)pontos.push([e[j],e[j+1]]);
+ for(let ri=0;ri<ruas.length;ri++){
+  const e=ruas[ri].e,rota=percursoLigado(ri),pontos=rota.pontos;
   if(pontos.length<2)continue;
   const comprimento=pontos.slice(1).reduce((n,p,j)=>n+Math.hypot(p[0]-pontos[j][0],p[1]-pontos[j][1]),0);
   if(comprimento<90)continue;
-  if(carros<4&&comprimento>150){adicionarAtor(grupo,pontos,e[0],0,8+(ri%4)*1.5,(ri*137)%Math.max(1,comprimento),"carro");carros++}
-  if(peoes<6&&comprimento>110){const lado=ri%2?1:-1;adicionarAtor(grupo,pontos,e[0],lado*(e[0]/2+3.5),.9+(ri%3)*.2,(ri*83)%Math.max(1,comprimento),"peao");peoes++}
+  if(carros<4&&comprimento>150){adicionarAtor(grupo,pontos,e[0],0,8+(ri%4)*1.5,(ri*137)%Math.max(1,comprimento),"carro",rota.cruzamentos);carros++}
+  if(peoes<6&&comprimento>110){const lado=ri%2?1:-1;adicionarAtor(grupo,pontos,e[0],lado*(e[0]/2+3.5),.9+(ri%3)*.2,(ri*83)%Math.max(1,comprimento),"peao",rota.cruzamentos);peoes++}
  }
  malha(v,c,u,parM,grupo);malha(tv,tc,null,topM,grupo);malha(rv,null,null,viaM,grupo);S.add(grupo);return grupo}
 
