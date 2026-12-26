@@ -254,10 +254,82 @@ function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeomet
  const y=alt(-933,-5762);caixa(-933,y+40,5762,14,80,14,0xe8e0d0);caixa(-933,y+95,5762,7,30,7,0xe8e0d0);caixa(-933,y+102,5762,28,4,4,0xe8e0d0)}
 // câmara: voo ou rua
 const alvo=new THREE.Vector3(2150,0,2450);let az=.4,el=.55,dist=700,rua=false;
-const locais=[["Praça do Comércio",2122,-2532],["Castelo",2392,-1866],["Belém",-4783,-4341],["Ponte",-1420,-4500],["Marquês",1150,-800],["Parque das Nações",5700,4700]];
+// Pesquisa de locais: substitui os antigos atalhos fixos por uma navegação pesquisável.
 const botao=(n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{f();b.blur()};m.appendChild(b);return b};
-for(const[n,x,y]of locais)botao(n,()=>{alvo.set(x,0,-y);dist=rua?dist:600});
-if(location.search.includes("jogo")&&matchMedia("(pointer:coarse)").matches){[...m.children].slice(0,6).forEach(b=>b.hidden=true)}
+const pesquisa=document.createElement("section");
+pesquisa.id="pesquisa-locais";
+pesquisa.setAttribute("role","search");
+pesquisa.innerHTML='<form id="form-pesquisa"><label for="consulta-local">Explorar Lisboa</label><div class="linha-pesquisa"><input id="consulta-local" type="search" placeholder="Pesquisar local, rua ou monumento…" autocomplete="off" aria-label="Pesquisar local, rua ou monumento"><button type="submit" aria-label="Pesquisar">⌕</button><button type="button" id="limpar-pesquisa" aria-label="Limpar pesquisa" title="Limpar">×</button></div></form><div id="resultados-pesquisa" role="status" aria-live="polite" hidden></div>';
+m.appendChild(pesquisa);
+const estiloPesquisa=document.createElement("style");
+estiloPesquisa.textContent=`
+#pesquisa-locais{width:min(410px,calc(100vw - 16px));box-sizing:border-box;background:#fffffff2;color:#142536;border:1px solid #c5d2dc;border-radius:12px;padding:10px;box-shadow:0 3px 16px #0003;backdrop-filter:blur(8px)}
+#pesquisa-locais label{display:block;font-size:12px;font-weight:700;margin:0 0 6px}
+#pesquisa-locais .linha-pesquisa{display:flex;gap:5px}
+#consulta-local{min-width:0;flex:1;height:42px;box-sizing:border-box;border:1px solid #9aabba;border-radius:8px;padding:0 11px;font:14px system-ui;color:#142536;background:#fff}
+#pesquisa-locais button{min-width:42px;min-height:42px;padding:7px 11px;border:1px solid #9aabba;border-radius:8px;background:#edf3f7;color:#142536;font-weight:700}
+#pesquisa-locais button[type=submit]{background:#1769a6;color:#fff;border-color:#1769a6;font-size:21px}
+#resultados-pesquisa{max-height:min(42vh,300px);overflow:auto;margin-top:7px;border-top:1px solid #d5dfe6}
+#resultados-pesquisa button{display:block;width:100%;text-align:left;margin-top:5px;background:#fff;font-weight:500;white-space:normal}
+#resultados-pesquisa button:disabled{opacity:.5;cursor:not-allowed}
+#resultados-pesquisa small{display:block;color:#526575;font-size:11px;margin-top:2px}
+#pesquisa-locais button:focus-visible,#consulta-local:focus-visible{outline:3px solid #70b7ef;outline-offset:2px}
+#m>button{min-height:42px}
+@media(max-width:700px){#m{align-items:flex-start}#pesquisa-locais{width:100%;padding:8px}#consulta-local{font-size:16px}#resultados-pesquisa{max-height:34vh}#m>button{min-height:42px}}
+`;
+document.head.appendChild(estiloPesquisa);
+const converterCoordenadas=(lat,lon)=>{
+ const a=6378137,f=1/298.257222101,e2=f*(2-f),ep2=e2/(1-e2);
+ const lat0=39.66825833333333*Math.PI/180,lon0=-8.133108333333334*Math.PI/180,p=lat*Math.PI/180;
+ const sn=Math.sin(p),cs=Math.cos(p),t=Math.tan(p)**2,C=ep2*cs*cs,A=(lon*Math.PI/180-lon0)*cs;
+ const nu=a/Math.sqrt(1-e2*sn*sn);
+ const M=q=>a*((1-e2/4-3*e2**2/64-5*e2**3/256)*q-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*q)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*q)-(35*e2**3/3072)*Math.sin(6*q));
+ const E=nu*(A+(1-t+C)*A**3/6+(5-18*t+t*t+72*C-58*ep2)*A**5/120);
+ const No=M(p)-M(lat0)+nu*Math.tan(p)*(A*A/2+(5-t+9*C+4*C*C)*A**4/24+(61-58*t+t*t+600*C-330*ep2)*A**6/720);
+ return [E+89408,No+103608];
+};
+const inputPesquisa=pesquisa.querySelector("#consulta-local"),formPesquisa=pesquisa.querySelector("#form-pesquisa"),listaPesquisa=pesquisa.querySelector("#resultados-pesquisa");
+let pedidoPesquisa=0,temporizadorPesquisa;
+const limparPesquisa=()=>{inputPesquisa.value="";listaPesquisa.hidden=true;listaPesquisa.replaceChildren();inputPesquisa.focus()};
+pesquisa.querySelector("#limpar-pesquisa").onclick=limparPesquisa;
+const mostrarResultado=(titulo,detalhe,acao,desativado=false)=>{
+ const b=document.createElement("button");b.type="button";b.disabled=desativado;
+ const nome=document.createElement("span");nome.textContent=titulo;b.appendChild(nome);
+ if(detalhe){const sub=document.createElement("small");sub.textContent=detalhe;b.appendChild(sub)}
+ if(acao)b.onclick=acao;listaPesquisa.appendChild(b);
+};
+async function pesquisarLocal(termo){
+ const pedido=++pedidoPesquisa;listaPesquisa.replaceChildren();listaPesquisa.hidden=false;
+ mostrarResultado("A pesquisar…","A procurar locais em Lisboa.");
+ try{
+  const url="https://photon.komoot.io/api/?q="+encodeURIComponent(termo+" Lisboa Portugal")+"&lat=38.7223&lon=-9.1393&limit=10&lang=pt";
+  const resposta=await fetch(url,{headers:{Accept:"application/json"}});
+  if(!resposta.ok)throw new Error("O serviço de pesquisa está temporariamente indisponível.");
+  const dados=await resposta.json();if(pedido!==pedidoPesquisa)return;
+  listaPesquisa.replaceChildren();
+  const encontrados=(dados.features||[]).map(f=>{
+   const p=f.properties||{},c=f.geometry?.coordinates||[],lon=Number(c[0]),lat=Number(c[1]);
+   if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+   const [x,y]=converterCoordenadas(lat,lon);
+   const nome=p.name||p.street||p.locality||p.city||"Local sem nome";
+   const detalhe=[p.street,p.housenumber,p.district||p.city||p.county].filter(Boolean).join(", ");
+   return {nome,detalhe,x,y};
+  }).filter(Boolean);
+  if(!encontrados.length){mostrarResultado("Nenhum resultado encontrado","Tenta outro nome ou acrescenta a freguesia.");return}
+  encontrados.forEach(local=>{
+   const dentro=Math.abs(local.x)<=8100&&Math.abs(local.y)<=8100;
+   mostrarResultado(local.nome,local.detalhe||"Lisboa e área envolvente",dentro?()=>{
+    alvo.set(local.x,alt(local.x,local.y),-local.y);dist=rua?Math.max(80,dist):Math.min(dist,520);
+    el=Math.max(.28,el);listaPesquisa.hidden=true;inputPesquisa.blur();
+   }:null,!dentro);
+  });
+  if(encontrados.every(v=>Math.abs(v.x)>8100||Math.abs(v.y)>8100))mostrarResultado("Local fora da área 3D","Este mapa cobre Lisboa e a área geográfica incluída nos dados.",null,true);
+ }catch(erro){if(pedido!==pedidoPesquisa)return;listaPesquisa.replaceChildren();mostrarResultado("Não foi possível pesquisar",erro.message+" Verifica a ligação à Internet.");}
+}
+formPesquisa.addEventListener("submit",e=>{e.preventDefault();const termo=inputPesquisa.value.trim();if(termo.length>=2)pesquisarLocal(termo)});
+inputPesquisa.addEventListener("input",()=>{pedidoPesquisa++;clearTimeout(temporizadorPesquisa);const termo=inputPesquisa.value.trim();if(termo.length<2){listaPesquisa.hidden=true;return}temporizadorPesquisa=setTimeout(()=>pesquisarLocal(termo),350)});
+inputPesquisa.addEventListener("keydown",e=>{if(e.key==="Escape"){listaPesquisa.hidden=true;inputPesquisa.blur()}});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea/i.test(document.activeElement?.tagName||"")){e.preventDefault();inputPesquisa.focus()}});
 const btModo=botao("Voo",()=>{rua=!rua;btModo.textContent=rua?"Rua":"Voo"});
 botao("Menu",()=>location.href="./");
 const c=R.domElement;c.oncontextmenu=e=>e.preventDefault();
