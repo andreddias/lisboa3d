@@ -327,7 +327,7 @@ async function pesquisarLocal(termo){
  }catch(erro){if(pedido!==pedidoPesquisa)return;listaPesquisa.replaceChildren();mostrarResultado("Não foi possível pesquisar",erro.message+" Verifica a ligação à Internet.");}
 }
 formPesquisa.addEventListener("submit",e=>{e.preventDefault();const termo=inputPesquisa.value.trim();if(termo.length>=2)pesquisarLocal(termo)});
-inputPesquisa.addEventListener("input",()=>{clearTimeout(temporizadorPesquisa);const termo=inputPesquisa.value.trim();if(termo.length<2){listaPesquisa.hidden=true;return}temporizadorPesquisa=setTimeout(()=>pesquisarLocal(termo),350)});
+inputPesquisa.addEventListener("input",()=>{pedidoPesquisa++;clearTimeout(temporizadorPesquisa);const termo=inputPesquisa.value.trim();if(termo.length<2){listaPesquisa.hidden=true;return}temporizadorPesquisa=setTimeout(()=>pesquisarLocal(termo),350)});
 inputPesquisa.addEventListener("keydown",e=>{if(e.key==="Escape"){listaPesquisa.hidden=true;inputPesquisa.blur()}});
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea/i.test(document.activeElement?.tagName||"")){e.preventDefault();inputPesquisa.focus()}});
 const btModo=botao("Voo",()=>{rua=!rua;btModo.textContent=rua?"Rua":"Voo"});
