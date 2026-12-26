@@ -1,0 +1,62 @@
+"""Testes offline para validação do importador GTFS de Lisboa."""
+import unittest
+
+import transportes
+
+
+class TestModoGTFS(unittest.TestCase):
+    def test_tipos_standard(self):
+        self.assertEqual(transportes.modo_gtfs("0"), "tram")
+        self.assertEqual(transportes.modo_gtfs("1"), "metro")
+        self.assertEqual(transportes.modo_gtfs("2"), "train")
+        self.assertEqual(transportes.modo_gtfs("3"), "bus")
+
+    def test_tipos_alargados(self):
+        self.assertEqual(transportes.modo_gtfs("900"), "tram")
+        self.assertEqual(transportes.modo_gtfs("400"), "metro")
+        self.assertEqual(transportes.modo_gtfs("100"), "train")
+        self.assertEqual(transportes.modo_gtfs("700"), "bus")
+
+    def test_tipo_desconhecido(self):
+        self.assertIsNone(transportes.modo_gtfs("9999"))
+        self.assertIsNone(transportes.modo_gtfs("invalido"))
+
+
+class TestValidacaoGTFS(unittest.TestCase):
+    def setUp(self):
+        self.dados = {
+            "routes": [{"mode": "bus", "shape": [[0, 0], [100, 100]]}],
+            "stops": [{"x": 20, "y": 30, "name": "Paragem de teste"}],
+        }
+
+    def test_rede_valida(self):
+        self.assertTrue(transportes.validar_saida(self.dados))
+
+    def test_rejeita_rede_sem_percursos_ou_paragens(self):
+        for chave in ("routes", "stops"):
+            dados = dict(self.dados)
+            dados[chave] = []
+            with self.subTest(chave=chave), self.assertRaises(ValueError):
+                transportes.validar_saida(dados)
+
+    def test_rejeita_percurso_malformado(self):
+        dados = dict(self.dados)
+        dados["routes"] = [{"mode": "bus", "shape": [[0, 0]]}]
+        with self.assertRaises(ValueError):
+            transportes.validar_saida(dados)
+
+    def test_rejeita_coordenadas_fora_da_area(self):
+        dados = dict(self.dados)
+        dados["routes"] = [{"mode": "bus", "shape": [[0, 0], [50000, 0]]}]
+        with self.assertRaises(ValueError):
+            transportes.validar_saida(dados)
+
+    def test_rejeita_paragem_sem_coordenadas(self):
+        dados = dict(self.dados)
+        dados["stops"] = [{"name": "Sem posição"}]
+        with self.assertRaises(ValueError):
+            transportes.validar_saida(dados)
+
+
+if __name__ == "__main__":
+    unittest.main()
