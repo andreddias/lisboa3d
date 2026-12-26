@@ -9,12 +9,46 @@ on:
     paths:
       - "transportes.py"
       - ".github/workflows/transportes.yml"
+  pull_request:
+    paths:
+      - "transportes.py"
+      - "lisboa.py"
+      - "jogo.js"
+      - "sistemas.js"
+      - "mapa.html"
+      - ".github/workflows/transportes.yml"
 
 permissions:
   contents: write
 
 jobs:
+  validar-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter repositório
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar sintaxe Python e JavaScript
+        run: |
+          python -m py_compile lisboa.py transportes.py
+          node --check jogo.js
+          node --check sistemas.js
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("mapa.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("Não foi encontrado JavaScript inline em mapa.html.")
+          Path("/tmp/mapa-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/mapa-inline.js
   atualizar-gtfs:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Obter repositório
