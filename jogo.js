@@ -27,7 +27,7 @@ const caixa=new THREE.BoxGeometry(1,1,1),mats={},mat=k=>mats[k]||(mats[k]=new TH
 function desenhar(i){
  if(objs.has(i)){S.remove(objs.get(i));objs.delete(i)}
  const t=T[i];if(!t)return;
- const g=new THREE.Group(),x=cx(i),y=cy(i),z=alt(x,y)+(t===14?12:0);
+ const g=new THREE.Group(),x=cx(i),y=cy(i),z=alt(x,y)+(t===14?4:0);
  const bl=(dx,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+h/2,-y+dz);m.castShadow=m.receiveShadow=true;g.add(m)};
  const detalhe=(dx,altura,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+altura,-y+dz);g.add(m)};
  if(t===4||t===14){
@@ -44,6 +44,7 @@ function desenhar(i){
   // passeios nas margens da estrada
   if(E||D){bl(0,-11,64,.55,2,0xaaa79f);bl(0,11,64,.55,2,0xaaa79f)}
   if(C||B){bl(-11,0,2,.55,64,0xaaa79f);bl(11,0,2,.55,64,0xaaa79f)}
+  if(t===14){bl(-29,3,2,1.8,64,0x777d82);bl(29,3,2,1.8,64,0x777d82)}
  }else if(zona(t)&&nv[i]){
   const nivel=nv[i],h=[12,25,43][nivel-1];
   if(t===3){
