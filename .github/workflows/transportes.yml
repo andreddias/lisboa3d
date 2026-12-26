@@ -34,7 +34,8 @@ jobs:
           python-version: "3.12"
       - name: Validar sintaxe Python e JavaScript
         run: |
-          python -m py_compile lisboa.py transportes.py
+          python -m py_compile lisboa.py transportes.py test_transportes.py
+          python -m unittest -v test_transportes.py
           node --check jogo.js
           node --check sistemas.js
           python - <<'PY'
@@ -73,6 +74,8 @@ jobs:
           Path("/tmp/mapa-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/mapa-inline.js
+      - name: Testar validação dos dados GTFS
+        run: python -m unittest -v test_transportes.py
       - name: Importar feeds GTFS atuais
         run: python -u transportes.py
       - name: Confirmar dados importados
