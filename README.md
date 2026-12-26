@@ -151,3 +151,14 @@ Os elementos de trânsito, semáforos, iluminação e agentes são representaç�
 ## Ritmo da simulação e controlos de mobilidade
 
 A simulação mensal usa 30 segundos por mês em ×1, 15 segundos em ×2 e 7,5 segundos em ×4. Pausar suspende o relógio sem acumular tempo em segundo plano. O HUD apresenta mês e ano. No mapa de exploração, os filtros GTFS, a seleção de paragens, os controlos de carros/peões e o ciclo dia/noite são independentes. No modo de jogo, semáforos, iluminação e agentes pendulares podem ser ocultados individualmente. As métricas e atores são aproximações demonstrativas, não dados operacionais em tempo real.
+
+## Pesquisa e usabilidade do mapa 3D
+
+- A navegação por destinos fixos foi substituída por uma pesquisa de locais, ruas e monumentos.
+- Escreve pelo menos dois caracteres em **Explorar Lisboa** para receber sugestões; também podes submeter a pesquisa pelo botão.
+- Seleciona um resultado para centrar a câmara no local. Os resultados fora da área geográfica coberta pelo mapa aparecem desativados.
+- A pesquisa usa geocodificação do serviço Photon/OpenStreetMap e requer ligação à Internet. A visualização 3D continua a usar os dados locais do projeto.
+- No teclado, usa **/** para focar a pesquisa e **Esc** para fechar as sugestões.
+- Em telemóveis, a pesquisa ocupa a largura disponível, os resultados têm área de toque maior e a lista pode ser percorrida sem esconder os controlos de navegação.
+- Os controlos **Voo/Rua**, clima, mobilidade, transportes e menu continuam disponíveis; apenas os atalhos de destinos predefinidos foram removidos.
+
