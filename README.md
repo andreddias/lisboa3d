@@ -26,8 +26,20 @@ Abre em http://localhost:8000.
 
 ## Controlos
 
-- Arrastar: rodar (ou construir, com uma ferramenta escolhida)
-- Botão direito: mover · Roda: zoom · WASD: andar · Q/E: rodar
+- **WASD ou setas:** andar / deslocar a vista
+- **Shift:** correr no modo Andar na rua
+- **Arrastar com o botão esquerdo:** olhar à volta; com uma ferramenta de construção selecionada, desenhar/construir
+- **Botão direito:** mover o mapa
+- **Roda do rato:** aproximar ou afastar
+- **Q / E:** rodar a câmara
+
+No primeiro acesso ao jogo é apresentado um guia com instruções de construção, gestão e demolição. O botão **Dicas / Controlos** permite voltar a abri-lo.
+
+## Construção
+
+- As estradas podem ser desenhadas continuamente ao arrastar o rato; os segmentos ligam-se e formam cruzamentos.
+- Os edifícios residenciais, comerciais e industriais evoluem até três níveis, com aparência e altura diferentes.
+- A ferramenta **Demolir** remove construções feitas pelo jogador e devolve 25% do respetivo custo. Os edifícios e arruamentos originais do mapa não podem ser demolidos.
 
 ## Jogo
 
