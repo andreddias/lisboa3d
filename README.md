@@ -55,3 +55,8 @@ No primeiro acesso ao jogo é apresentado um guia com instruções de construç�
 ## Créditos
 
 © OpenStreetMap contributors (ODbL) · Copernicus DEM · Câmara Municipal de Lisboa · three.js (MIT)
+
+
+### Circulação no mapa
+
+O mapa apresenta carros e peões animados nos percursos rodoviários dos mosaicos carregados. Os atores acompanham as ruas visíveis e são removidos quando os respetivos mosaicos saem da área carregada.
