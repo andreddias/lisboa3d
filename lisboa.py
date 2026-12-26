@@ -72,6 +72,12 @@ def pedir(bbox):
 
 def preparar():
     os.makedirs(DADOS, exist_ok=True)
+    # Os horários e percursos GTFS são atualizados automaticamente (cache de 24 h).
+    try:
+        from transportes import importar
+        importar()
+    except Exception as e:
+        print("Aviso: não foi possível atualizar os transportes:", e)
     for nome in ("heightmap.r16", "splat.png"):
         destino = os.path.join(DADOS, nome)
         if not os.path.exists(destino):
