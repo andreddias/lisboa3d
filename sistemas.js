@@ -44,7 +44,7 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
    const casa=residencias[n%residencias.length],trabalho=locaisTrabalho[(n*3+Math.floor(n/2))%locaisTrabalho.length];
    const inicio=estradaProxima(casa),fim=estradaProxima(trabalho);
    const caminho=caminhoEstradas(inicio,fim);if(!caminho||caminho.length<2)continue;
-   const ida=caminho.concat(caminho.slice(1,-1).reverse()),pontos=ida.map(i=>({x:cx(i),y:cy(i)})),acumulado=[0];let comprimento=0;
+   const ida=caminho.concat(caminho.slice(0,-1).reverse()),pontos=ida.map(i=>({x:cx(i),y:cy(i)})),acumulado=[0];let comprimento=0;
    for(let k=1;k<pontos.length;k++){comprimento+=Math.hypot(pontos[k].x-pontos[k-1].x,pontos[k].y-pontos[k-1].y);acumulado.push(comprimento)}
    if(comprimento<1)continue;
    const pessoa=new THREE.Group(),corpo=new THREE.Mesh(commuterBody,commuterMaterial);corpo.scale.y=1.7;corpo.position.y=2.2;pessoa.add(corpo);
