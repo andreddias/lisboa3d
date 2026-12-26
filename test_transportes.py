@@ -1,5 +1,7 @@
 """Testes offline para validação do importador GTFS de Lisboa."""
 import unittest
+import io
+import zipfile
 
 import transportes
 
@@ -20,6 +22,19 @@ class TestModoGTFS(unittest.TestCase):
     def test_tipo_desconhecido(self):
         self.assertIsNone(transportes.modo_gtfs("9999"))
         self.assertIsNone(transportes.modo_gtfs("invalido"))
+
+
+class TestLeituraStreaming(unittest.TestCase):
+    def test_leitura_csv_em_streaming(self):
+        memoria = io.BytesIO()
+        with zipfile.ZipFile(memoria, "w") as arquivo:
+            arquivo.writestr("tiny.txt", "stop_id,stop_name\\n1,Teste\\n")
+        memoria.seek(0)
+        with zipfile.ZipFile(memoria) as arquivo:
+            self.assertEqual(
+                list(transportes.linhas(arquivo, "tiny.txt")),
+                [{"stop_id": "1", "stop_name": "Teste"}],
+            )
 
 
 class TestValidacaoGTFS(unittest.TestCase):
