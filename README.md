@@ -32,7 +32,7 @@ Abre em http://localhost:8000.
 - **Botão direito:** mover o mapa
 - **Roda do rato:** aproximar ou afastar
 - **Q / E:** rodar a câmara
-- **Pausar / Retomar:** interrompe ou retoma a evolução mensal.
+- **⏸ / ▶:** o botão alterna entre pausa e reprodução. Quando mostra ⏸, a simulação está a avançar; ao clicar, muda para ▶ e o relógio mensal fica parado. Ao clicar novamente, regressa a ⏸ e a evolução continua. O tempo não avança enquanto está em pausa.
 - **Velocidade ×1 / ×2 / ×4:** ×1 = 30 segundos por mês (6 minutos por ano), ×2 = 15 segundos por mês (3 minutos por ano), ×4 = 7,5 segundos por mês (1,5 minutos por ano).
 - **Guardar:** grava imediatamente a cidade neste navegador.
 
@@ -126,7 +126,8 @@ A evolução para um gémeo digital urbano será incremental. As próximas fases
 - Barra de ferramentas horizontal, com botões maiores e seleção da ferramenta ativa.
 - Direcional tátil e botão de corrida no modo de jogo em dispositivos com ecrã tátil.
 - Objetivos graduais: população, emprego e construção de escola, hospital e polícia.
-- Controlos para pausar, acelerar a simulação (×1, ×2 e ×4) e guardar a cidade.
+- Controlo visual ⏸/▶ para parar e retomar o relógio mensal, velocidades ×1/×2/×4 e gravação manual da cidade.
+- Ferramentas do jogo organizadas nas categorias Todas, Construção, Serviços e Gestão.
 - Eventos económicos aleatórios com impacto positivo ou negativo no orçamento mensal.
 - Meteorologia visual demonstrativa no mapa: céu limpo, chuva e nevoeiro. Não representa a previsão meteorológica real.
 - O congestionamento estimado influencia a velocidade dos veículos da simulação. O painel distingue métricas estimadas de dados operacionais.
@@ -136,6 +137,16 @@ A evolução para um gémeo digital urbano será incremental. As próximas fases
 ### Compatibilidade do modo de jogo
 O modo de gestão da cidade é destinado a computadores (rato e teclado). Em telemóveis, a opção **Jogar** apresenta uma mensagem explicativa e permite regressar ao menu ou continuar a explorar apenas o mapa 3D. Esta proteção é apresentada antes do carregamento do terreno e dos recursos da simulação.
 
+
+## Estado atual dos controlos e funcionalidades
+
+- **Pausa/reprodução:** o botão do HUD apresenta ⏸ durante a simulação e muda para ▶ quando a simulação está parada. A pausa impede a passagem dos meses; não é apenas uma pausa visual. Ao retomar, o relógio continua com a velocidade selecionada.
+- **Velocidade:** ×1 corresponde a 30 segundos por mês, ×2 a 15 segundos e ×4 a 7,5 segundos. O intervalo mensal é reiniciado quando se muda de velocidade, evitando que um mês avance imediatamente por causa do tempo acumulado na velocidade anterior.
+- **Ferramentas:** a barra pode ser filtrada por Todas, Construção, Serviços e Gestão, mantendo as ferramentas originais disponíveis.
+- **Exploração 3D:** transportes GTFS com filtros por modo, seleção de paragens/estações, controlos independentes de carros e peões, painel Mobilidade e ciclo dia/noite.
+- **Infraestrutura visual:** semáforos e iluminação simplificados no mapa de exploração; no modo de jogo, o painel urbano permite controlar a visibilidade de semáforos, iluminação e agentes pendulares.
+
+Os elementos de trânsito, semáforos, iluminação e agentes são representações simplificadas. Os transportes públicos usam percursos e paragens dos feeds GTFS, mas os veículos animados não representam posições reais em tempo real.
 
 ## Ritmo da simulação e controlos de mobilidade
 
