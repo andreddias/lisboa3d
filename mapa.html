@@ -39,7 +39,9 @@ const fc=document.createElement("canvas");fc.width=fc.height=64;const f=fc.getCo
 f.fillStyle="#fff";f.fillRect(0,0,64,64);f.fillStyle="#ddd8cc";f.fillRect(17,9,30,46);f.fillStyle="#3b4c5e";f.fillRect(21,13,22,40);
 f.fillStyle="#e8e4da";f.fillRect(31,13,2,40);f.fillStyle="#333";f.fillRect(15,44,34,2);for(let x=16;x<50;x+=5)f.fillRect(x,44,1,12);
 const jan=new THREE.CanvasTexture(fc);jan.wrapS=jan.wrapT=THREE.RepeatWrapping;jan.anisotropy=8;
-const parM=new THREE.MeshLambertMaterial({map:jan,vertexColors:true,side:THREE.DoubleSide});
+const flc=document.createElement("canvas");flc.width=flc.height=64;const fl=flc.getContext("2d");fl.fillStyle="#000";fl.fillRect(0,0,64,64);fl.fillStyle="#f5c96b";fl.fillRect(22,14,7,9);fl.fillRect(35,14,7,9);fl.fillRect(22,27,7,9);fl.fillRect(35,27,7,9);fl.fillRect(22,40,7,9);fl.fillRect(35,40,7,9);
+const janLuz=new THREE.CanvasTexture(flc);janLuz.wrapS=janLuz.wrapT=THREE.RepeatWrapping;janLuz.anisotropy=8;
+const parM=new THREE.MeshLambertMaterial({map:jan,emissiveMap:janLuz,emissive:new THREE.Color(0xffc96a),emissiveIntensity:0,vertexColors:true,side:THREE.DoubleSide});
 const topM=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 const viaM=new THREE.MeshLambertMaterial({color:0x55565a,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 const cores=[0xf5f0e6,0xf3e2b3,0xefc56d,0xe9b2a2,0xc9d9e6,0xcfdcc0,0xf5f0e6,0xe7d3c0].map(c=>new THREE.Color(c));
@@ -205,7 +207,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
  else{cam.position.copy(alvo).addScaledVector(dir,dist);cam.position.y=Math.max(cam.position.y,alt(cam.position.x,-cam.position.z)+5);cam.lookAt(alvo)}
  sol.target.position.copy(alvo);sol.position.copy(alvo).add(new THREE.Vector3(-600,700,400));
  atualizarAtores(dt);atualizarTransportes(dt);
- const ciclo=(Math.sin(performance.now()/120000*Math.PI*2)+1)/2;ambiente.intensity=.12+ciclo*.62;sol.intensity=.12+ciclo*.85;S.background.lerpColors(ceuNoite,ceuDia,ciclo);S.fog.color.copy(S.background);window.sistemasUrbanos?.atualizar(performance.now());
+ const ciclo=(Math.sin(performance.now()/120000*Math.PI*2)+1)/2;ambiente.intensity=.12+ciclo*.62;sol.intensity=.12+ciclo*.85;parM.emissiveIntensity=(1-ciclo)*.85;S.background.lerpColors(ceuNoite,ceuDia,ciclo);S.fog.color.copy(S.background);window.sistemasUrbanos?.atualizar(performance.now());
  az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=S.fog.far*.3;mosaicos();R.render(S,cam)});
 i.textContent="Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
 const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size),"A levantar os edifícios…");if(vivos.size>=20){clearInterval(inicio);l.remove();window.pronto=true}},200);
