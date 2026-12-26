@@ -64,7 +64,7 @@ O mapa apresenta carros e peões animados nos percursos rodoviários dos mosaico
 
 ## Transportes públicos, trânsito e gestão urbana
 
-Ao iniciar o projeto com `python lisboa.py`, o programa atualiza automaticamente os dados GTFS dos operadores e cria `dados/transportes.json`. Os ZIP originais ficam em `dados/cache/` e não são adicionados ao Git. A cache é reutilizada durante 24 horas e, se uma fonte estiver temporariamente indisponível, é usada a cópia anterior.
+Ao iniciar o projeto com `python lisboa.py`, o programa atualiza automaticamente os dados GTFS dos operadores e cria `dados/transportes.json`. O GitHub Actions também atualiza e publica este ficheiro diariamente, para que a versão alojada no site tenha a rede geográfica disponível sem exigir que cada visitante execute Python. A atualização pode ainda ser iniciada manualmente no separador Actions. Os ZIP originais ficam em `dados/cache/` e não são adicionados ao Git. A cache é reutilizada durante 24 horas e, se uma fonte estiver temporariamente indisponível, é usada a cópia anterior.
 
 ### Redes importadas
 
