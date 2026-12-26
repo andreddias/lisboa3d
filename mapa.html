@@ -278,7 +278,6 @@ estiloPesquisa.textContent=`
 @media(max-width:700px){#m{align-items:flex-start}#pesquisa-locais{width:100%;padding:8px}#consulta-local{font-size:16px}#resultados-pesquisa{max-height:34vh}#m>button{min-height:42px}}
 `;
 document.head.appendChild(estiloPesquisa);
-let az=.4,el=.55,dist=700,rua=false;
 const converterCoordenadas=(lat,lon)=>{
  const a=6378137,f=1/298.257222101,e2=f*(2-f),ep2=e2/(1-e2);
  const lat0=39.66825833333333*Math.PI/180,lon0=-8.133108333333334*Math.PI/180,p=lat*Math.PI/180;
