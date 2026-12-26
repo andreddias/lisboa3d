@@ -220,7 +220,7 @@ function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeomet
 // câmara: voo ou rua
 const alvo=new THREE.Vector3(2150,0,2450);let az=.4,el=.55,dist=700,rua=false;
 const locais=[["Praça do Comércio",2122,-2532],["Castelo",2392,-1866],["Belém",-4783,-4341],["Ponte",-1420,-4500],["Marquês",1150,-800],["Parque das Nações",5700,4700]];
-const botao=(n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{f();b.blur()};m.appendChild(b)};
+const botao=(n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{f();b.blur()};m.appendChild(b);return b};
 for(const[n,x,y]of locais)botao(n,()=>{alvo.set(x,0,-y);dist=rua?dist:600});
 botao("Voar / Andar na rua",()=>rua=!rua);
 botao("Menu",()=>location.href="./");
@@ -235,7 +235,7 @@ const chuvaPos=new Float32Array(240*3);
 for(let n=0;n<240;n++){const x=alvo.x+(Math.random()-.5)*420,z=alvo.z+(Math.random()-.5)*420;chuvaPos[n*3]=x;chuvaPos[n*3+1]=alt(x,-z)+Math.random()*180+30;chuvaPos[n*3+2]=z}
 const chuvaGeo=new THREE.BufferGeometry();chuvaGeo.setAttribute("position",new THREE.BufferAttribute(chuvaPos,3));
 const chuva=new THREE.Points(chuvaGeo,new THREE.PointsMaterial({color:0xb8d9ef,size:2.2,transparent:true,opacity:.55}));chuva.visible=false;S.add(chuva);
-botao("Tempo: limpo",()=>{clima=(clima+1)%3;const nomes=["Tempo: limpo","Tempo: chuva","Tempo: nevoeiro"];m.querySelector('[data-clima]')?.remove();const b=document.createElement("button");b.dataset.clima="1";b.textContent=nomes[clima];b.onclick=()=>{clima=(clima+1)%3;b.textContent=nomes[clima];chuva.visible=clima===1};chuva.visible=clima===1;m.appendChild(b)});
+const btClima=botao("Tempo: limpo",()=>{clima=(clima+1)%3;btClima.textContent=["Tempo: limpo","Tempo: chuva","Tempo: nevoeiro"][clima];chuva.visible=clima===1});
 if(location.search.includes("jogo")&&matchMedia("(pointer:coarse)").matches){
  const pad=document.createElement("div");pad.id="touchpad";pad.style.cssText="position:fixed;left:12px;bottom:94px;z-index:11;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;touch-action:none";
  pad.innerHTML='<span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button>';
