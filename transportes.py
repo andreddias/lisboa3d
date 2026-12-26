@@ -6,6 +6,7 @@ mesmo sistema métrico local usado por lisboa.py).
 """
 import csv
 import datetime as dt
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import io
 import json
 import os
@@ -50,7 +51,7 @@ def baixar(nome, url, caminho):
     if os.path.exists(caminho) and time.time() - os.path.getmtime(caminho) < 86400:
         return caminho
     req = urllib.request.Request(url, headers={"User-Agent": "Lisboa3D/1.0 (GTFS open-data import)"})
-    with urllib.request.urlopen(req, timeout=90) as r:
+    with urllib.request.urlopen(req, timeout=25) as r:
         conteudo = r.read()
     if not conteudo.startswith(b"PK"):
         raise ValueError("A fonte não devolveu um ZIP GTFS válido.")
@@ -89,15 +90,31 @@ def importar():
     saida = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(), "sources": [], "routes": [], "stops": []}
     chaves_paragem = set()
     avisos = []
+
+    # Descarrega os feeds em paralelo para que uma fonte lenta não bloqueie
+    # todas as restantes. Cada fonte tem timeout limitado e pode usar cache.
+    falhas_download = {}
+    with ThreadPoolExecutor(max_workers=len(FONTES)) as executor:
+        tarefas = {
+            executor.submit(baixar, operador, url, os.path.join(CACHE, ficheiro)): operador
+            for operador, (url, ficheiro) in FONTES.items()
+        }
+        for tarefa in as_completed(tarefas):
+            operador = tarefas[tarefa]
+            try:
+                tarefa.result()
+                print("Feed descarregado:", operador, flush=True)
+            except Exception as erro:
+                falhas_download[operador] = erro
+                print("Falha ao descarregar:", operador, erro, flush=True)
+
     for operador, (url, ficheiro) in FONTES.items():
         caminho = os.path.join(CACHE, ficheiro)
         try:
-            try:
-                baixar(operador, url, caminho)
-            except Exception:
+            if operador in falhas_download:
                 if not os.path.exists(caminho):
-                    raise
-                print("A usar cache GTFS anterior:", operador)
+                    raise falhas_download[operador]
+                print("A usar cache GTFS anterior:", operador, flush=True)
             with zipfile.ZipFile(caminho) as z:
                 rotas = {}
                 for r in tabela(z, "routes.txt"):
