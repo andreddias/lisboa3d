@@ -37,6 +37,22 @@ class TestLeituraStreaming(unittest.TestCase):
             )
 
 
+    def test_formas_relevantes_ignora_shapes_nao_referenciadas(self):
+        memoria = io.BytesIO()
+        with zipfile.ZipFile(memoria, "w") as arquivo:
+            arquivo.writestr(
+                "shapes.txt",
+                "shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence" + chr(10)
+                + "usada,38.7,-9.1,2" + chr(10)
+                + "ignorada,38.8,-9.2,1" + chr(10)
+                + "usada,38.6,-9.0,1" + chr(10),
+            )
+        memoria.seek(0)
+        with zipfile.ZipFile(memoria) as arquivo:
+            formas = transportes.formas_relevantes(arquivo, {"usada"})
+        self.assertEqual(formas, {"usada": [(2, 38.7, -9.1), (1, 38.6, -9.0)]})
+
+
 class TestValidacaoGTFS(unittest.TestCase):
     def setUp(self):
         self.dados = {

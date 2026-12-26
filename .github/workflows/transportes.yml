@@ -3,7 +3,7 @@ name: Atualizar transportes de Lisboa
 on:
   workflow_dispatch:
   schedule:
-    - cron: "15 4 * * *"
+    - cron: "15 3 * * *"
   push:
     branches: [main]
     paths:
@@ -49,7 +49,7 @@ jobs:
           PY
           node --check /tmp/mapa-inline.js
   atualizar-gtfs:
-    timeout-minutes: 20
+    timeout-minutes: 45
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:

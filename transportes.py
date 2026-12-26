@@ -77,7 +77,7 @@ def baixar(nome, url, caminho):
     if os.path.exists(caminho) and time.time() - os.path.getmtime(caminho) < 86400:
         return caminho
     req = urllib.request.Request(url, headers={"User-Agent": "Lisboa3D/1.0 (GTFS open-data import)"})
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         conteudo = r.read()
     if not conteudo.startswith(b"PK"):
         raise ValueError("A fonte não devolveu um ZIP GTFS válido.")
@@ -103,6 +103,25 @@ def linhas(z, nome):
         return
     with ficheiro, io.TextIOWrapper(ficheiro, encoding="utf-8-sig", errors="replace", newline="") as texto:
         yield from csv.DictReader(texto)
+
+def formas_relevantes(z, ids):
+    """Lê apenas shapes referenciadas por viagens das rotas que vamos mostrar."""
+    pretendidas = set(ids)
+    formas = {}
+    if not pretendidas:
+        return formas
+    for ponto in linhas(z, "shapes.txt"):
+        sid = ponto.get("shape_id", "")
+        if sid not in pretendidas:
+            continue
+        try:
+            lat, lon = float(ponto["shape_pt_lat"]), float(ponto["shape_pt_lon"])
+            seq = int(ponto.get("shape_pt_sequence") or 0)
+        except (KeyError, TypeError, ValueError):
+            continue
+        formas.setdefault(sid, []).append((seq, lat, lon))
+    return formas
+
 
 def modo_gtfs(valor):
     """Normaliza route_type GTFS standard e os códigos alargados TPEG."""
@@ -203,15 +222,15 @@ def importar():
                     if rid in rotas and sid:
                         key = (rid, trip.get("direction_id", "0"))
                         shape_por_rota.setdefault(key, sid)
-                formas = {}
-                for p in linhas(z, "shapes.txt"):
-                    sid = p.get("shape_id", "")
-                    try:
-                        lat, lon = float(p["shape_pt_lat"]), float(p["shape_pt_lon"])
-                        seq = int(p.get("shape_pt_sequence") or 0)
-                    except (KeyError, ValueError):
-                        continue
-                    formas.setdefault(sid, []).append((seq, lat, lon))
+                # O feed metropolitano contém muitas formas fora da área do mapa.
+                # Guardar todas as shapes em memória anulava o benefício do streaming.
+                ids_forma = {sid for sid in shape_por_rota.values()}
+                formas = formas_relevantes(z, ids_forma)
+                print(
+                    f"{operador}: {len(formas)} formas referenciadas de "
+                    f"{len(ids_forma)} necessárias.",
+                    flush=True,
+                )
                 for (rid, direcao), sid in shape_por_rota.items():
                     info = rotas[rid]
                     pts = sorted(formas.get(sid, []))
@@ -260,7 +279,7 @@ def importar():
                     saida["stops"].append({"name": nome, "x": x, "y": y, "agency": operador,
                         "mode": modo_paragem})
                 saida["sources"].append({"name": operador, "url": url, "routes": sum(1 for r in saida["routes"] if r["agency"] == operador)})
-                print("GTFS importado:", operador)
+                print("GTFS importado:", operador, flush=True)
         except Exception as e:
             aviso = f"{operador}: {e}"
             avisos.append(aviso)
