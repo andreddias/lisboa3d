@@ -1,0 +1,175 @@
+"""Importa redes GTFS atuais de Lisboa para o mapa Lisboa 3D.
+
+Os ficheiros GTFS são descarregados automaticamente e guardados em dados/cache.
+O resultado simplificado é dados/transportes.json (WGS84 convertido para o
+mesmo sistema métrico local usado por lisboa.py).
+"""
+import csv
+import datetime as dt
+import io
+import json
+import os
+import time
+import urllib.request
+import zipfile
+
+DADOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dados")
+CACHE = os.path.join(DADOS, "cache")
+SUL, OESTE, NORTE, ESTE = 38.657, -9.258, 38.807, -9.068
+FONTES = {
+    "Carris": ("https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS", "carris.zip"),
+    "Metro de Lisboa": ("https://www.metrolisboa.pt/google_transit/googleTransit.zip", "metro.zip"),
+    "CP": ("https://publico.cp.pt/gtfs/gtfs.zip", "cp.zip"),
+    "Carris Metropolitana": ("https://api.carrismetropolitana.pt/gtfs", "cmetropolitana.zip"),
+}
+CORES = {"bus": "e6b422", "tram": "d94b35", "metro": "e34b9b", "train": "3c6f9e"}
+
+def mundo(lat, lon):
+    a, f = 6378137, 1 / 298.257222101
+    lat0, lon0 = __import__("math").radians(39.66825833333333), __import__("math").radians(-8.133108333333334)
+    import math
+    e2 = f * (2 - f); ep2 = e2 / (1 - e2)
+    p = math.radians(lat); s, c, t = math.sin(p), math.cos(p), math.tan(p) ** 2
+    C, A = ep2 * c * c, (math.radians(lon) - lon0) * c
+    nu = a / math.sqrt(1 - e2 * s * s)
+    def M(q):
+        return a * ((1-e2/4-3*e2**2/64-5*e2**3/256)*q
+            -(3*e2/8+3*e2**2/32+45*e2**3/1024)*math.sin(2*q)
+            +(15*e2**2/256+45*e2**3/1024)*math.sin(4*q)
+            -(35*e2**3/3072)*math.sin(6*q))
+    east = nu * (A + (1-t+C)*A**3/6 + (5-18*t+t*t+72*C-58*ep2)*A**5/120)
+    north = M(p)-M(lat0)+nu*math.tan(p)*(A*A/2+(5-t+9*C+4*C*C)*A**4/24+(61-58*t+t*t+600*C-330*ep2)*A**6/720)
+    return round(east + 89408, 1), round(north + 103608, 1)
+
+def dentro(lat, lon):
+    return SUL <= lat <= NORTE and OESTE <= lon <= ESTE
+
+def baixar(nome, url, caminho):
+    os.makedirs(CACHE, exist_ok=True)
+    if os.path.exists(caminho) and time.time() - os.path.getmtime(caminho) < 86400:
+        return caminho
+    req = urllib.request.Request(url, headers={"User-Agent": "Lisboa3D/1.0 (GTFS open-data import)"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        conteudo = r.read()
+    if not conteudo.startswith(b"PK"):
+        raise ValueError("A fonte não devolveu um ZIP GTFS válido.")
+    tmp = caminho + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(conteudo)
+    os.replace(tmp, caminho)
+    return caminho
+
+def tabela(z, nome):
+    try:
+        raw = z.read(nome)
+    except KeyError:
+        return []
+    texto = raw.decode("utf-8-sig", errors="replace")
+    return list(csv.DictReader(io.StringIO(texto)))
+
+def modo_gtfs(valor):
+    try:
+        n = int(valor)
+    except (TypeError, ValueError):
+        return None
+    return {0: "tram", 1: "metro", 2: "train", 3: "bus"}.get(n)
+
+def importar():
+    os.makedirs(DADOS, exist_ok=True)
+    saida = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(), "sources": [], "routes": [], "stops": []}
+    chaves_paragem = set()
+    avisos = []
+    for operador, (url, ficheiro) in FONTES.items():
+        caminho = os.path.join(CACHE, ficheiro)
+        try:
+            baixar(operador, url, caminho)
+            with zipfile.ZipFile(caminho) as z:
+                rotas = {}
+                for r in tabela(z, "routes.txt"):
+                    modo = modo_gtfs(r.get("route_type"))
+                    if modo:
+                        rotas[r.get("route_id", "")] = {
+                            "mode": modo, "short": r.get("route_short_name") or "",
+                            "name": r.get("route_long_name") or r.get("route_short_name") or operador,
+                            "color": (r.get("route_color") or CORES[modo]).replace("#", ""),
+                            "agency": operador,
+                        }
+                if not rotas:
+                    raise ValueError("O GTFS não contém tipos de transporte standard (0–3).")
+                shape_por_rota = {}
+                viagens = tabela(z, "trips.txt")
+                for trip in viagens:
+                    rid = trip.get("route_id", "")
+                    sid = trip.get("shape_id", "")
+                    if rid in rotas and sid:
+                        key = (rid, trip.get("direction_id", "0"))
+                        shape_por_rota.setdefault(key, sid)
+                formas = {}
+                for p in tabela(z, "shapes.txt"):
+                    sid = p.get("shape_id", "")
+                    try:
+                        lat, lon = float(p["shape_pt_lat"]), float(p["shape_pt_lon"])
+                        seq = int(p.get("shape_pt_sequence") or 0)
+                    except (KeyError, ValueError):
+                        continue
+                    formas.setdefault(sid, []).append((seq, lat, lon))
+                for (rid, direcao), sid in shape_por_rota.items():
+                    info = rotas[rid]
+                    pts = sorted(formas.get(sid, []))
+                    # Mantém troços contíguos dentro da área coberta pelo mapa.
+                    trocos, atual = [], []
+                    for _, lat, lon in pts:
+                        if dentro(lat, lon):
+                            x, y = mundo(lat, lon)
+                            atual.append([x, y])
+                        else:
+                            if len(atual) > 1:
+                                trocos.append(atual)
+                            atual = []
+                    if len(atual) > 1:
+                        trocos.append(atual)
+                    for n, linha in enumerate(trocos):
+                        if len(linha) < 2:
+                            continue
+                        # Reduz pontos muito próximos para manter o ficheiro leve.
+                        reduzida = [linha[0]]
+                        for p in linha[1:]:
+                            q = reduzida[-1]
+                            if (p[0]-q[0])**2 + (p[1]-q[1])**2 >= 16:
+                                reduzida.append(p)
+                        if len(reduzida) > 1:
+                            saida["routes"].append({**info, "id": rid, "direction": direcao, "shape": reduzida})
+                # Paragens: conserva apenas pontos da área e elimina duplicados por operador/código.
+                for stop in tabela(z, "stops.txt"):
+                    try:
+                        lat, lon = float(stop["stop_lat"]), float(stop["stop_lon"])
+                    except (KeyError, ValueError):
+                        continue
+                    if not dentro(lat, lon):
+                        continue
+                    x, y = mundo(lat, lon)
+                    sid = stop.get("stop_id", "")
+                    nome = stop.get("stop_name") or sid or operador
+                    chave = (operador, sid or nome, round(x), round(y))
+                    if chave in chaves_paragem:
+                        continue
+                    chaves_paragem.add(chave)
+                    saida["stops"].append({"name": nome, "x": x, "y": y, "agency": operador,
+                        "mode": "bus" if operador == "Carris Metropolitana" else "all"})
+                saida["sources"].append({"name": operador, "url": url, "routes": sum(1 for r in saida["routes"] if r["agency"] == operador)})
+                print("GTFS importado:", operador)
+        except Exception as e:
+            aviso = f"{operador}: {e}"
+            avisos.append(aviso)
+            print("Aviso GTFS:", aviso)
+    saida["warnings"] = avisos
+    destino = os.path.join(DADOS, "transportes.json")
+    tmp = destino + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(saida, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, destino)
+    print("Transportes:", len(saida["routes"]), "troços de linha;", len(saida["stops"]), "paragens/estações.")
+    return saida
+
+if __name__ == "__main__":
+    importar()
