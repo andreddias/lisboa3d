@@ -70,7 +70,7 @@ function desenhar(i){
    }
    if(nivel===3){bl(-10,h+1,9,2,9,0x77736b);bl(10,h+1,9,2,9,0x77736b)}
   }
- }else if(t>4&&t!==7){
+ }else if(t>4&&t!==7&&t!==15){
   const h=t===5?34:t===6?22:t===8||t===9?20:t===10?16:t===11?28:18;
   bl(0,0,38,h,32,cores[t]);
   detalhe(0,h+.75,0,40,1.5,34,0xddd8cc);
