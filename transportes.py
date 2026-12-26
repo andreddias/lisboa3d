@@ -20,6 +20,7 @@ FONTES = {
     "Carris": ("https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS", "carris.zip"),
     "Metro de Lisboa": ("https://www.metrolisboa.pt/google_transit/googleTransit.zip", "metro.zip"),
     "CP": ("https://publico.cp.pt/gtfs/gtfs.zip", "cp.zip"),
+    "Fertagus": ("https://www.fertagus.pt/GTFSTMLzip/Fertagus_GTFS.zip", "fertagus.zip"),
     "Carris Metropolitana": ("https://api.carrismetropolitana.pt/gtfs", "cmetropolitana.zip"),
 }
 CORES = {"bus": "e6b422", "tram": "d94b35", "metro": "e34b9b", "train": "3c6f9e"}
