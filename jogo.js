@@ -145,7 +145,7 @@ function passarMes(){mes++;propagar(5,luz);propagar(6,cano);contas();let semE=0,
  msg=semR?`${semR} zonas sem luz ou água: liga por estrada ou constrói centrais e bombas.`:semE?`${semE} zonas longe de estradas.`:din<0?"Cofres vazios: sobe os impostos ou pede um empréstimo.":"A cidade está estável.";
  if(Math.random()<Math.min(.3,pop/20000)){const a=[];for(let i=0;i<N;i++)if(zona(T[i])&&nv[i])a.push(i);if(a.length){const i=a[Math.random()*a.length|0];
   if(viz(i,12,j=>T[j]==9))msg="Os bombeiros apagaram um incêndio.";else{nv[i]=0;desenhar(i);msg="Incêndio! Perdeste um edifício. Faltam bombeiros."}}}
- gravar();painel()}
+ gravar();painel();window.sistemasUrbanos?.calcular()}
 // interface
 const css=document.createElement("style");css.textContent="#i{display:none}#hud,#fer{position:fixed;left:8px;right:8px;background:#fffe;color:#123;border-radius:10px;padding:8px;z-index:10}#hud{top:52px;right:auto;max-width:calc(100% - 32px)}#fer{bottom:8px;display:flex;flex-wrap:wrap;gap:4px}#fer button,#hud button{border:1px solid #9ab;padding:4px 8px;margin:2px}#fer button.on{background:#2f74e8;color:#fff}#ajuda{position:fixed;inset:0;z-index:30;background:#10202cdd;display:none;place-items:center;padding:16px;box-sizing:border-box}#ajuda .painel{width:min(620px,100%);max-height:85vh;overflow:auto;background:#fff;color:#172b3a;border-radius:14px;padding:20px;box-sizing:border-box;box-shadow:0 12px 50px #0008}#ajuda h2{margin:0 0 8px}#ajuda h3{margin:16px 0 5px}#ajuda p{margin:6px 0}#ajuda button{border:0;border-radius:8px;background:#2167a5;color:#fff;padding:10px 16px;font:inherit;cursor:pointer}";document.head.appendChild(css);
 const hud=document.createElement("div"),fer=document.createElement("div");hud.id="hud";fer.id="fer";document.body.append(hud,fer);
@@ -195,5 +195,5 @@ function sobre(ev){
 }
 c.addEventListener("pointermove",sobre);c.addEventListener("pointerdown",ev=>{if(ev.button===0){ultimoPintado=-1;sobre(ev)}});c.addEventListener("pointerup",()=>ultimoPintado=-1);c.addEventListener("pointercancel",()=>ultimoPintado=-1);
 painel();setInterval(passarMes,3000);
-window.jogo={livres:()=>{let n=0;for(let i=0;i<N;i++)n+=livre(i);return n},ferramenta:k=>fer.children[k].click()};
+window.jogo={livres:()=>{let n=0;for(let i=0;i<N;i++)n+=livre(i);return n},ferramenta:k=>fer.children[k].click(),dados:()=>({T,nv,via,agua,exist,cx,cy,L,Q,N})};
 }

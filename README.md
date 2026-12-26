@@ -60,3 +60,17 @@ No primeiro acesso ao jogo é apresentado um guia com instruções de construç�
 ### Circulação no mapa
 
 O mapa apresenta carros e peões animados nos percursos rodoviários dos mosaicos carregados. Os atores acompanham as ruas visíveis e são removidos quando os respetivos mosaicos saem da área carregada.
+
+
+## Sistemas urbanos e mobilidade (em desenvolvimento)
+
+- O jogo apresenta indicadores estimados de satisfação, qualidade de vida, necessidades, poluição, criminalidade e congestionamento, calculados a partir dos serviços e construções do jogador.
+- São desenhados semáforos em cruzamentos de ruas construídas pelo jogador e pontos de iluminação nas ruas.
+- O ciclo de dia/noite altera a iluminação ambiente do mapa; a iluminação pública acende durante a noite.
+- Os carros e peões continuam a circular nos percursos rodoviários existentes.
+
+### Limitações dos transportes públicos
+
+Os ficheiros geográficos atualmente incluídos no repositório guardam edifícios e geometrias rodoviárias, mas não contêm os percursos, carris, identificadores e coordenadas das estações de elétrico, metro e comboio. Por isso, não foi criada uma rede ferroviária fictícia nem foram inventadas estações. A integração fiel dos serviços atuais depende de importar dados geográficos próprios dessas redes e das suas estações.
+
+Os semáforos e o congestionamento desta versão são uma simulação de gestão urbana: os veículos existentes ainda não calculam rotas numa rede viária nem param perante sinais vermelhos. Os indicadores de poluição e criminalidade são estimativas de jogo, não dados oficiais de Lisboa.

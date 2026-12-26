@@ -1,0 +1,77 @@
+// Sistemas urbanos: trânsito, iluminação e indicadores de qualidade de vida.
+function iniciarSistemasUrbanos({S,alt,cidade}){
+ const dados=cidade.dados(),{T,nv,via,agua,exist,cx,cy,L,Q,N}=dados;
+ const ui=document.createElement("section");ui.id="sistemas-urbanos";
+ ui.innerHTML='<style>#sistemas-urbanos{position:fixed;right:8px;top:8px;z-index:12;width:min(310px,calc(100vw - 32px));max-height:42vh;overflow:auto;background:#fffd;color:#142536;border-radius:10px;padding:9px;font:12px system-ui;box-shadow:0 2px 12px #0003}#sistemas-urbanos summary{font-weight:700;cursor:pointer;font-size:13px}#sistemas-urbanos .linha{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ccd4da}#sistemas-urbanos small{display:block;color:#465766;margin-top:5px}#sistemas-urbanos .bom{color:#176b37}#sistemas-urbanos .medio{color:#93620b}#sistemas-urbanos .mau{color:#a52c2c}</style><details open><summary>Gestão urbana e mobilidade</summary><div id="su-metricas"></div><small id="su-nota"></small></details>';
+ document.body.appendChild(ui);
+ const metrics=ui.querySelector("#su-metricas"),nota=ui.querySelector("#su-nota");
+ const mat=(color)=>new THREE.MeshLambertMaterial({color});
+ const posteGeo=new THREE.CylinderGeometry(.35,.5,8,6),bracoGeo=new THREE.BoxGeometry(3,.35,.35),lampGeo=new THREE.SphereGeometry(1.1,8,6);
+ const postes=new THREE.Group(),semaforos=new THREE.Group();S.add(postes,semaforos);
+ const verdeM=mat(0x24b45b),vermelhoM=mat(0xe33c32),posteM=mat(0x343b40),amareloM=mat(0xf1c94b);
+ const luzes=[];
+ let fase=0,ultimo=0,ultimoCalculo=0,indice={satisfacao:62,poluicao:18,criminalidade:20,congestionamento:15,necessidades:50};
+ const perto=(i,raio,fn)=>{const x=i%L,y=i/L|0;let n=0;for(let yy=Math.max(0,y-raio);yy<=Math.min(L-1,y+raio);yy++)for(let xx=Math.max(0,x-raio);xx<=Math.min(L-1,x+raio);xx++)if(fn(yy*L+xx))n++;return n};
+ function construirInfraestrutura(){
+  postes.clear();semaforos.clear();luzes.length=0;
+  let nPostes=0,nSem=0;
+  for(let i=0;i<N;i++){
+   if(!(via[i]||T[i]===4))continue;
+   const x=cx(i),y=cy(i),z=alt(x,y);
+   if(nPostes<220&&i%7===0){
+    const p=new THREE.Group(),base=new THREE.Mesh(posteGeo,posteM);base.position.y=4;p.add(base);
+    const braco=new THREE.Mesh(bracoGeo,posteM);braco.position.set(1.1,7.3,0);p.add(braco);
+    const lamp=new THREE.Mesh(lampGeo,amareloM);lamp.position.set(2.4,7.1,0);p.add(lamp);
+    p.position.set(x,z,-y);postes.add(p);
+    if(nPostes<45){const luz=new THREE.PointLight(0xffdca0,0,85,2);luz.position.set(x+2.4,z+7,-y);postes.add(luz);luzes.push(luz)}
+    nPostes++;
+   }
+   const x0=i%L,y0=i/L|0;
+   const e=(x0>0&&(via[i-1]||T[i-1]===4))+(x0<L-1&&(via[i+1]||T[i+1]===4))+(y0>0&&(via[i-L]||T[i-L]===4))+(y0<L-1&&(via[i+L]||T[i+L]===4));
+   if(e>=3&&nSem<90){
+    const g=new THREE.Group(),mastro=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,7,6),posteM);mastro.position.y=3.5;g.add(mastro);
+    const caixa=new THREE.Mesh(new THREE.BoxGeometry(2.2,5,1.3),posteM);caixa.position.set(0,6.1,0);g.add(caixa);
+    const a=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),vermelhoM),b=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),verdeM);
+    a.position.set(0,7.4,.72);b.position.set(0,4.9,.72);g.add(a,b);g.position.set(x,z,-y);semaforos.add(g);
+    g.userData={a,b};nSem++;
+   }
+  }
+  nota.textContent=nSem+" semáforos em cruzamentos de ruas do jogador; "+nPostes+" pontos de iluminação.";
+ }
+ function calcular(){
+  let habitantes=0,edificios=0,industria=0,comercio=0,estradas=0,parques=0,policia=0,escolas=0,saude=0,zonasSemServico=0;
+  for(let i=0;i<N;i++){
+   if(T[i]===4||via[i])estradas++;
+   if(T[i]===7)parques++;
+   if(T[i]===8)policia++;
+   if(T[i]===10)escolas++;
+   if(T[i]===11)saude++;
+   if(T[i]===3)industria++;
+   if(T[i]===2||T[i]===15)comercio++;
+   if((T[i]===1||T[i]===2||T[i]===3||T[i]===15)&&nv[i]){edificios++;habitantes+=T[i]===1?[20,60,200][nv[i]-1]:0;
+    if(!perto(i,2,j=>via[j]||T[j]===4)||!perto(i,4,j=>T[j]===5)||!perto(i,4,j=>T[j]===6))zonasSemServico++;
+   }
+  }
+  let verdeScore=Math.min(20,parques/Math.max(1,edificios)*180),servicos=Math.min(18,(policia+escolas+saude)*1.5);
+  const densidadeIndustrial=Math.min(35,industria/Math.max(1,edificios)*120);
+  const carga=Math.min(100,(habitantes/Math.max(1,estradas*8))*24+edificios*.08);
+  const criminalidade=Math.max(4,Math.min(95,36-policia*1.6+habitantes/Math.max(1,policia+1)*.025));
+  const poluicao=Math.max(3,Math.min(95,8+densidadeIndustrial+Math.max(0,industria-comercio)*.12));
+  const necessidades=Math.max(0,Math.min(100,100-zonasSemServico/Math.max(1,edificios)*100));
+  const satisfacao=Math.round(Math.max(0,Math.min(100,58+verdeScore+servicos-(poluicao*.22)-(criminalidade*.18)-(carga*.2)-(100-necessidades)*.18)));
+  indice={satisfacao,poluicao:Math.round(poluicao),criminalidade:Math.round(criminalidade),congestionamento:Math.round(carga),necessidades:Math.round(necessidades),habitantes,edificios,estradas,parques,policia,escolas,saude,industria,comercio};
+  const linha=(nome,v,unidade="",classe)=>'<div class="linha"><span>'+nome+'</span><b class="'+(classe|| (v>=65?"bom":v>=35?"medio":"mau"))+'">'+v+unidade+'</b></div>';
+  metrics.innerHTML=linha("Satisfação",satisfacao,"%")+linha("Qualidade de vida",Math.round((satisfacao+necessidades)/2),"%")+linha("Necessidades cobertas",Math.round(necessidades),"%")+linha("Congestionamento estimado",Math.round(carga),"%",carga>65?"mau":carga>35?"medio":"bom")+linha("Poluição",Math.round(poluicao),"%",poluicao>60?"mau":poluicao>30?"medio":"bom")+linha("Criminalidade estimada",Math.round(criminalidade),"%",criminalidade>60?"mau":criminalidade>30?"medio":"bom")+linha("Habitantes",habitantes)+linha("Edifícios ativos",edificios)+linha("Parques",parques)+linha("Serviços de segurança",policia);
+  window.metricasUrbanas=indice;
+  return indice;
+ }
+ function atualizar(tempo){
+  if(tempo-ultimo>700){fase=(fase+1)%24;ultimo=tempo;
+   semaforos.children.forEach(g=>{g.userData.a.material=fase%8<4?vermelhoM:verdeM;g.userData.b.material=fase%8<4?verdeM:vermelhoM});
+   luzes.forEach(l=>l.intensity=noite?1.1:0);
+  }
+  if(tempo-ultimoCalculo>5000){calcular();ultimoCalculo=tempo}
+ }
+ construirInfraestrutura();calcular();
+ window.sistemasUrbanos={atualizar,calcular,indicadores:()=>indice};
+}

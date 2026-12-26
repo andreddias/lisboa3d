@@ -11,9 +11,9 @@ async function relevo(){const r=await fetch("dados/heightmap.r16");if(!r.ok)thro
  for(;;){const{done,value}=await leitor.read();if(done)break;b.set(value,n);n+=value.length;passo(n/b.length*65,"A carregar o relevo…")}return b.buffer}
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
-const S=new THREE.Scene(),ceu=0xb9d4ea;S.background=new THREE.Color(ceu);S.fog=new THREE.Fog(ceu,900,4500);
+const S=new THREE.Scene(),ceu=0xb9d4ea,ceuDia=new THREE.Color(ceu),ceuNoite=new THREE.Color(0x101a30);S.background=ceuDia.clone();S.fog=new THREE.Fog(ceu,900,4500);
 const cam=new THREE.PerspectiveCamera(55,1,1,30000);
-S.add(new THREE.HemisphereLight(0xdcecff,0x8a745c,.7));
+const ambiente=new THREE.HemisphereLight(0xdcecff,0x8a745c,.7);S.add(ambiente);
 const sol=new THREE.DirectionalLight(0xffe2bd,.85);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.bias=-.0008;
 Object.assign(sol.shadow.camera,{left:-500,right:500,top:500,bottom:-500,far:3000});S.add(sol,sol.target);
 // relevo: o mesmo heightmap do projeto (4097 x 4097, primeira linha a norte)
@@ -153,10 +153,11 @@ R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
  else{cam.position.copy(alvo).addScaledVector(dir,dist);cam.position.y=Math.max(cam.position.y,alt(cam.position.x,-cam.position.z)+5);cam.lookAt(alvo)}
  sol.target.position.copy(alvo);sol.position.copy(alvo).add(new THREE.Vector3(-600,700,400));
  atualizarAtores(dt);
+ const ciclo=(Math.sin(performance.now()/120000*Math.PI*2)+1)/2;ambiente.intensity=.12+ciclo*.62;sol.intensity=.12+ciclo*.85;S.background.lerpColors(ceuNoite,ceuDia,ciclo);S.fog.color.copy(S.background);window.sistemasUrbanos?.atualizar(performance.now());
  az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=S.fog.far*.3;mosaicos();R.render(S,cam)});
 i.textContent="Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
 const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size),"A levantar os edifícios…");if(vivos.size>=20){clearInterval(inicio);l.remove();window.pronto=true}},200);
 if(location.search.includes("jogo")){const sc=document.createElement("script");sc.src="jogo.js";
- sc.onload=()=>iniciarJogo({S,cam,c,alt,classes,alvo,perto:d=>{dist=d}});document.body.appendChild(sc)}
+ sc.onload=()=>{const sistemas=document.createElement("script");sistemas.src="sistemas.js";sistemas.onload=()=>iniciarJogo({S,cam,c,alt,classes,alvo,perto:d=>{dist=d}}).then(()=>window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo}));document.body.appendChild(sistemas)};document.body.appendChild(sc)}
 })().catch(e=>{lt.textContent="Erro: "+e.message});
 </script>
