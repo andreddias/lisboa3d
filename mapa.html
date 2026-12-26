@@ -110,6 +110,57 @@ function construir(t){const grupo=new THREE.Group(),v=[],c=[],u=[],tv=[],tc=[],r
   if(peoes<6&&comprimento>110){const lado=ri%2?1:-1;adicionarAtor(grupo,pontos,e[0],lado*(e[0]/2+3.5),.9+(ri%3)*.2,(ri*83)%Math.max(1,comprimento),"peao");peoes++}
  }
  malha(v,c,u,parM,grupo);malha(tv,tc,null,topM,grupo);malha(rv,null,null,viaM,grupo);S.add(grupo);return grupo}
+
+let grupoTransportes=null,veiculosTransportes=[];
+async function carregarTransportes(){
+ try{
+  const resposta=await fetch("dados/transportes.json");
+  if(!resposta.ok)throw new Error("dados/transportes.json não encontrado; inicia o projeto com python lisboa.py.");
+  const dados=await resposta.json(),grupo=new THREE.Group(),materiais=new Map(),coresModo={bus:0xe6b422,tram:0xd94b35,metro:0xe34b9b,train:0x3c6f9e};
+  const matModo=(modo)=>{if(!materiais.has(modo))materiais.set(modo,new THREE.LineBasicMaterial({color:coresModo[modo]||0x777777,transparent:true,opacity:.8}));return materiais.get(modo)};
+  const matVeiculo=(cor)=>new THREE.MeshLambertMaterial({color:cor});
+  let nRotas=0,nVeiculos=0;
+  for(const rota of dados.routes||[]){
+   const pontos=(rota.shape||[]).map(p=>new THREE.Vector3(p[0],alt(p[0],p[1])+1.8,-p[1]));
+   if(pontos.length<2)continue;
+   const geo=new THREE.BufferGeometry().setFromPoints(pontos);
+   grupo.add(new THREE.Line(geo,matModo(rota.mode)));
+   nRotas++;
+   if(nVeiculos<70){
+    const veiculo=new THREE.Group(),cor=coresModo[rota.mode]||0x777777;
+    const compr=rota.mode==="train"?15:rota.mode==="metro"?12:rota.mode==="tram"?10:7;
+    const larg=rota.mode==="train"?3.2:2.5,altV=rota.mode==="train"?3.2:2.5;
+    const caixa=new THREE.Mesh(new THREE.BoxGeometry(compr,altV,larg),matVeiculo(cor));caixa.position.y=altV/2+.6;caixa.castShadow=true;veiculo.add(caixa);
+    const vidro=new THREE.Mesh(new THREE.BoxGeometry(compr*.55,altV*.35,larg+.04),new THREE.MeshLambertMaterial({color:0x9dbbc9}));vidro.position.set(-compr*.08,altV*.72,0);veiculo.add(vidro);
+    grupo.add(veiculo);
+    const acumulado=[0];let comprimento=0;
+    for(let i=1;i<pontos.length;i++){comprimento+=pontos[i].distanceTo(pontos[i-1]);acumulado.push(comprimento)}
+    if(comprimento>60)veiculosTransportes.push({veiculo,pontos,acumulado,comprimento,velocidade:rota.mode==="train"?19:rota.mode==="metro"?15:rota.mode==="tram"?8:10,fase:(nVeiculos*173)%comprimento,tempo:0,altura:altV/2+.7});
+    nVeiculos++;
+   }
+  }
+  const geoParagem=new THREE.SphereGeometry(2.2,8,6);
+  for(const p of (dados.stops||[]).slice(0,900)){
+   const cor=coresModo[p.mode]||0xf3f0e8,mat=new THREE.MeshLambertMaterial({color:cor});
+   const marcador=new THREE.Mesh(geoParagem,mat);marcador.position.set(p.x,alt(p.x,p.y)+3,-p.y);grupo.add(marcador);
+  }
+  S.add(grupo);grupoTransportes=grupo;
+  window.transportesLisboa={rotas:nRotas,veiculos:veiculosTransportes.length,paragens:(dados.stops||[]).length,avisos:dados.warnings||[]};
+  const bt=document.createElement("button");bt.textContent="Transportes: ligados";bt.onclick=()=>{grupo.visible=!grupo.visible;bt.textContent=grupo.visible?"Transportes: ligados":"Transportes: ocultos"};m.appendChild(bt);
+  console.info("Transportes carregados:",window.transportesLisboa);
+ }catch(e){console.warn("Transportes públicos:",e.message);window.transportesLisboa={erro:e.message}}
+}
+function atualizarTransportes(dt){
+ for(const a of veiculosTransportes){
+  a.tempo+=dt;let d=(a.fase+a.tempo*a.velocidade)%(a.comprimento*2);if(d>a.comprimento)d=a.comprimento*2-d;
+  let k=0;while(k<a.acumulado.length-2&&a.acumulado[k+1]<d)k++;
+  const p=a.pontos[k],q=a.pontos[k+1],seg=Math.max(.001,a.acumulado[k+1]-a.acumulado[k]),t=(d-a.acumulado[k])/seg;
+  const dx=q.x-p.x,dz=q.z-p.z;
+  a.veiculo.position.set(p.x+dx*t,alt(p.x+dx*t,-(p.z+dz*t))+a.altura,p.z+dz*t);
+  a.veiculo.rotation.y=Math.atan2(-dz,dx)+(d>a.comprimento?Math.PI:0);
+ }
+}
+
 // carrega só os quadrados de 1 km à volta do que estás a ver
 const vivos=new Map();let ocupado=false,total=0;
 async function mosaicos(){if(ocupado)return;const ci=Math.floor((alvo.x+8192)/1024),cj=Math.floor((-alvo.z+8192)/1024),r=dist<900?2:3,quer=[];
@@ -141,6 +192,7 @@ onkeydown=e=>{if(setas.has(e.code))e.preventDefault();T[e.code]=1};
 onkeyup=e=>T[e.code]=0;
 onblur=()=>Object.keys(T).forEach(k=>T[k]=0);
 const tam=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize=tam;tam();
+carregarTransportes();
 const rel=new THREE.Clock();
 R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
  frente=Number(!!(T.KeyW||T.ArrowUp))-Number(!!(T.KeyS||T.ArrowDown)),
@@ -152,7 +204,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
  if(rua){cam.position.set(alvo.x,alvo.y+2.2,alvo.z);cam.lookAt(cam.position.clone().sub(dir))}
  else{cam.position.copy(alvo).addScaledVector(dir,dist);cam.position.y=Math.max(cam.position.y,alt(cam.position.x,-cam.position.z)+5);cam.lookAt(alvo)}
  sol.target.position.copy(alvo);sol.position.copy(alvo).add(new THREE.Vector3(-600,700,400));
- atualizarAtores(dt);
+ atualizarAtores(dt);atualizarTransportes(dt);
  const ciclo=(Math.sin(performance.now()/120000*Math.PI*2)+1)/2;ambiente.intensity=.12+ciclo*.62;sol.intensity=.12+ciclo*.85;S.background.lerpColors(ceuNoite,ceuDia,ciclo);S.fog.color.copy(S.background);window.sistemasUrbanos?.atualizar(performance.now());
  az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=S.fog.far*.3;mosaicos();R.render(S,cam)});
 i.textContent="Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
