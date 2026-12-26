@@ -150,7 +150,9 @@ function sobre(ev){
  cursor.position.set(cx(i),alt(cx(i),cy(i))+4,-cy(i));
  cursor.material.color.set((ferr===13?T[i]:ferr===4?!agua[i]&&!via[i]&&!T[i]&&!exist[i]:livre(i))?0x22ff55:0xff3322);
  if(ev.buttons&1){
-  if(ferr===4&&ultimoPintado>=0&&ultimoPintado!==i){
+  if(ferr===4&&i===ultimoPintado){
+   // Mantém a estrada sem repetir a construção dentro da mesma quadrícula.
+  }else if(ferr===4&&ultimoPintado>=0&&ultimoPintado!==i){
    const x0=ultimoPintado%L,y0=ultimoPintado/L|0,x1=i%L,y1=i/L|0;
    let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy,x=x0,y=y0,alterou=false;
    for(;;){const j=y*L+x;if(construir(j,true))alterou=true;if(x===x1&&y===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}
