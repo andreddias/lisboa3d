@@ -19,7 +19,7 @@ for(let a=0;a<16;a++){aviso.textContent=`A preparar o jogo… ${Math.round(a/16*
   for(const e of t.r)for(let k=1;k+3<e.length;k+=2){const n=Math.ceil(Math.hypot(e[k+2]-e[k],e[k+3]-e[k+1])/16)||1;
    for(let s=0;s<=n;s++){const i=idx(e[k]+(e[k+2]-e[k])*s/n,e[k+1]+(e[k+3]-e[k+1])*s/n);if(i>=0)via[i]=1}}}))}
 aviso.remove();
-let din=100000,divida=0,taxa=9,mes=0,saldo=0,pop=0,ec=0,ei=0,msg="Escolhe uma ferramenta e constrói em terreno livre.",ferr=0,pR=1,pC=1,pI=1;
+let din=100000,divida=0,taxa=9,mes=0,saldo=0,pop=0,ec=0,ei=0,msg="Escolhe uma ferramenta e constrói em terreno livre.",ferr=0,pR=1,pC=1,pI=1,pausado=false,velocidadeSim=1;
 const zona=t=>t===1||t===2||t===3||t===15,livre=i=>!agua[i]&&!verde[i]&&!via[i]&&!exist[i]&&!T[i],capacidade=(t,n)=>cap[(t===15?1:t-1)][n-1];
 function viz(i,r,f){const x=i%L,y=i/L|0;let n=0;for(let b=Math.max(0,y-r);b<=Math.min(L-1,y+r);b++)for(let a=Math.max(0,x-r);a<=Math.min(L-1,x+r);a++)if(f(b*L+a))n++;return n}
 // desenho
