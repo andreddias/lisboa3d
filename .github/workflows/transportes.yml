@@ -49,7 +49,7 @@ jobs:
           PY
           node --check /tmp/mapa-inline.js
   atualizar-gtfs:
-    timeout-minutes: 10
+    timeout-minutes: 20
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
