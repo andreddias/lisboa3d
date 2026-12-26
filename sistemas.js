@@ -1,6 +1,6 @@
 // Sistemas urbanos: trânsito, iluminação e indicadores de qualidade de vida.
 function iniciarSistemasUrbanos({S,alt,cidade}){
- const dados=cidade.dados(),{T,nv,via,agua,exist,cx,cy,L,Q,N}=dados;
+ const dados=cidade.dados(),{T,nv,via,agua,exist,luz,cano,cx,cy,L,Q,N}=dados;
  const ui=document.createElement("section");ui.id="sistemas-urbanos";
  ui.innerHTML='<style>#sistemas-urbanos{position:fixed;right:8px;top:8px;z-index:12;width:min(310px,calc(100vw - 32px));max-height:42vh;overflow:auto;background:#fffd;color:#142536;border-radius:10px;padding:9px;font:12px system-ui;box-shadow:0 2px 12px #0003}#sistemas-urbanos summary{font-weight:700;cursor:pointer;font-size:13px}#sistemas-urbanos .linha{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ccd4da}#sistemas-urbanos small{display:block;color:#465766;margin-top:5px}#sistemas-urbanos .bom{color:#176b37}#sistemas-urbanos .medio{color:#93620b}#sistemas-urbanos .mau{color:#a52c2c}</style><details open><summary>Gestão urbana e mobilidade</summary><div id="su-metricas"></div><small id="su-nota"></small></details>';
  document.body.appendChild(ui);
@@ -10,7 +10,7 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  const postes=new THREE.Group(),semaforos=new THREE.Group();S.add(postes,semaforos);
  const verdeM=mat(0x24b45b),vermelhoM=mat(0xe33c32),posteM=mat(0x343b40),amareloM=mat(0xf1c94b);
  const luzes=[];
- let fase=0,ultimo=0,ultimoCalculo=0,indice={satisfacao:62,poluicao:18,criminalidade:20,congestionamento:15,necessidades:50};
+ let fase=0,ultimo=0,ultimoCalculo=0,infraHash=-1,indice={satisfacao:62,poluicao:18,criminalidade:20,congestionamento:15,necessidades:50};
  const perto=(i,raio,fn)=>{const x=i%L,y=i/L|0;let n=0;for(let yy=Math.max(0,y-raio);yy<=Math.min(L-1,y+raio);yy++)for(let xx=Math.max(0,x-raio);xx<=Math.min(L-1,x+raio);xx++)if(fn(yy*L+xx))n++;return n};
  function construirInfraestrutura(){
   postes.clear();semaforos.clear();luzes.length=0;
@@ -36,12 +36,12 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
     g.userData={a,b};nSem++;
    }
   }
-  nota.textContent=nSem+" semáforos em cruzamentos de ruas do jogador; "+nPostes+" pontos de iluminação.";
+  nota.textContent=nSem+" semáforos em cruzamentos da rede viária; "+nPostes+" pontos de iluminação. Indicadores são estimativas da simulação."
  }
  function calcular(){
-  let habitantes=0,edificios=0,industria=0,comercio=0,estradas=0,parques=0,policia=0,escolas=0,saude=0,zonasSemServico=0;
+  let habitantes=0,edificios=0,industria=0,comercio=0,estradas=0,parques=0,policia=0,escolas=0,saude=0,zonasSemServico=0,semEnergia=0,semAgua=0,semSaude=0,semSeguranca=0,hash=0;
   for(let i=0;i<N;i++){
-   if(T[i]===4||via[i])estradas++;
+   if(T[i]===4||via[i]){estradas++;hash=(hash+Math.imul(i+1,31))>>>0;}
    if(T[i]===7)parques++;
    if(T[i]===8)policia++;
    if(T[i]===10)escolas++;
@@ -49,26 +49,33 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
    if(T[i]===3)industria++;
    if(T[i]===2||T[i]===15)comercio++;
    if((T[i]===1||T[i]===2||T[i]===3||T[i]===15)&&nv[i]){edificios++;habitantes+=T[i]===1?[20,60,200][nv[i]-1]:0;
-    if(!perto(i,2,j=>via[j]||T[j]===4)||!perto(i,4,j=>T[j]===5)||!perto(i,4,j=>T[j]===6))zonasSemServico++;
+    if(!perto(i,2,j=>via[j]||T[j]===4))zonasSemServico++;
+    if(!luz[i])semEnergia++;
+    if(!cano[i])semAgua++;
+    if(!perto(i,6,j=>T[j]===11))semSaude++;
+    if(!perto(i,6,j=>T[j]===8))semSeguranca++;
    }
   }
   let verdeScore=Math.min(20,parques/Math.max(1,edificios)*180),servicos=Math.min(18,(policia+escolas+saude)*1.5);
   const densidadeIndustrial=Math.min(35,industria/Math.max(1,edificios)*120);
   const carga=Math.min(100,(habitantes/Math.max(1,estradas*8))*24+edificios*.08);
-  const criminalidade=Math.max(4,Math.min(95,36-policia*1.6+habitantes/Math.max(1,policia+1)*.025));
+  const coberturaPolicia=100-semSeguranca/Math.max(1,edificios)*100;\n  const criminalidade=Math.max(4,Math.min(95,58-coberturaPolicia*.42+habitantes/Math.max(1,policia+1)*.018));
   const poluicao=Math.max(3,Math.min(95,8+densidadeIndustrial+Math.max(0,industria-comercio)*.12));
-  const necessidades=Math.max(0,Math.min(100,100-zonasSemServico/Math.max(1,edificios)*100));
+  const acesso=100-zonasSemServico/Math.max(1,edificios)*100;
+  const energia=100-semEnergia/Math.max(1,edificios)*100,aguaCoberta=100-semAgua/Math.max(1,edificios)*100,saudeCoberta=100-semSaude/Math.max(1,edificios)*100;
+  const necessidades=Math.max(0,Math.min(100,(acesso+energia+aguaCoberta+saudeCoberta+coberturaPolicia)/5));
   const satisfacao=Math.round(Math.max(0,Math.min(100,58+verdeScore+servicos-(poluicao*.22)-(criminalidade*.18)-(carga*.2)-(100-necessidades)*.18)));
-  indice={satisfacao,poluicao:Math.round(poluicao),criminalidade:Math.round(criminalidade),congestionamento:Math.round(carga),necessidades:Math.round(necessidades),habitantes,edificios,estradas,parques,policia,escolas,saude,industria,comercio};
+  indice={satisfacao,qualidadeVida:Math.round((satisfacao+necessidades)/2),poluicao:Math.round(poluicao),criminalidade:Math.round(criminalidade),congestionamento:Math.round(carga),necessidades:Math.round(necessidades),acesso:Math.round(acesso),energia:Math.round(energia),agua:Math.round(aguaCoberta),saude:Math.round(saudeCoberta),seguranca:Math.round(coberturaPolicia),habitantes,edificios,estradas,parques,policia,escolas,saudeUnidades:saude,industria,comercio};
+  if(hash!==infraHash){infraHash=hash;construirInfraestrutura()}
   const linha=(nome,v,unidade="",classe)=>'<div class="linha"><span>'+nome+'</span><b class="'+(classe|| (v>=65?"bom":v>=35?"medio":"mau"))+'">'+v+unidade+'</b></div>';
-  metrics.innerHTML=linha("Satisfação",satisfacao,"%")+linha("Qualidade de vida",Math.round((satisfacao+necessidades)/2),"%")+linha("Necessidades cobertas",Math.round(necessidades),"%")+linha("Congestionamento estimado",Math.round(carga),"%",carga>65?"mau":carga>35?"medio":"bom")+linha("Poluição",Math.round(poluicao),"%",poluicao>60?"mau":poluicao>30?"medio":"bom")+linha("Criminalidade estimada",Math.round(criminalidade),"%",criminalidade>60?"mau":criminalidade>30?"medio":"bom")+linha("Habitantes",habitantes)+linha("Edifícios ativos",edificios)+linha("Parques",parques)+linha("Serviços de segurança",policia);
+  metrics.innerHTML=linha("Satisfação",satisfacao,"%")+linha("Qualidade de vida",indice.qualidadeVida,"%")+linha("Necessidades cobertas",Math.round(necessidades),"%")+linha("Acesso rodoviário",Math.round(acesso),"%")+linha("Eletricidade",Math.round(energia),"%")+linha("Água",Math.round(aguaCoberta),"%")+linha("Cobertura de saúde",Math.round(saudeCoberta),"%")+linha("Cobertura policial",Math.round(coberturaPolicia),"%")+linha("Congestionamento estimado",Math.round(carga),"%",carga>65?"mau":carga>35?"medio":"bom")+linha("Poluição estimada",Math.round(poluicao),"%",poluicao>60?"mau":poluicao>30?"medio":"bom")+linha("Criminalidade estimada",Math.round(criminalidade),"%",criminalidade>60?"mau":criminalidade>30?"medio":"bom")+linha("Habitantes",habitantes)+linha("Edifícios ativos",edificios)+linha("Parques",parques)+linha("Serviços de segurança",policia);
   window.metricasUrbanas=indice;
   return indice;
  }
  function atualizar(tempo){
   if(tempo-ultimo>700){fase=(fase+1)%24;ultimo=tempo;
    semaforos.children.forEach(g=>{g.userData.a.material=fase%8<4?vermelhoM:verdeM;g.userData.b.material=fase%8<4?verdeM:vermelhoM});
-   luzes.forEach(l=>l.intensity=noite?1.1:0);
+   const ciclo=(Math.sin(tempo/120000*Math.PI*2)+1)/2,noite=ciclo<.2;luzes.forEach(l=>l.intensity=noite?1.1:0);
   }
   if(tempo-ultimoCalculo>5000){calcular();ultimoCalculo=tempo}
  }
