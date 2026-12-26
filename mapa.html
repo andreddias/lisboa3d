@@ -48,6 +48,47 @@ function malha(v,c,uv,mat,pai){if(!v.length)return;const g=new THREE.BufferGeome
  g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));if(c)g.setAttribute("color",new THREE.Float32BufferAttribute(c,3));
  if(uv)g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;pai.add(m)}
+const atores=[];
+function adicionarAtor(grupo,pontos,largura,deslocamento,velocidade,fase,tipo){
+ const acumulado=[0];let comprimento=0;
+ for(let i=1;i<pontos.length;i++){comprimento+=Math.hypot(pontos[i][0]-pontos[i-1][0],pontos[i][1]-pontos[i-1][1]);acumulado.push(comprimento)}
+ if(comprimento<70)return;
+ const ator=new THREE.Group();
+ if(tipo==="carro"){
+  const cor=[0xc83c32,0xe5e5e0,0x285b91,0xd4a52f,0x343a40,0x3b805b][fase%6|0];
+  const corpo=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.35,2.45),new THREE.MeshLambertMaterial({color:cor}));
+  corpo.position.y=1.35;corpo.castShadow=true;ator.add(corpo);
+  const cabine=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.05,2.05),new THREE.MeshLambertMaterial({color:0x9bb7c8}));
+  cabine.position.set(-.25,2.45,0);cabine.castShadow=true;ator.add(cabine);
+  for(const x of[-1.65,1.65])for(const z of[-1.25,1.25]){
+   const roda=new THREE.Mesh(new THREE.BoxGeometry(1.05,.8,.35),new THREE.MeshLambertMaterial({color:0x202326}));
+   roda.position.set(x,.65,z);ator.add(roda)
+  }
+ }else{
+  const tronco=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,2.25,7),new THREE.MeshLambertMaterial({color:fase%2?0x315b8b:0x9a5637}));
+  tronco.position.y=2.05;tronco.castShadow=true;ator.add(tronco);
+  const cabeca=new THREE.Mesh(new THREE.SphereGeometry(.55,8,7),new THREE.MeshLambertMaterial({color:0xd6aa82}));
+  cabeca.position.y=3.55;cabeca.castShadow=true;ator.add(cabeca);
+  const pernas=new THREE.Mesh(new THREE.BoxGeometry(.85,1.25,.5),new THREE.MeshLambertMaterial({color:0x30343a}));
+  pernas.position.y=.75;ator.add(pernas)
+ }
+ grupo.add(ator);
+ atores.push({grupo,ator,pontos,acumulado,comprimento,velocidade,fase,deslocamento,tipo,tempo:0})
+}
+function atualizarAtores(dt){
+ for(let i=atores.length-1;i>=0;i--){
+  const a=atores[i];if(!a.grupo.parent){atores.splice(i,1);continue}
+  a.tempo+=dt;
+  let d=(a.fase+a.tempo*a.velocidade)%(a.comprimento*2);if(d>a.comprimento)d=a.comprimento*2-d;
+  let k=0;while(k<a.acumulado.length-2&&a.acumulado[k+1]<d)k++;
+  const p=a.pontos[k],q=a.pontos[k+1],seg=Math.max(.001,a.acumulado[k+1]-a.acumulado[k]),t=(d-a.acumulado[k])/seg;
+  const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+  const x=p[0]+dx*t+nx*a.deslocamento,y=p[1]+dy*t+ny*a.deslocamento;
+  a.ator.position.set(x,alt(x,y),-y);
+  a.ator.rotation.y=Math.atan2(-dy,dx)+(d>a.comprimento?Math.PI:0);
+  if(a.tipo==="peao")a.ator.position.y+=Math.abs(Math.sin(a.tempo*8))*0.18
+ }
+}
 function construir(t){const grupo=new THREE.Group(),v=[],c=[],u=[],tv=[],tc=[],rv=[];
  t.b.forEach((e,n)=>{const h=e[0],pts=[];for(let i=1;i<e.length;i+=2)pts.push(new THREE.Vector2(e[i],e[i+1]));
   const hs=pts.map(q=>alt(q.x,q.y)),base=Math.min(...hs)-1,topo=Math.max(...hs)+h,cor=cores[(n*7+pts.length)%8];let s=0;
@@ -58,6 +99,16 @@ function construir(t){const grupo=new THREE.Group(),v=[],c=[],u=[],tv=[],tc=[],r
   for(const tri of THREE.ShapeUtils.triangulateShape(pts,[]))for(const i of tri){tv.push(pts[i].x,topo,-pts[i].y);tc.push(tl.r,tl.g,tl.b)}});
  for(const e of t.r){const w=e[0]/2;for(let i=1;i+3<e.length;i+=2){const ax=e[i],ay=e[i+1],dx=e[i+2]-ax,dy=e[i+3]-ay,l=Math.hypot(dx,dy)||1,n=Math.ceil(l/8),ox=-dy/l*w,oy=dx/l*w;
   for(let k=0;k<n;k++){const P=(s,l)=>{const x=ax+dx*s/n+ox*l,y=ay+dy*s/n+oy*l;return[x,alt(x,y)+.4,-y]},a=P(k,1),b=P(k,-1),cc=P(k+1,1),dd=P(k+1,-1);rv.push(...a,...b,...cc,...b,...dd,...cc)}}}
+ // Tráfego e peões percorrem as ruas reais deste mosaico.
+ let carros=0,peoes=0;
+ for(let ri=0;ri<t.r.length;ri++){
+  const e=t.r[ri],pontos=[];for(let j=1;j+1<e.length;j+=2)pontos.push([e[j],e[j+1]]);
+  if(pontos.length<2)continue;
+  const comprimento=pontos.slice(1).reduce((n,p,j)=>n+Math.hypot(p[0]-pontos[j][0],p[1]-pontos[j][1]),0);
+  if(comprimento<90)continue;
+  if(carros<4&&comprimento>150){adicionarAtor(grupo,pontos,e[0],0,8+(ri%4)*1.5,(ri*137)%Math.max(1,comprimento),"carro");carros++}
+  if(peoes<6&&comprimento>110){const lado=ri%2?1:-1;adicionarAtor(grupo,pontos,e[0],lado*(e[0]/2+3.5),.9+(ri%3)*.2,(ri*83)%Math.max(1,comprimento),"peao");peoes++}
+ }
  malha(v,c,u,parM,grupo);malha(tv,tc,null,topM,grupo);malha(rv,null,null,viaM,grupo);S.add(grupo);return grupo}
 // carrega só os quadrados de 1 km à volta do que estás a ver
 const vivos=new Map();let ocupado=false,total=0;
@@ -101,6 +152,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
  if(rua){cam.position.set(alvo.x,alvo.y+2.2,alvo.z);cam.lookAt(cam.position.clone().sub(dir))}
  else{cam.position.copy(alvo).addScaledVector(dir,dist);cam.position.y=Math.max(cam.position.y,alt(cam.position.x,-cam.position.z)+5);cam.lookAt(alvo)}
  sol.target.position.copy(alvo);sol.position.copy(alvo).add(new THREE.Vector3(-600,700,400));
+ atualizarAtores(dt);
  az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=S.fog.far*.3;mosaicos();R.render(S,cam)});
 i.textContent="Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
 const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size),"A levantar os edifícios…");if(vivos.size>=20){clearInterval(inicio);l.remove();window.pronto=true}},200);
