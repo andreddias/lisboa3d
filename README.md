@@ -79,7 +79,7 @@ Os percursos, paragens e estações são filtrados para a área coberta pelo map
 ### Simulação
 
 - Autocarros, elétricos, composições de metro e comboios são representados sobre os percursos geográficos importados.
-- A circulação rodoviária do mapa percorre sequências de ruas ligadas; os veículos abrandam nos cruzamentos.
+- A circulação rodoviária do mapa percorre sequências de ruas ligadas; no modo de jogo, os carros consultam os semáforos simulados próximos e aguardam quando estão vermelhos. A sinalização é uma simulação local, não uma reprodução dos ciclos reais da cidade.
 - Semáforos visuais são colocados em cruzamentos da rede viária.
 - O ciclo de dia/noite altera a iluminação ambiente, acende postes e ilumina as janelas dos edifícios.
 - O painel urbano calcula satisfação, qualidade de vida, acesso rodoviário, eletricidade, água, saúde, segurança, poluição, criminalidade e congestionamento estimado.
