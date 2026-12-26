@@ -1,0 +1,52 @@
+name: Atualizar transportes de Lisboa
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 4 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "transportes.py"
+      - ".github/workflows/transportes.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-gtfs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter repositório
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar sintaxe Python
+        run: python -m py_compile lisboa.py transportes.py
+      - name: Importar feeds GTFS atuais
+        run: python transportes.py
+      - name: Confirmar dados importados
+        run: |
+          python - <<'PY'
+          import json
+          with open("dados/transportes.json", encoding="utf-8") as f:
+              dados = json.load(f)
+          if not dados.get("routes") or not dados.get("stops"):
+              raise SystemExit("A importação não produziu linhas e paragens; não será publicada.")
+          print(f"{len(dados['routes'])} percursos e {len(dados['stops'])} paragens/estações.")
+          if dados.get("warnings"):
+              print("Avisos:", *dados["warnings"], sep="\n- ")
+          PY
+      - name: Publicar dados geográficos atualizados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dados/transportes.json
+          if git diff --cached --quiet; then
+            echo "Os dados de transportes não sofreram alterações."
+          else
+            git commit -m "Atualizar dados GTFS de Lisboa"
+            git push
+          fi
