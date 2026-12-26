@@ -26,14 +26,17 @@ Abre em http://localhost:8000.
 
 ## Controlos
 
-- **WASD ou setas:** andar / deslocar a vista
+- **WASD ou setas:** andar / deslocar a vista; no telemóvel, usa o direcional tátil
 - **Shift:** correr no modo Andar na rua
 - **Arrastar com o botão esquerdo:** olhar à volta; com uma ferramenta de construção selecionada, desenhar/construir
 - **Botão direito:** mover o mapa
 - **Roda do rato:** aproximar ou afastar
 - **Q / E:** rodar a câmara
+- **Pausar / Retomar:** interrompe ou retoma a evolução mensal.
+- **Velocidade ×1 / ×2 / ×4:** controla o ritmo da simulação.
+- **Guardar:** grava imediatamente a cidade neste navegador.
 
-No primeiro acesso ao jogo é apresentado um guia com instruções de construção, gestão e demolição. O botão **Dicas / Controlos** permite voltar a abri-lo.
+No primeiro acesso ao jogo é apresentado um guia com instruções de construção, gestão e demolição. O botão **Dicas / Controlos** permite voltar a abri-lo. A barra de ferramentas no telemóvel pode ser deslocada horizontalmente; os botões têm áreas de toque maiores e o direcional permite mover a câmara sem teclado.
 
 ## Construção
 
@@ -87,9 +90,9 @@ Os percursos, paragens e estações são filtrados para a área coberta pelo map
 ### Limitações conhecidas
 
 - Os veículos de transporte público são animações demonstrativas sobre os percursos GTFS; não reproduzem horários, frequências, lotação, atrasos nem posições reais em tempo real.
-- Os carros ainda não fazem encaminhamento completo por toda a rede entre mosaicos nem obedecem de forma direcional aos semáforos. A redução de velocidade nos cruzamentos é uma aproximação.
+- Os carros respeitam semáforos simulados próximos e a velocidade é afetada pelo congestionamento estimado, mas ainda não existe encaminhamento global por toda a rede entre mosaicos nem escolha dinâmica de rotas alternativas.
 - Os indicadores de poluição, criminalidade e congestionamento são modelos simplificados do jogo, não medições oficiais ou simulações de engenharia.
-- Os comportamentos individuais dos habitantes (casa-trabalho-escola, escolhas de viagem e procura dinâmica) ainda não estão simulados.
+- O painel estima empregos e deslocações pendulares a partir das zonas construídas. Os habitantes ainda não são agentes individuais com origem, destino e decisões próprias.
 - A primeira atualização de GTFS exige ligação à Internet. Se uma fonte falhar e não existir cache, os outros operadores continuam a ser importados e o aviso é registado em `dados/transportes.json`.
 
 ### Fontes e atribuições dos transportes
@@ -113,3 +116,15 @@ Os feeds são descarregados pelo utilizador no primeiro arranque e guardados loc
 ### Próximas fases da simulação urbana
 
 A evolução para um gémeo digital urbano será incremental. As próximas fases previstas são: horários e frequências GTFS nos veículos; circulação rodoviária com semáforos e encaminhamento pela rede; procura e deslocações de habitantes; indicadores urbanos alimentados por fontes identificadas; meteorologia e eventos. Até essas fases serem implementadas, os elementos correspondentes continuam a ser aproximações visuais ou indicadores de jogo, não dados operacionais em tempo real.
+
+
+## Melhorias de jogabilidade e experiência móvel
+
+- Barra de ferramentas horizontal, com botões maiores e seleção da ferramenta ativa.
+- Direcional tátil e botão de corrida no modo de jogo em dispositivos com ecrã tátil.
+- Objetivos graduais: população, emprego e construção de escola, hospital e polícia.
+- Controlos para pausar, acelerar a simulação (×1, ×2 e ×4) e guardar a cidade.
+- Eventos económicos aleatórios com impacto positivo ou negativo no orçamento mensal.
+- Meteorologia visual demonstrativa no mapa: céu limpo, chuva e nevoeiro. Não representa a previsão meteorológica real.
+- O congestionamento estimado influencia a velocidade dos veículos da simulação. O painel distingue métricas estimadas de dados operacionais.
+- O importador GTFS lê tabelas grandes em streaming para reduzir o consumo de memória, e o teste automático inclui um feed ZIP mínimo.
