@@ -19,7 +19,7 @@ for(let a=0;a<16;a++){aviso.textContent=`A preparar o jogo… ${Math.round(a/16*
   for(const e of t.r)for(let k=1;k+3<e.length;k+=2){const n=Math.ceil(Math.hypot(e[k+2]-e[k],e[k+3]-e[k+1])/16)||1;
    for(let s=0;s<=n;s++){const i=idx(e[k]+(e[k+2]-e[k])*s/n,e[k+1]+(e[k+3]-e[k+1])*s/n);if(i>=0)via[i]=1}}}))}
 aviso.remove();
-let din=100000,divida=0,taxa=9,mes=0,saldo=0,pop=0,ec=0,ei=0,msg="Escolhe uma ferramenta e constrói em terreno livre.",ferr=0,pR=1,pC=1,pI=1,pausado=false,velocidadeSim=1;
+let din=100000,divida=0,taxa=9,mes=0,saldo=0,pop=0,ec=0,ei=0,msg="Escolhe uma ferramenta e constrói em terreno livre.",ferr=0,pR=1,pC=1,pI=1,pausado=false,velocidadeSim=1,acumuladorTempo=0;
 const zona=t=>t===1||t===2||t===3||t===15,livre=i=>!agua[i]&&!verde[i]&&!via[i]&&!exist[i]&&!T[i],capacidade=(t,n)=>cap[(t===15?1:t-1)][n-1];
 function viz(i,r,f){const x=i%L,y=i/L|0;let n=0;for(let b=Math.max(0,y-r);b<=Math.min(L-1,y+r);b++)for(let a=Math.max(0,x-r);a<=Math.min(L-1,x+r);a++)if(f(b*L+a))n++;return n}
 // desenho
@@ -174,10 +174,10 @@ bt(hud,"Empréstimo 50k",()=>{din+=50000;divida+=50000});
 bt(hud,"Terreno livre",()=>{let m=-1,d=1e18;for(let i=0;i<N;i++){const q=(cx(i)-alvo.x)**2+(cy(i)+alvo.z)**2;if(q<d&&q>300**2&&livre(i)&&viz(i,2,livre)>18){d=q;m=i}}if(m>=0){alvo.set(cx(m),0,-cy(m));perto(600)}});
 bt(hud,"Nova cidade",()=>{if(confirm("Apagar a tua cidade e começar de novo?")){localStorage.removeItem(CHAVE);location.reload()}});
 const btPausa=bt(hud,"Pausar",()=>{pausado=!pausado;btPausa.textContent=pausado?"Retomar":"Pausar";msg=pausado?"Simulação pausada.":"Simulação retomada."});
-const btVel=bt(hud,"Velocidade ×1",()=>{velocidadeSim=velocidadeSim===1?2:velocidadeSim===2?4:1;btVel.textContent="Velocidade ×"+velocidadeSim});
+const btVel=bt(hud,"Velocidade ×1",()=>{velocidadeSim=velocidadeSim===1?2:velocidadeSim===2?4:1;btVel.textContent="Velocidade ×"+velocidadeSim+" · "+(30000/velocidadeSim/1000)+" s/mês";msg="Ritmo: "+(30000/velocidadeSim/1000)+" segundos por mês."});
 bt(hud,"Guardar",()=>{gravar();msg="Cidade guardada neste dispositivo."});
 const barra=v=>v>0?"▲".repeat(Math.ceil(v*3)):v<0?"▼".repeat(Math.ceil(-v*3)):"–";
-function painel(){e.textContent=`Mês ${mes} · ${Math.round(din).toLocaleString("pt-PT")} € (${saldo>=0?"+":""}${Math.round(saldo)}/mês) · Pop ${pop} · Empregos ${ec+ei} · Imposto ${taxa}% · Procura R ${barra(pR)} C ${barra(pC)} I ${barra(pI)}`;av.textContent=msg;
+function painel(){e.textContent=`${["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"][mes%12]} · Ano ${Math.floor(mes/12)+1} · ${Math.round(din).toLocaleString("pt-PT")} € (${saldo>=0?"+":""}${Math.round(saldo)}/mês) · Pop ${pop} · Empregos ${ec+ei} · Imposto ${taxa}% · Procura R ${barra(pR)} C ${barra(pC)} I ${barra(pI)}`;av.textContent=msg;
  const contar=t=>T.reduce((s,v)=>s+(v===t?1:0),0),escolas=contar(10),hospitais=contar(11),policia=contar(8);
  missao.textContent=pop<100?"Objetivo: chegar a 100 habitantes ("+pop+"/100).":ec+ei<50?"Objetivo: criar 50 empregos ("+(ec+ei)+"/50).":!escolas?"Objetivo: construir a primeira escola.":!hospitais?"Objetivo: construir um hospital.":!policia?"Objetivo: construir um posto de polícia.":"Objetivo concluído! Continua a melhorar a qualidade de vida.";
  [...fer.children].forEach((b,k)=>b.className=k==ferr?"on":"")}
@@ -209,6 +209,6 @@ function sobre(ev){
  }else ultimoPintado=-1;
 }
 c.addEventListener("pointermove",sobre);c.addEventListener("pointerdown",ev=>{if(ev.button===0){ultimoPintado=-1;sobre(ev)}});c.addEventListener("pointerup",()=>ultimoPintado=-1);c.addEventListener("pointercancel",()=>ultimoPintado=-1);
-painel();setInterval(()=>{if(!pausado)for(let i=0;i<velocidadeSim;i++)passarMes()},3000);
+painel();setInterval(()=>{if(pausado)return;acumuladorTempo+=7500*velocidadeSim;if(acumuladorTempo>=30000){acumuladorTempo-=30000;passarMes()}},7500);
 window.jogo={livres:()=>{let n=0;for(let i=0;i<N;i++)n+=livre(i);return n},ferramenta:k=>fer.children[k].click(),dados:()=>({T,nv,via,agua,exist,luz,cano,cx,cy,L,Q,N})};
 }
