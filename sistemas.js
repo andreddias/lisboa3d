@@ -5,12 +5,16 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  ui.innerHTML='<style>#sistemas-urbanos{position:fixed;right:8px;top:8px;z-index:12;width:min(310px,calc(100vw - 32px));max-height:42vh;overflow:auto;background:#fffd;color:#142536;border-radius:10px;padding:9px;font:12px system-ui;box-shadow:0 2px 12px #0003}#sistemas-urbanos summary{font-weight:700;cursor:pointer;font-size:13px}#sistemas-urbanos .linha{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ccd4da}#sistemas-urbanos small{display:block;color:#465766;margin-top:5px}#sistemas-urbanos .bom{color:#176b37}#sistemas-urbanos .medio{color:#93620b}#sistemas-urbanos .mau{color:#a52c2c}@media(max-width:700px){#sistemas-urbanos{top:auto;bottom:82px;right:8px;width:min(245px,calc(100vw - 24px));max-height:34vh;padding:7px}}#sistemas-urbanos summary{padding:5px}</style><details><summary>Gestão urbana e mobilidade</summary><div id="su-metricas"></div><small id="su-nota"></small></details>';
  document.body.appendChild(ui);
  const metrics=ui.querySelector("#su-metricas"),nota=ui.querySelector("#su-nota");
+ const controlos=document.createElement("div");controlos.style.cssText="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px";ui.appendChild(controlos);
+ const alternar=(nome,grupo)=>{const b=document.createElement("button");b.type="button";b.textContent=nome+" ✓";b.style.cssText="border:1px solid #9aabb7;border-radius:6px;padding:5px 7px;background:#fff;color:#142536;font:11px system-ui";b.onclick=()=>{grupo.visible=!grupo.visible;b.textContent=nome+(grupo.visible?" ✓":" ×")};controlos.appendChild(b)};
  const mat=(color)=>new THREE.MeshLambertMaterial({color});
  const posteGeo=new THREE.CylinderGeometry(.35,.5,8,6),bracoGeo=new THREE.BoxGeometry(3,.35,.35),lampGeo=new THREE.SphereGeometry(1.1,8,6);
  const postes=new THREE.Group(),semaforos=new THREE.Group();S.add(postes,semaforos);
  const verdeM=mat(0x24b45b),vermelhoM=mat(0xe33c32),posteM=mat(0x343b40),amareloM=mat(0xf1c94b);
+ alternar("Semáforos",semaforos);alternar("Iluminação",postes);
  const luzes=[],sinais=[];
  const commuters=[],commutersGroup=new THREE.Group();S.add(commutersGroup);
+ alternar("Agentes pendulares",commutersGroup);
  const commuterBody=new THREE.SphereGeometry(1.25,8,6),commuterMaterial=mat(0xffd166);
  let hashMobilidade=-1,ultimoMovimento=0;
  function eEstrada(i){return i>=0&&i<N&&(via[i]||T[i]===4||T[i]===14)}
