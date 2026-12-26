@@ -59,7 +59,8 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
   let verdeScore=Math.min(20,parques/Math.max(1,edificios)*180),servicos=Math.min(18,(policia+escolas+saude)*1.5);
   const densidadeIndustrial=Math.min(35,industria/Math.max(1,edificios)*120);
   const carga=Math.min(100,(habitantes/Math.max(1,estradas*8))*24+edificios*.08);
-  const coberturaPolicia=100-semSeguranca/Math.max(1,edificios)*100;\n  const criminalidade=Math.max(4,Math.min(95,58-coberturaPolicia*.42+habitantes/Math.max(1,policia+1)*.018));
+  const coberturaPolicia=100-semSeguranca/Math.max(1,edificios)*100;
+  const criminalidade=Math.max(4,Math.min(95,58-coberturaPolicia*.42+habitantes/Math.max(1,policia+1)*.018));
   const poluicao=Math.max(3,Math.min(95,8+densidadeIndustrial+Math.max(0,industria-comercio)*.12));
   const acesso=100-zonasSemServico/Math.max(1,edificios)*100;
   const energia=100-semEnergia/Math.max(1,edificios)*100,aguaCoberta=100-semAgua/Math.max(1,edificios)*100,saudeCoberta=100-semSaude/Math.max(1,edificios)*100;
