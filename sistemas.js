@@ -2,7 +2,7 @@
 function iniciarSistemasUrbanos({S,alt,cidade}){
  const dados=cidade.dados(),{T,nv,via,agua,exist,luz,cano,cx,cy,L,Q,N}=dados;
  const ui=document.createElement("section");ui.id="sistemas-urbanos";
- ui.innerHTML='<style>#sistemas-urbanos{position:fixed;right:8px;top:8px;z-index:12;width:min(310px,calc(100vw - 32px));max-height:42vh;overflow:auto;background:#fffd;color:#142536;border-radius:10px;padding:9px;font:12px system-ui;box-shadow:0 2px 12px #0003}#sistemas-urbanos summary{font-weight:700;cursor:pointer;font-size:13px}#sistemas-urbanos .linha{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ccd4da}#sistemas-urbanos small{display:block;color:#465766;margin-top:5px}#sistemas-urbanos .bom{color:#176b37}#sistemas-urbanos .medio{color:#93620b}#sistemas-urbanos .mau{color:#a52c2c}</style><details open><summary>Gestão urbana e mobilidade</summary><div id="su-metricas"></div><small id="su-nota"></small></details>';
+ ui.innerHTML='<style>#sistemas-urbanos{position:fixed;right:8px;top:8px;z-index:12;width:min(310px,calc(100vw - 32px));max-height:42vh;overflow:auto;background:#fffd;color:#142536;border-radius:10px;padding:9px;font:12px system-ui;box-shadow:0 2px 12px #0003}#sistemas-urbanos summary{font-weight:700;cursor:pointer;font-size:13px}#sistemas-urbanos .linha{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ccd4da}#sistemas-urbanos small{display:block;color:#465766;margin-top:5px}#sistemas-urbanos .bom{color:#176b37}#sistemas-urbanos .medio{color:#93620b}#sistemas-urbanos .mau{color:#a52c2c}@media(max-width:700px){#sistemas-urbanos{top:auto;bottom:82px;right:8px;width:min(245px,calc(100vw - 24px));max-height:34vh;padding:7px}}#sistemas-urbanos summary{padding:5px}</style><details><summary>Gestão urbana e mobilidade</summary><div id="su-metricas"></div><small id="su-nota"></small></details>';
  document.body.appendChild(ui);
  const metrics=ui.querySelector("#su-metricas"),nota=ui.querySelector("#su-nota");
  const mat=(color)=>new THREE.MeshLambertMaterial({color});
@@ -39,15 +39,15 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
   nota.textContent=nSem+" semáforos em cruzamentos da rede viária; "+nPostes+" pontos de iluminação. Indicadores são estimativas da simulação."
  }
  function calcular(){
-  let habitantes=0,edificios=0,industria=0,comercio=0,estradas=0,parques=0,policia=0,escolas=0,saude=0,zonasSemServico=0,semEnergia=0,semAgua=0,semSaude=0,semSeguranca=0,hash=0;
+  let habitantes=0,edificios=0,industria=0,comercio=0,estradas=0,parques=0,policia=0,escolas=0,saude=0,zonasSemServico=0,semEnergia=0,semAgua=0,semSaude=0,semSeguranca=0,hash=0,empregos=0;
   for(let i=0;i<N;i++){
    if(T[i]===4||via[i]){estradas++;hash=(hash+Math.imul(i+1,31))>>>0;}
    if(T[i]===7)parques++;
    if(T[i]===8)policia++;
    if(T[i]===10)escolas++;
    if(T[i]===11)saude++;
-   if(T[i]===3)industria++;
-   if(T[i]===2||T[i]===15)comercio++;
+   if(T[i]===3){industria++;if(nv[i])empregos+=[15,40,90][nv[i]-1]}
+   if(T[i]===2||T[i]===15){comercio++;if(nv[i])empregos+=[10,30,75][nv[i]-1]}
    if((T[i]===1||T[i]===2||T[i]===3||T[i]===15)&&nv[i]){edificios++;habitantes+=T[i]===1?[20,60,200][nv[i]-1]:0;
     if(!perto(i,2,j=>via[j]||T[j]===4))zonasSemServico++;
     if(!luz[i])semEnergia++;
@@ -66,10 +66,10 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
   const energia=100-semEnergia/Math.max(1,edificios)*100,aguaCoberta=100-semAgua/Math.max(1,edificios)*100,saudeCoberta=100-semSaude/Math.max(1,edificios)*100;
   const necessidades=Math.max(0,Math.min(100,(acesso+energia+aguaCoberta+saudeCoberta+coberturaPolicia)/5));
   const satisfacao=Math.round(Math.max(0,Math.min(100,58+verdeScore+servicos-(poluicao*.22)-(criminalidade*.18)-(carga*.2)-(100-necessidades)*.18)));
-  indice={satisfacao,qualidadeVida:Math.round((satisfacao+necessidades)/2),poluicao:Math.round(poluicao),criminalidade:Math.round(criminalidade),congestionamento:Math.round(carga),necessidades:Math.round(necessidades),acesso:Math.round(acesso),energia:Math.round(energia),agua:Math.round(aguaCoberta),saude:Math.round(saudeCoberta),seguranca:Math.round(coberturaPolicia),habitantes,edificios,estradas,parques,policia,escolas,saudeUnidades:saude,industria,comercio};
+  indice={satisfacao,qualidadeVida:Math.round((satisfacao+necessidades)/2),poluicao:Math.round(poluicao),criminalidade:Math.round(criminalidade),congestionamento:Math.round(carga),necessidades:Math.round(necessidades),acesso:Math.round(acesso),energia:Math.round(energia),agua:Math.round(aguaCoberta),saude:Math.round(saudeCoberta),seguranca:Math.round(coberturaPolicia),habitantes,empregos,deslocacoesDiarias:Math.round(habitantes*.62+empregos*.48),edificios,estradas,parques,policia,escolas,saudeUnidades:saude,industria,comercio};
   if(hash!==infraHash){infraHash=hash;construirInfraestrutura()}
   const linha=(nome,v,unidade="",classe)=>'<div class="linha"><span>'+nome+'</span><b class="'+(classe|| (v>=65?"bom":v>=35?"medio":"mau"))+'">'+v+unidade+'</b></div>';
-  metrics.innerHTML=linha("Satisfação",satisfacao,"%")+linha("Qualidade de vida",indice.qualidadeVida,"%")+linha("Necessidades cobertas",Math.round(necessidades),"%")+linha("Acesso rodoviário",Math.round(acesso),"%")+linha("Eletricidade",Math.round(energia),"%")+linha("Água",Math.round(aguaCoberta),"%")+linha("Cobertura de saúde",Math.round(saudeCoberta),"%")+linha("Cobertura policial",Math.round(coberturaPolicia),"%")+linha("Congestionamento estimado",Math.round(carga),"%",carga>65?"mau":carga>35?"medio":"bom")+linha("Poluição estimada",Math.round(poluicao),"%",poluicao>60?"mau":poluicao>30?"medio":"bom")+linha("Criminalidade estimada",Math.round(criminalidade),"%",criminalidade>60?"mau":criminalidade>30?"medio":"bom")+linha("Habitantes",habitantes)+linha("Edifícios ativos",edificios)+linha("Parques",parques)+linha("Serviços de segurança",policia);
+  metrics.innerHTML=linha("Satisfação",satisfacao,"%")+linha("Qualidade de vida",indice.qualidadeVida,"%")+linha("Necessidades cobertas",Math.round(necessidades),"%")+linha("Acesso rodoviário",Math.round(acesso),"%")+linha("Eletricidade",Math.round(energia),"%")+linha("Água",Math.round(aguaCoberta),"%")+linha("Cobertura de saúde",Math.round(saudeCoberta),"%")+linha("Cobertura policial",Math.round(coberturaPolicia),"%")+linha("Congestionamento estimado",Math.round(carga),"%",carga>65?"mau":carga>35?"medio":"bom")+linha("Poluição estimada",Math.round(poluicao),"%",poluicao>60?"mau":poluicao>30?"medio":"bom")+linha("Criminalidade estimada",Math.round(criminalidade),"%",criminalidade>60?"mau":criminalidade>30?"medio":"bom")+linha("Habitantes",habitantes)+linha("Empregos estimados",empregos)+linha("Deslocações/dia estimadas",indice.deslocacoesDiarias)+linha("Edifícios ativos",edificios)+linha("Parques",parques)+linha("Serviços de segurança",policia);
   window.metricasUrbanas=indice;
   return indice;
  }
