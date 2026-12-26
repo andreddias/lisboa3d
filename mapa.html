@@ -85,7 +85,15 @@ function atualizarAtores(dt){
   a.tempo+=dt;
   let d=(a.fase+a.distancia)%(a.comprimento*2);if(d>a.comprimento)d=a.comprimento*2-d;
   const cruzamento=a.tipo==="carro"?a.paragens.find(p=>Math.abs(p-d)<9):undefined;
-  if(cruzamento!==undefined&&a.ultimaParagem!==cruzamento&&!a.tempoParado){a.ultimaParagem=cruzamento;a.tempoParado=.45}
+  if(cruzamento!==undefined&&!a.tempoParado){
+   let j=0;while(j<a.acumulado.length-2&&a.acumulado[j+1]<cruzamento)j++;
+   const p0=a.pontos[j],p1=a.pontos[j+1],seg=Math.max(.001,a.acumulado[j+1]-a.acumulado[j]);
+   const t0=(cruzamento-a.acumulado[j])/seg;
+   const sx=p0[0]+(p1[0]-p0[0])*t0,sy=p0[1]+(p1[1]-p0[1])*t0;
+   const verde=window.sistemasUrbanos?.sinalAberto?.(sx,sy);
+   if(verde===false)a.tempoParado=.2;
+   else if(a.ultimaParagem!==cruzamento){a.ultimaParagem=cruzamento;a.tempoParado=.12}
+  }
   if(a.tempoParado>0){a.tempoParado=Math.max(0,a.tempoParado-dt);continue}
   if(a.ultimaParagem!==undefined&&Math.abs(a.ultimaParagem-d)>22)a.ultimaParagem=undefined;
   a.distancia+=dt*a.velocidade*(cruzamento!==undefined ? .22 : 1);
