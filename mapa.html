@@ -165,10 +165,17 @@ async function carregarTransportes(){
     nVeiculos++;
    }
   }
-  const geoParagem=new THREE.SphereGeometry(2.2,8,6);
-  for(const p of (dados.stops||[]).slice(0,900)){
-   const cor=coresModo[p.mode]||0xf3f0e8,mat=new THREE.MeshLambertMaterial({color:cor});
-   const marcador=new THREE.Mesh(geoParagem,mat);marcador.position.set(p.x,alt(p.x,p.y)+3,-p.y);grupo.add(marcador);
+  const geoParagem=new THREE.SphereGeometry(2.2,8,6),materiaisParagem=new Map();
+  for(const p of (dados.stops||[]).slice(0,1200)){
+   const modo=p.mode==="all"?"all":p.mode,cor=coresModo[modo]||0xf3f0e8;
+   if(!materiaisParagem.has(modo))materiaisParagem.set(modo,new THREE.MeshLambertMaterial({color:cor}));
+   const marcador=new THREE.Mesh(geoParagem,materiaisParagem.get(modo));marcador.position.set(p.x,alt(p.x,p.y)+3,-p.y);grupo.add(marcador);
+   if((modo==="metro"||modo==="train")&&p.name){
+    const c=document.createElement("canvas");c.width=512;c.height=96;const ctx=c.getContext("2d");
+    ctx.fillStyle="rgba(18,34,48,.82)";ctx.fillRect(0,8,512,80);ctx.font="bold 34px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.fillText(p.name.slice(0,30),256,48,490);
+    const tex=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+    sprite.position.set(p.x,alt(p.x,p.y)+20,-p.y);sprite.scale.set(62,12,1);grupo.add(sprite);
+   }
   }
   S.add(grupo);grupoTransportes=grupo;
   window.transportesLisboa={rotas:nRotas,veiculos:veiculosTransportes.length,paragens:(dados.stops||[]).length,avisos:dados.warnings||[]};
