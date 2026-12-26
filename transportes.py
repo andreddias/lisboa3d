@@ -104,6 +104,24 @@ def importar():
                     raise ValueError("O GTFS não contém tipos de transporte standard (0–3).")
                 shape_por_rota = {}
                 viagens = tabela(z, "trips.txt")
+                calendario = tabela(z, "calendar.txt")
+                excecoes = tabela(z, "calendar_dates.txt")
+                if calendario:
+                    hoje = dt.datetime.now().strftime("%Y%m%d")
+                    dia = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")[dt.date.today().weekday()]
+                    ativos = {c["service_id"] for c in calendario
+                        if c.get("start_date", "0") <= hoje <= c.get("end_date", "0") and c.get(dia) == "1"}
+                    for ex in excecoes:
+                        if ex.get("date") == hoje:
+                            if ex.get("exception_type") == "1":
+                                ativos.add(ex.get("service_id"))
+                            elif ex.get("exception_type") == "2":
+                                ativos.discard(ex.get("service_id"))
+                    viagens_ativas = [v for v in viagens if v.get("service_id") in ativos]
+                    if viagens_ativas:
+                        viagens = viagens_ativas
+                    else:
+                        raise ValueError("O GTFS não indica viagens em serviço para a data atual.")
                 modos_viagem = {trip.get("trip_id", ""): rotas[trip.get("route_id", "")]["mode"]
                     for trip in viagens if trip.get("route_id", "") in rotas}
                 modos_paragem = {}
