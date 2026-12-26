@@ -84,10 +84,17 @@ c.onpointerdown=e=>c.setPointerCapture(e.pointerId);
 c.onpointermove=e=>{if(!e.buttons)return;if(e.buttons&2&&!rua){const k=dist/600;alvo.x-=(Math.cos(az)*e.movementX+Math.sin(az)*e.movementY)*k;alvo.z-=(-Math.sin(az)*e.movementX+Math.cos(az)*e.movementY)*k}
  else if(!window.pintar){az-=e.movementX*.004;el=Math.max(rua?-.6:.12,Math.min(1.5,el+e.movementY*.003))}};
 c.onwheel=e=>{dist=Math.max(60,Math.min(6000,dist*(e.deltaY>0?1.15:.87)))};
-const T={};onkeydown=e=>T[e.code]=1;onkeyup=e=>T[e.code]=0;
+const T={};
+const setas=new Set(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);
+onkeydown=e=>{if(setas.has(e.code))e.preventDefault();T[e.code]=1};
+onkeyup=e=>T[e.code]=0;
+onblur=()=>Object.keys(T).forEach(k=>T[k]=0);
 const tam=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize=tam;tam();
 const rel=new THREE.Clock();
-R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),frente=(T.KeyW|0)-(T.KeyS|0),lado=(T.KeyD|0)-(T.KeyA|0),v=dt*(rua?(T.ShiftLeft?60:12):dist*.9);
+R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
+ frente=Number(!!(T.KeyW||T.ArrowUp))-Number(!!(T.KeyS||T.ArrowDown)),
+ lado=Number(!!(T.KeyD||T.ArrowRight))-Number(!!(T.KeyA||T.ArrowLeft)),
+ v=dt*(rua?((T.ShiftLeft||T.ShiftRight)?60:12):dist*.9);
  alvo.x+=(-Math.sin(az)*frente+Math.cos(az)*lado)*v;alvo.z+=(-Math.cos(az)*frente-Math.sin(az)*lado)*v;
  alvo.y=Math.max(0,alt(alvo.x,-alvo.z));
  const dir=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
@@ -95,7 +102,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),frente=(T.KeyW|0)-(
  else{cam.position.copy(alvo).addScaledVector(dir,dist);cam.position.y=Math.max(cam.position.y,alt(cam.position.x,-cam.position.z)+5);cam.lookAt(alvo)}
  sol.target.position.copy(alvo);sol.position.copy(alvo).add(new THREE.Vector3(-600,700,400));
  az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=S.fog.far*.3;mosaicos();R.render(S,cam)});
-i.textContent="Arrasta: olhar · Botão direito: mover · Roda: zoom · WASD: andar (Shift corre) · Dados © OpenStreetMap contributors · Copernicus DEM · CML";
+i.textContent="Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
 const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size),"A levantar os edifícios…");if(vivos.size>=20){clearInterval(inicio);l.remove();window.pronto=true}},200);
 if(location.search.includes("jogo")){const sc=document.createElement("script");sc.src="jogo.js";
  sc.onload=()=>iniciarJogo({S,cam,c,alt,classes,alvo,perto:d=>{dist=d}});document.body.appendChild(sc)}
