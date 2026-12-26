@@ -81,7 +81,7 @@ Os percursos, paragens e estações são filtrados para a área coberta pelo map
 
 ### Simulação
 
-- No mapa de exploração, carros e peões podem ser ocultados independentemente; o ciclo visual dia/noite pode ser pausado. O painel Mobilidade resume dados GTFS e o estado dos mosaicos carregados.
+- No mapa de exploração, carros e peões podem ser ocultados independentemente; o ciclo visual dia/noite pode ser pausado. O painel Mobilidade resume dados GTFS e o estado dos mosaicos carregados. Semáforos visuais são colocados em alguns cruzamentos detetados e postes de iluminação em segmentos selecionados das ruas; ambos têm filtros independentes. Os peões são atores visuais simplificados, não agentes pendulares individuais.
 - No modo de jogo, semáforos, iluminação e agentes pendulares têm controlos de visibilidade independentes no painel urbano.
 
 - Autocarros, elétricos, composições de metro e comboios são representados sobre os percursos geográficos importados.
