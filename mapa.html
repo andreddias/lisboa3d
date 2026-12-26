@@ -147,7 +147,7 @@ function construir(t){const grupo=new THREE.Group(),v=[],c=[],u=[],tv=[],tc=[],r
  let postesCriados=0;
  for(let ri=0;ri<ruas.length&&postesCriados<12;ri+=4){const pts=ruas[ri].pontos;if(pts.length<5)continue;const p=pts[Math.floor(pts.length/2)],x=p[0],y=p[1],z=alt(x,y),poste=new THREE.Group();const haste=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,7,5),posteMat);haste.position.y=3.5;poste.add(haste);const braco=new THREE.Mesh(new THREE.BoxGeometry(2.4,.3,.3),posteMat);braco.position.set(.9,6.6,0);poste.add(braco);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.8,6,5),lampadaMat);lamp.position.set(1.9,6.5,0);poste.add(lamp);poste.position.set(x,z,-y);grupoLuzes.add(poste);lampasMapa.push({lamp,root:grupoLuzes});postesCriados++}
  let sinaisCriados=0;
- for(const [k,ids] of ligacoes){if(ids.length<3||sinaisCriados>=8)continue;const p=ruas[ids[0]].pontos[0],x=p[0],y=p[1],z=alt(x,y),g=new THREE.Group(),mast=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,6,5),posteMat);mast.position.y=3;g.add(mast);const red=new THREE.Mesh(new THREE.SphereGeometry(.7,6,5),vermelhoSem),green=new THREE.Mesh(new THREE.SphereGeometry(.7,6,5),verdeSem);red.position.set(0,5.1,.55);green.position.set(0,3.8,.55);g.add(red,green);g.position.set(x,z,-y);grupoSinais.add(g);sinaisMapa.push({grupo:g,root:grupoSinais,red,green});sinaisCriados++}
+ for(const [k,ids] of ligacoes){if(ids.length<3||sinaisCriados>=8)continue;const pts=ruas[ids[0]].pontos,p=chave(pts[0])===k?pts[0]:pts[pts.length-1],x=p[0],y=p[1],z=alt(x,y),g=new THREE.Group(),mast=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,6,5),posteMat);mast.position.y=3;g.add(mast);const red=new THREE.Mesh(new THREE.SphereGeometry(.7,6,5),vermelhoSem),green=new THREE.Mesh(new THREE.SphereGeometry(.7,6,5),verdeSem);red.position.set(0,5.1,.55);green.position.set(0,3.8,.55);g.add(red,green);g.position.set(x,z,-y);grupoSinais.add(g);sinaisMapa.push({grupo:g,root:grupoSinais,red,green});sinaisCriados++}
 
  function percursoLigado(inicio){
   const usados=new Set(),pontos=[],cruzamentos=[];let atual=inicio,entrada=ruas[inicio]?.pontos[0],comprimento=0;
@@ -186,13 +186,18 @@ async function carregarTransportes(){
   const matModo=(modo)=>{if(!materiais.has(modo))materiais.set(modo,new THREE.LineBasicMaterial({color:coresModo[modo]||0x777777,transparent:true,opacity:.8}));return materiais.get(modo)};
   const matVeiculo=(cor)=>new THREE.MeshLambertMaterial({color:cor});
   let nRotas=0,nVeiculos=0;
-  for(const rota of dados.routes||[]){
+  const hora=Number(new Intl.DateTimeFormat("pt-PT",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Lisbon"}).format(new Date()));
+  // intercala operadores para que o limite de veículos não fique todo no primeiro
+  const porOperador=new Map();for(const r of dados.routes||[]){if(!porOperador.has(r.agency))porOperador.set(r.agency,[]);porOperador.get(r.agency).push(r)}
+  const filas=[...porOperador.values()],intercaladas=[];for(let n=0;filas.some(f=>n<f.length);n++)for(const f of filas)if(n<f.length)intercaladas.push(f[n]);
+  for(const rota of intercaladas){
    const pontos=(rota.shape||[]).map(p=>new THREE.Vector3(p[0],alt(p[0],p[1])+1.8,-p[1]));
    if(pontos.length<2)continue;
    const geo=new THREE.BufferGeometry().setFromPoints(pontos);
    camadaModo(rota.mode).add(new THREE.Line(geo,matModo(rota.mode)));
    nRotas++;
-   if(nVeiculos<70){
+   const partidas=rota.hours?rota.hours[hora]:null;
+   if(nVeiculos<140&&partidas!==0){
     const veiculo=new THREE.Group(),cor=coresModo[rota.mode]||0x777777;
     const compr=rota.mode==="train"?15:rota.mode==="metro"?12:rota.mode==="tram"?10:7;
     const larg=rota.mode==="train"?3.2:2.5,altV=rota.mode==="train"?3.2:2.5;
@@ -201,12 +206,17 @@ async function carregarTransportes(){
     camadaModo(rota.mode).add(veiculo);
     const acumulado=[0];let comprimento=0;
     for(let i=1;i<pontos.length;i++){comprimento+=pontos[i].distanceTo(pontos[i-1]);acumulado.push(comprimento)}
-    if(comprimento>60)veiculosTransportes.push({veiculo,pontos,acumulado,comprimento,velocidade:rota.mode==="train"?19:rota.mode==="metro"?15:rota.mode==="tram"?8:10,fase:(nVeiculos*173)%comprimento,tempo:0,altura:altV/2+.7});
-    nVeiculos++;
+    const velocidade=rota.mode==="train"?19:rota.mode==="metro"?15:rota.mode==="tram"?8:10;
+    // veículos em circulação = partidas por hora × duração da viagem (partidas divididas pelos dois sentidos)
+    const emCirculacao=partidas?Math.max(1,Math.min(4,Math.round(partidas/2*comprimento/velocidade/3600))):1;
+    for(let k=0;k<emCirculacao&&comprimento>60;k++){const v=k?veiculo.clone():veiculo;if(k)camadaModo(rota.mode).add(v);
+     veiculosTransportes.push({veiculo:v,pontos,acumulado,comprimento,velocidade,fase:((nVeiculos*173)+k*2*comprimento/emCirculacao)%(2*comprimento),tempo:0,altura:altV/2+.7});nVeiculos++}
    }
   }
   const geoParagem=new THREE.SphereGeometry(2.2,8,6),materiaisParagem=new Map();
-  for(const p of (dados.stops||[]).slice(0,1200)){
+  const porRede=new Map();for(const p of dados.stops||[]){const n=porRede.get(p.agency)||0;porRede.set(p.agency,n+1)}
+  const passo_={};for(const[a,n]of porRede)passo_[a]=Math.max(1,Math.ceil(n/600));const conta={};
+  for(const p of dados.stops||[]){if((conta[p.agency]=(conta[p.agency]||0)+1)%passo_[p.agency])continue;
    const modo=p.mode==="all"?"all":p.mode,cor=coresModo[modo]||0xf3f0e8;
    if(!materiaisParagem.has(modo))materiaisParagem.set(modo,new THREE.MeshLambertMaterial({color:cor}));
    const marcador=new THREE.Mesh(geoParagem,materiaisParagem.get(modo));marcador.position.set(p.x,alt(p.x,p.y)+3,-p.y);camadaModo(modo).add(marcador);paragensPick.push({marcador,dados:p});
@@ -218,7 +228,8 @@ async function carregarTransportes(){
    }
   }
   S.add(grupo);grupoTransportes=grupo;
-  const viagensDia=(dados.routes||[]).reduce((s,r)=>s+(r.trips_per_day||0),0);
+  // cada sentido repete o total da linha: conta cada linha uma só vez
+  const viagensDia=[...new Map((dados.routes||[]).map(r=>[r.agency+"|"+r.id,r.trips_per_day||0])).values()].reduce((s,n)=>s+n,0);
   window.transportesLisboa={rotas:nRotas,veiculos:veiculosTransportes.length,paragens:(dados.stops||[]).length,viagensDia,avisos:dados.warnings||[]};
   const bt=document.createElement("button");bt.textContent="Transportes: ligados";bt.onclick=()=>{grupo.visible=!grupo.visible;bt.textContent=grupo.visible?"Transportes: ligados":"Transportes: ocultos"};m.appendChild(bt);
   for(const [modo,rotulo] of [["bus","Autocarros"],["tram","Elétricos"],["metro","Metro"],["train","Comboios"]]){if(!camadasModo[modo])continue;const filtro=document.createElement("button");filtro.textContent=rotulo+" ✓";filtro.onclick=()=>{camadasModo[modo].visible=!camadasModo[modo].visible;filtro.textContent=rotulo+(camadasModo[modo].visible?" ✓":" ×")};m.appendChild(filtro)}
@@ -350,8 +361,8 @@ btPeoes=botao("Peões: ligados",()=>{visibilidadeAtores.peao=!visibilidadeAtores
 btDiaNoite=botao("Ciclo dia/noite",()=>{modoDiaNoite=!modoDiaNoite;if(!modoDiaNoite)cicloManual=(Math.sin(performance.now()/120000*Math.PI*2)+1)/2;btDiaNoite.textContent=modoDiaNoite?"Ciclo dia/noite":"Retomar dia/noite"});
 const painelMobilidade=document.createElement("aside");painelMobilidade.style.cssText="display:none;position:fixed;right:8px;bottom:48px;z-index:15;max-width:min(300px,85vw);padding:10px 12px;border-radius:10px;background:#fffffff2;color:#142536;box-shadow:0 3px 14px #0003;font:12px system-ui";document.body.appendChild(painelMobilidade);
 botao("Mobilidade",()=>{painelMobilidade.style.display=painelMobilidade.style.display==="none"?"block":"none";const t=window.transportesLisboa||{};painelMobilidade.textContent="GTFS: "+(t.rotas??"a carregar")+" percursos · "+(t.paragens??"—")+" paragens · "+(t.viagensDia??"—")+" viagens/dia. Mosaicos carregados: "+vivos.size+". A circulação e as contagens de carros/peões são demonstrativas, não posições em tempo real."});
-botao("Semáforos: ligados",()=>{visibilidadeInfraMapa.semaforos=!visibilidadeInfraMapa.semaforos;camadasSinaisMapa.forEach(g=>g.visible=visibilidadeInfraMapa.semaforos)});
-botao("Iluminação: ligada",()=>{visibilidadeInfraMapa.iluminacao=!visibilidadeInfraMapa.iluminacao;camadasLuzesMapa.forEach(g=>g.visible=visibilidadeInfraMapa.iluminacao)});
+const btSem=botao("Semáforos: ligados",()=>{visibilidadeInfraMapa.semaforos=!visibilidadeInfraMapa.semaforos;camadasSinaisMapa.forEach(g=>g.visible=visibilidadeInfraMapa.semaforos);btSem.textContent="Semáforos: "+(visibilidadeInfraMapa.semaforos?"ligados":"ocultos")});
+const btLuz=botao("Iluminação: ligada",()=>{visibilidadeInfraMapa.iluminacao=!visibilidadeInfraMapa.iluminacao;camadasLuzesMapa.forEach(g=>g.visible=visibilidadeInfraMapa.iluminacao);btLuz.textContent="Iluminação: "+(visibilidadeInfraMapa.iluminacao?"ligada":"oculta")});
 
 if(location.search.includes("jogo")&&matchMedia("(pointer:coarse)").matches){
  const pad=document.createElement("div");pad.id="touchpad";pad.style.cssText="position:fixed;left:12px;bottom:94px;z-index:11;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;touch-action:none";
@@ -360,7 +371,7 @@ if(location.search.includes("jogo")&&matchMedia("(pointer:coarse)").matches){
  const correr=document.createElement("button");correr.textContent="Correr";correr.style.cssText="position:fixed;left:12px;bottom:202px;z-index:11;background:#102b42dd;color:white;padding:10px 14px";correr.onpointerdown=e=>{e.preventDefault();correr.setPointerCapture(e.pointerId);T.ShiftLeft=1};for(const ev of["pointerup","pointercancel","lostpointercapture"])correr.addEventListener(ev,()=>T.ShiftLeft=0);document.body.append(pad,correr);
 }
 const setas=new Set(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]);
-onkeydown=e=>{if(setas.has(e.code))e.preventDefault();T[e.code]=1};
+onkeydown=e=>{if(/input|textarea|select/i.test(e.target?.tagName||""))return;if(setas.has(e.code))e.preventDefault();T[e.code]=1};
 onkeyup=e=>T[e.code]=0;
 onblur=()=>Object.keys(T).forEach(k=>T[k]=0);
 const tam=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize=tam;tam();
@@ -384,6 +395,8 @@ R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
  az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=clima===2?Math.max(80,S.fog.far*.08):S.fog.far*.3;if(clima===2)S.fog.far=Math.max(900,dist*1.5);mosaicos();R.render(S,cam)});
 i.textContent=matchMedia("(pointer:coarse)").matches?(location.search.includes("jogo")?"Desliza para olhar · Usa o direcional para mover · Ferramentas na barra inferior":"Desliza para olhar · Usa os botões superiores para navegar"):"Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
 const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size),"A levantar os edifícios…");if(vivos.size>=20){clearInterval(inicio);l.remove();window.pronto=true}},200);
-if(location.search.includes("jogo")){const reclamacoesScript=document.createElement("script");reclamacoesScript.src="reclamacoes.js";reclamacoesScript.onload=()=>{const sc=document.createElement("script");sc.src="jogo.js";sc.onload=()=>{const sistemas=document.createElement("script");sistemas.src="sistemas.js";sistemas.onload=()=>iniciarJogo({S,cam,c,alt,classes,alvo,perto:d=>{dist=d}}).then(()=>window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo}));document.body.appendChild(sistemas)};document.body.appendChild(sc)};document.body.appendChild(reclamacoesScript)}
+if(location.search.includes("jogo")){const carregar=src=>new Promise((ok,erro)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>erro(new Error("falta "+src));document.body.appendChild(s)});
+ (async()=>{for(const src of["reclamacoes.js","simulacao.js","painel-cidade.js","jogo.js","sistemas.js"])await carregar(src);
+  await iniciarJogo({S,cam,c,alt,classes,alvo,perto:d=>{dist=d}});window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo})})().catch(e=>{i.textContent="Erro no jogo: "+e.message})}
 })().catch(e=>{lt.textContent="Erro: "+e.message});
 </script>

@@ -139,6 +139,41 @@ def modo_gtfs(valor):
         return "bus"
     return None
 
+def partidas_por_hora(passagens, viagem_rota):
+    """Conta partidas por hora (0-23) de cada rota, pela primeira paragem de cada viagem."""
+    primeiras = {}
+    for p in passagens:
+        tid = p.get("trip_id", "")
+        if tid not in viagem_rota:
+            continue
+        try:
+            seq = int(p.get("stop_sequence") or 0)
+            hora = int((p.get("departure_time") or p.get("arrival_time") or "").split(":")[0]) % 24
+        except ValueError:
+            continue
+        if tid not in primeiras or seq < primeiras[tid][0]:
+            primeiras[tid] = (seq, hora)
+    horas = {}
+    for tid, (_, hora) in primeiras.items():
+        horas.setdefault(viagem_rota[tid], [0] * 24)[hora] += 1
+    return horas
+
+
+def servicos_ativos(calendario, excecoes, data):
+    """Serviços em vigor numa data, com calendar.txt, calendar_dates.txt ou ambos."""
+    hoje = data.strftime("%Y%m%d")
+    dia = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")[data.weekday()]
+    ativos = {c["service_id"] for c in calendario
+              if c.get("start_date", "0") <= hoje <= c.get("end_date", "0") and c.get(dia) == "1"}
+    for ex in excecoes:
+        if ex.get("date") == hoje:
+            if ex.get("exception_type") == "1":
+                ativos.add(ex.get("service_id"))
+            elif ex.get("exception_type") == "2":
+                ativos.discard(ex.get("service_id"))
+    return ativos
+
+
 def importar():
     os.makedirs(DADOS, exist_ok=True)
     saida = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(), "sources": [], "routes": [], "stops": []}
@@ -186,21 +221,10 @@ def importar():
                 viagens = tabela(z, "trips.txt")
                 calendario = tabela(z, "calendar.txt")
                 excecoes = tabela(z, "calendar_dates.txt")
-                if calendario:
-                    hoje = dt.datetime.now().strftime("%Y%m%d")
-                    dia = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")[dt.date.today().weekday()]
-                    ativos = {c["service_id"] for c in calendario
-                        if c.get("start_date", "0") <= hoje <= c.get("end_date", "0") and c.get(dia) == "1"}
-                    for ex in excecoes:
-                        if ex.get("date") == hoje:
-                            if ex.get("exception_type") == "1":
-                                ativos.add(ex.get("service_id"))
-                            elif ex.get("exception_type") == "2":
-                                ativos.discard(ex.get("service_id"))
-                    viagens_ativas = [v for v in viagens if v.get("service_id") in ativos]
-                    if viagens_ativas:
-                        viagens = viagens_ativas
-                    else:
+                if calendario or excecoes:
+                    ativos = servicos_ativos(calendario, excecoes, dt.date.today())
+                    viagens = [v for v in viagens if v.get("service_id") in ativos]
+                    if not viagens:
                         raise ValueError("O GTFS não indica viagens em serviço para a data atual.")
                 modos_viagem = {trip.get("trip_id", ""): rotas[trip.get("route_id", "")]["mode"]
                     for trip in viagens if trip.get("route_id", "") in rotas}
@@ -212,10 +236,19 @@ def importar():
                 for rid, info in rotas.items():
                     info["trips_per_day"] = viagens_por_rota.get(rid, 0)
                 modos_paragem = {}
-                for passagem in linhas(z, "stop_times.txt"):
-                    modo = modos_viagem.get(passagem.get("trip_id", ""))
-                    if modo:
-                        modos_paragem.setdefault(passagem.get("stop_id", ""), set()).add(modo)
+                viagem_rota = {t.get("trip_id", ""): t.get("route_id", "")
+                               for t in viagens if t.get("route_id", "") in rotas}
+
+                def passagens():
+                    for passagem in linhas(z, "stop_times.txt"):
+                        modo = modos_viagem.get(passagem.get("trip_id", ""))
+                        if modo:
+                            modos_paragem.setdefault(passagem.get("stop_id", ""), set()).add(modo)
+                        yield passagem
+
+                horas = partidas_por_hora(passagens(), viagem_rota)
+                for rid, info in rotas.items():
+                    info["hours"] = horas.get(rid, [0] * 24)
                 for trip in viagens:
                     rid = trip.get("route_id", "")
                     sid = trip.get("shape_id", "")

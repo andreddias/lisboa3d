@@ -38,6 +38,8 @@ jobs:
           python -m unittest -v test_transportes.py
           node --check jogo.js
           node --check sistemas.js
+          node --check simulacao.js
+          node --check painel-cidade.js
           python - <<'PY'
           import re
           from pathlib import Path
@@ -64,6 +66,8 @@ jobs:
           python -m py_compile lisboa.py transportes.py
           node --check jogo.js
           node --check sistemas.js
+          node --check simulacao.js
+          node --check painel-cidade.js
           python - <<'PY'
           import re
           from pathlib import Path

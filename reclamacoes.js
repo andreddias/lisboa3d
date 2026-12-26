@@ -13,14 +13,14 @@
     const x=indice%L,y=Math.floor(indice/L),este=x>=L/2,norte=y>=L/2;
     return (norte?"Norte":"Sul")+" "+(este?"Este":"Oeste");
   }
-  function avaliar(zonas,indicadores,L){
+  function avaliar(zonas,indicadores,L,localDe){
     const grupos=new Map();
     function adicionar(tipo,local,residentes,estabelecimentos){
       const chave=tipo+"|"+local,atual=grupos.get(chave)||{chave,tipo,local,residentes:0,estabelecimentos:0};
       atual.residentes+=residentes||0;atual.estabelecimentos+=estabelecimentos||1;grupos.set(chave,atual);
     }
     for(const z of zonas){
-      const local=regiao(z.indice,L);
+      const local=localDe?.(z.indice)||regiao(z.indice,L);
       for(const tipo of ["agua","energia","estrada","saude","seguranca"])if(z.problemas?.includes(tipo))adicionar(tipo,local,z.residentes,z.estabelecimentos||1);
     }
     if((indicadores.congestionamento||0)>=60)adicionar("congestionamento","Toda a cidade",indicadores.habitantes||0,indicadores.edificios||1);

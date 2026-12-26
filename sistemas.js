@@ -99,26 +99,26 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
   const residencias=[],locaisTrabalho=[];let novoHashMobilidade=0;
   for(let i=0;i<N;i++){
    if(T[i]===1&&nv[i]){residencias.push(i);novoHashMobilidade=(novoHashMobilidade+Math.imul(i+1,nv[i]+11))>>>0}
-   if((T[i]===2||T[i]===3)&&nv[i]){locaisTrabalho.push(i);novoHashMobilidade=(novoHashMobilidade+Math.imul(i+1,nv[i]+29))>>>0}
-   if(T[i]===4||via[i]){estradas++;hash=(hash+Math.imul(i+1,31))>>>0;}
+   if((T[i]===2||T[i]===3||T[i]===15)&&nv[i]){locaisTrabalho.push(i);novoHashMobilidade=(novoHashMobilidade+Math.imul(i+1,nv[i]+29))>>>0}
+   if(T[i]===4||T[i]===14||via[i]){estradas++;hash=(hash+Math.imul(i+1,31))>>>0;}
    if(T[i]===7)parques++;
    if(T[i]===8)policia++;
    if(T[i]===10)escolas++;
    if(T[i]===11)saude++;
-   if(T[i]===3){industria++;if(nv[i])empregos+=[15,40,90][nv[i]-1]}
-   if(T[i]===2||T[i]===15){comercio++;if(nv[i])empregos+=[10,30,75][nv[i]-1]}
+   if(T[i]===3){industria++;if(nv[i])empregos+=window.LisboaSimulacao.capacidade(3,nv[i])}
+   if(T[i]===2||T[i]===15){comercio++;if(nv[i])empregos+=window.LisboaSimulacao.capacidade(2,nv[i])}
    if((T[i]===1||T[i]===2||T[i]===3||T[i]===15)&&nv[i]){edificios++;habitantes+=T[i]===1?[20,60,200][nv[i]-1]:0;
-    if(!perto(i,2,j=>via[j]||T[j]===4))zonasSemServico++;
+    if(!perto(i,2,j=>via[j]||T[j]===4||T[j]===14))zonasSemServico++;
     if(!luz[i])semEnergia++;
     if(!cano[i])semAgua++;
-    if(!perto(i,6,j=>T[j]===11))semSaude++;
-    if(!perto(i,6,j=>T[j]===8))semSeguranca++;
+    if(!perto(i,cidade.raio("saude",6),j=>T[j]===11))semSaude++;
+    if(!perto(i,cidade.raio("seguranca",6),j=>T[j]===8))semSeguranca++;
    }
   }
   if(novoHashMobilidade!==hashMobilidade){hashMobilidade=novoHashMobilidade;construirCommuters(residencias,locaisTrabalho)}
   let verdeScore=Math.min(20,parques/Math.max(1,edificios)*180),servicos=Math.min(18,(policia+escolas+saude)*1.5);
   const densidadeIndustrial=Math.min(35,industria/Math.max(1,edificios)*120);
-  const carga=Math.min(100,(habitantes/Math.max(1,estradas*8))*24+edificios*.08);
+  const carga=cidade.trafego()?.congestionamento||0;
   const coberturaPolicia=100-semSeguranca/Math.max(1,edificios)*100;
   const criminalidade=Math.max(4,Math.min(95,58-coberturaPolicia*.42+habitantes/Math.max(1,policia+1)*.018));
   const poluicao=Math.max(3,Math.min(95,8+densidadeIndustrial+Math.max(0,industria-comercio)*.12));

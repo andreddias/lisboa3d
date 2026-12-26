@@ -23,24 +23,40 @@ Este documento distingue funcionalidades implementadas, aproximações ainda exi
 - [x] Persistência das reclamações e do último relatório no mesmo save local da cidade.
 - [x] Testes automatizados do motor de reclamações e validação de sintaxe JavaScript.
 
-## Parcial / limitações conhecidas
+- [x] Habitantes individuais (até 6000) com nome, casa, emprego, necessidades, horário e decisão mensal.
+- [x] As 24 freguesias com limites da CAOP 2020 (DGTERRITORIO, geometria simplificada) e estatísticas do jogo por freguesia; reclamações por freguesia.
+- [x] Procura origem-destino casa-trabalho com encaminhamento pela rede e rotas alternativas sob congestionamento.
+- [x] Economia: salários, rendas, custo de vida, mercado de trabalho e cadeia indústria → comércio.
+- [x] Governação: orçamento por serviço, prioridade de investimento, aprovação, eleições de 4 em 4 anos e orçamento participativo.
+- [x] Mensagens individuais de cidadãos simulados e ligação para sugestões reais (GitHub Issues).
+- [x] Partidas GTFS por hora: o número de veículos depende da hora de Lisboa no momento em que a página abre.
 
-- [ ] Habitantes individuais com nome, casa, emprego, necessidades, horários e decisões próprias. Atualmente a população é agregada por edifício.
-- [ ] Bairros e freguesias oficiais com limites geográficos e estatísticas próprias. As reclamações usam quatro zonas técnicas do mapa.
-- [ ] Resolução física de congestionamento com encaminhamento global, rotas alternativas e procura origem-destino completa.
-- [ ] Transportes públicos com horários, frequências, lotação, atrasos e localização em tempo real. Os veículos atuais são animações sobre percursos GTFS.
-- [ ] Economia urbana com cadeias de abastecimento, salários, rendas, custo de habitação e mercado de trabalho.
-- [ ] Indicadores calibrados com dados oficiais e validados por fontes públicas.
-- [ ] Reclamações individuais escritas por cidadãos e canais de participação pública. O sistema atual é uma agregação simulada, não recolhe contributos reais.
-- [ ] Eleições, popularidade do executivo, orçamento participativo e aprovação pública.
+## Correções (dezembro 2026)
+
+- [x] O relatório mensal chamava a função da câmara em vez de contar vizinhos: todas as zonas apareciam sem estrada, saúde e segurança, e o zoom saltava.
+- [x] Só a CARRIS tinha veículos, e o corte de 1200 paragens escondia Metro, CP, Fertagus e Carris Metropolitana.
+- [x] Feeds sem `calendar.txt` contavam todas as viagens como sendo do dia; o total de viagens somava os dois sentidos em duplicado.
+- [x] Estradas gravadas apareciam desligadas depois de recarregar.
+- [x] Semáforos do mapa colocados na ponta errada da rua; botões sem mudar de rótulo.
+- [x] Escrever na pesquisa movia a câmara.
+- [x] Mudar de velocidade não reiniciava o intervalo mensal.
+- [x] Capacidades de emprego diferentes entre o jogo e o painel urbano.
+- [x] Painel do jogo sobreposto aos botões do mapa.
+- [x] A validação do CI não testava o motor de reclamações.
+
+## Parcial / por fazer
+
+- [ ] Transportes: posição em tempo real, atrasos e lotação (exigem APIs de tempo real dos operadores). Os horários por hora só chegam ao site depois de o workflow GTFS voltar a gerar `dados/transportes.json`.
+- [ ] Calibração com dados oficiais (Censos, dados.cm-lisboa.pt): os salários, rendas e capacidades são parâmetros inventados para o jogo.
+- [ ] Canal de participação pública próprio (precisa de um servidor).
+- [ ] O tráfego calculado não move individualmente os carros visíveis no mapa.
 
 ## Próximas fases sugeridas
 
-1. **População agregada por bairro real:** associar edifícios às freguesias oficiais e calcular residentes, emprego e necessidades por freguesia.
-2. **Mobilidade e transportes:** encaminhamento rodoviário global, procura por hora e integração de horários GTFS.
-3. **Economia e habitação:** rendas, salários, custo de vida, oferta de habitação e efeitos dos impostos.
-4. **Governação:** orçamento por serviço, prioridades de investimento, aprovação pública e eleições.
-5. **Dados e calibração:** comparar indicadores do jogo com datasets municipais e documentar claramente cobertura, data e limitações.
+1. **Calibração:** importar população e rendas oficiais por freguesia, com fonte e data.
+2. **Tempo real:** GTFS-Realtime onde os operadores o publiquem.
+3. **Desempenho:** passar a simulação mensal para um Web Worker em cidades grandes.
+4. **Modularização:** dividir `mapa.html` em ficheiros JavaScript testáveis.
 
 ## Critérios de qualidade
 
