@@ -143,6 +143,15 @@ function passarMes(){mes++;propagar(5,luz);propagar(6,cano);contas();let semE=0,
   if(antes!=nv[i])desenhar(i)}
  contas();saldo=pop*taxa*.2+ec*taxa*.3+ei*taxa*.25-custo;din+=saldo;
  msg=semR?`${semR} zonas sem luz ou água: liga por estrada ou constrói centrais e bombas.`:semE?`${semE} zonas longe de estradas.`:din<0?"Cofres vazios: sobe os impostos ou pede um empréstimo.":"A cidade está estável.";
+ if(Math.random()<.18){
+  const eventos=[
+   {texto:"Festival de Lisboa: o comércio teve um mês forte.",impacto:Math.max(300,Math.round(ec*.8))},
+   {texto:"Feira de emprego: novas oportunidades aumentaram a receita.",impacto:Math.max(250,Math.round(ei*.7))},
+   {texto:"Onda de calor: os serviços municipais tiveram custos extra.",impacto:-Math.max(250,Math.round(pop*.35))},
+   {texto:"Obras e manutenção: a cidade investiu na rede pública.",impacto:-Math.max(200,Math.round(custo*.08))}
+  ];
+  const evento=eventos[Math.random()*eventos.length|0];din+=evento.impacto;saldo+=evento.impacto;msg+=" Evento: "+evento.texto+" ("+(evento.impacto>=0?"+":"")+evento.impacto+" €).";
+ }
  if(Math.random()<Math.min(.3,pop/20000)){const a=[];for(let i=0;i<N;i++)if(zona(T[i])&&nv[i])a.push(i);if(a.length){const i=a[Math.random()*a.length|0];
   if(viz(i,12,j=>T[j]==9))msg="Os bombeiros apagaram um incêndio.";else{nv[i]=0;desenhar(i);msg="Incêndio! Perdeste um edifício. Faltam bombeiros."}}}
  gravar();painel();window.sistemasUrbanos?.calcular()}
