@@ -26,8 +26,8 @@ CORES = {"bus": "e6b422", "tram": "d94b35", "metro": "e34b9b", "train": "3c6f9e"
 
 def mundo(lat, lon):
     a, f = 6378137, 1 / 298.257222101
-    lat0, lon0 = __import__("math").radians(39.66825833333333), __import__("math").radians(-8.133108333333334)
     import math
+    lat0, lon0 = math.radians(39.66825833333333), math.radians(-8.133108333333334)
     e2 = f * (2 - f); ep2 = e2 / (1 - e2)
     p = math.radians(lat); s, c, t = math.sin(p), math.cos(p), math.tan(p) ** 2
     C, A = ep2 * c * c, (math.radians(lon) - lon0) * c
@@ -82,7 +82,12 @@ def importar():
     for operador, (url, ficheiro) in FONTES.items():
         caminho = os.path.join(CACHE, ficheiro)
         try:
-            baixar(operador, url, caminho)
+            try:
+                baixar(operador, url, caminho)
+            except Exception:
+                if not os.path.exists(caminho):
+                    raise
+                print("A usar cache GTFS anterior:", operador)
             with zipfile.ZipFile(caminho) as z:
                 rotas = {}
                 for r in tabela(z, "routes.txt"):
@@ -164,6 +169,10 @@ def importar():
             print("Aviso GTFS:", aviso)
     saida["warnings"] = avisos
     destino = os.path.join(DADOS, "transportes.json")
+    if not saida["routes"] and os.path.exists(destino):
+        print("Nenhum feed respondeu; a manter a rede de transportes já importada.")
+        with open(destino, encoding="utf-8") as f:
+            return json.load(f)
     tmp = destino + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(saida, f, ensure_ascii=False, separators=(",", ":"))
