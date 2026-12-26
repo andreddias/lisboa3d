@@ -4,7 +4,7 @@ Mapa 3D de Lisboa no browser e um jogo simples de gestão da cidade.
 
 **Disponível para jogar:**
 
-- [Jogar (presidente da câmara)](https://andreddias.github.io/lisboa3d/mapa.html?jogo)
+- [Jogar no PC (presidente da câmara)](https://andreddias.github.io/lisboa3d/mapa.html?jogo)
 - [Ver Lisboa em 3D](https://andreddias.github.io/lisboa3d/mapa.html)
 - [Menu](https://andreddias.github.io/lisboa3d/)
 
@@ -26,7 +26,7 @@ Abre em http://localhost:8000.
 
 ## Controlos
 
-- **WASD ou setas:** andar / deslocar a vista; no telemóvel, usa o direcional tátil
+- **WASD ou setas:** andar / deslocar a vista no modo de jogo (PC)
 - **Shift:** correr no modo Andar na rua
 - **Arrastar com o botão esquerdo:** olhar à volta; com uma ferramenta de construção selecionada, desenhar/construir
 - **Botão direito:** mover o mapa
@@ -36,7 +36,7 @@ Abre em http://localhost:8000.
 - **Velocidade ×1 / ×2 / ×4:** controla o ritmo da simulação.
 - **Guardar:** grava imediatamente a cidade neste navegador.
 
-No primeiro acesso ao jogo é apresentado um guia com instruções de construção, gestão e demolição. O botão **Dicas / Controlos** permite voltar a abri-lo. A barra de ferramentas no telemóvel pode ser deslocada horizontalmente; os botões têm áreas de toque maiores e o direcional permite mover a câmara sem teclado.
+No primeiro acesso ao jogo é apresentado um guia com instruções de construção, gestão e demolição. O botão **Dicas / Controlos** permite voltar a abri-lo. A barra de ferramentas do mapa pode ser deslocada horizontalmente em ecrãs pequenos. O modo de jogo é exclusivo para PC: ao selecionar **Jogar** num telemóvel, é apresentada uma mensagem a recomendar computador com rato e teclado, sem iniciar a simulação pesada. O mapa de Lisboa em 3D continua disponível em telemóveis.
 
 ## Construção
 
@@ -67,7 +67,7 @@ O mapa apresenta carros e peões animados nos percursos rodoviários dos mosaico
 
 ## Transportes públicos, trânsito e gestão urbana
 
-Ao iniciar o projeto com `python lisboa.py`, o programa atualiza automaticamente os dados GTFS dos operadores e cria `dados/transportes.json`. O GitHub Actions também atualiza e publica este ficheiro diariamente, para que a versão alojada no site tenha a rede geográfica disponível sem exigir que cada visitante execute Python. A atualização pode ainda ser iniciada manualmente no separador Actions. Os ZIP originais ficam em `dados/cache/` e não são adicionados ao Git. A cache é reutilizada durante 24 horas e, se uma fonte estiver temporariamente indisponível, é usada a cópia anterior.
+Ao iniciar o projeto com `python lisboa.py`, o programa atualiza automaticamente os dados GTFS dos operadores e cria `dados/transportes.json`. O GitHub Actions também atualiza e publica este ficheiro diariamente, para que a versão alojada no site tenha a rede geográfica disponível sem exigir que cada visitante execute Python. A atualização automática está agendada para as 03:15 UTC (fora do período de maior utilização) e também pode ser iniciada manualmente no separador Actions. Os ZIP originais ficam em `dados/cache/` e não são adicionados ao Git. A cache é reutilizada durante 24 horas e, se uma fonte estiver temporariamente indisponível, é usada a cópia anterior.
 
 ### Redes importadas
 
@@ -128,3 +128,7 @@ A evolução para um gémeo digital urbano será incremental. As próximas fases
 - Meteorologia visual demonstrativa no mapa: céu limpo, chuva e nevoeiro. Não representa a previsão meteorológica real.
 - O congestionamento estimado influencia a velocidade dos veículos da simulação. O painel distingue métricas estimadas de dados operacionais.
 - O importador GTFS lê tabelas grandes em streaming para reduzir o consumo de memória, e o teste automático inclui um feed ZIP mínimo.
+
+
+### Compatibilidade do modo de jogo
+O modo de gestão da cidade é destinado a computadores (rato e teclado). Em telemóveis, a opção **Jogar** apresenta uma mensagem explicativa e permite regressar ao menu ou continuar a explorar apenas o mapa 3D. Esta proteção é apresentada antes do carregamento do terreno e dos recursos da simulação.
