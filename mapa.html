@@ -81,7 +81,12 @@ function atualizarAtores(dt){
  for(let i=atores.length-1;i>=0;i--){
   const a=atores[i];if(!a.grupo.parent){atores.splice(i,1);continue}
   a.tempo+=dt;
-  let d=(a.fase+a.tempo*a.velocidade)%(a.comprimento*2);if(d>a.comprimento)d=a.comprimento*2-d;
+  let d=(a.fase+a.distancia)%(a.comprimento*2);if(d>a.comprimento)d=a.comprimento*2-d;
+  const cruzamento=a.tipo==="carro"?a.paragens.find(p=>Math.abs(p-d)<9):undefined;
+  if(cruzamento!==undefined&&a.ultimaParagem!==cruzamento&&!a.tempoParado){a.ultimaParagem=cruzamento;a.tempoParado=.45}
+  if(a.tempoParado>0){a.tempoParado=Math.max(0,a.tempoParado-dt);continue}
+  if(a.ultimaParagem!==undefined&&Math.abs(a.ultimaParagem-d)>22)a.ultimaParagem=undefined;
+  a.distancia+=dt*a.velocidade*(cruzamento!==undefined?.22:1);
   let k=0;while(k<a.acumulado.length-2&&a.acumulado[k+1]<d)k++;
   const p=a.pontos[k],q=a.pontos[k+1],seg=Math.max(.001,a.acumulado[k+1]-a.acumulado[k]),t=(d-a.acumulado[k])/seg;
   const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
