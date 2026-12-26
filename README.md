@@ -15,6 +15,8 @@ Mapa 3D de Lisboa no browser e um jogo simples de gestão da cidade.
 | `index.html` | Menu |
 | `mapa.html` | Mapa 3D |
 | `jogo.js` | Jogo de presidente da câmara |
+| `simulacao.js` | Cidadãos, economia, tráfego, governação e freguesias |
+| `painel-cidade.js` | Painel **Cidade** do jogo |
 | `dados/` | Relevo, ruas e edifícios |
 | `lisboa.py` | Descarrega os dados e abre o site no computador |
 
@@ -57,7 +59,7 @@ No primeiro acesso ao jogo é apresentado um guia com instruções de construç�
 
 ## Créditos
 
-© OpenStreetMap contributors (ODbL) · Copernicus DEM · Câmara Municipal de Lisboa · three.js (MIT)
+© OpenStreetMap contributors (ODbL) · DGTERRITORIO (CAOP 2020) · Copernicus DEM · Câmara Municipal de Lisboa · three.js (MIT)
 
 
 ### Circulação no mapa
@@ -93,9 +95,9 @@ Os percursos, paragens e estações são filtrados para a área coberta pelo map
 ### Limitações conhecidas
 
 - Os veículos de transporte público são animações demonstrativas sobre os percursos GTFS; não reproduzem horários, frequências, lotação, atrasos nem posições reais em tempo real.
-- Os carros respeitam semáforos simulados próximos e a velocidade é afetada pelo congestionamento estimado, mas ainda não existe encaminhamento global por toda a rede entre mosaicos nem escolha dinâmica de rotas alternativas.
+- Os carros respeitam semáforos simulados próximos e a velocidade é afetada pelo congestionamento estimado, mas o encaminhamento com rotas alternativas é calculado na simulação do jogo, não nos carros visíveis do mapa.
 - Os indicadores de poluição, criminalidade e congestionamento são modelos simplificados do jogo, não medições oficiais ou simulações de engenharia.
-- O painel estima empregos e deslocações pendulares a partir das zonas construídas. Os habitantes ainda não são agentes individuais com origem, destino e decisões próprias.
+- Os habitantes têm casa, emprego e decisão mensal; o botão **Cidade** mostra freguesias, moradores, economia, mobilidade e governo.
 - A primeira atualização de GTFS exige ligação à Internet. Se uma fonte falhar e não existir cache, os outros operadores continuam a ser importados e o aviso é registado em `dados/transportes.json`.
 
 ### Fontes e atribuições dos transportes
@@ -124,7 +126,6 @@ A evolução para um gémeo digital urbano será incremental. As próximas fases
 ## Melhorias de jogabilidade e experiência móvel
 
 - Barra de ferramentas horizontal, com botões maiores e seleção da ferramenta ativa.
-- Direcional tátil e botão de corrida no modo de jogo em dispositivos com ecrã tátil.
 - Objetivos graduais: população, emprego e construção de escola, hospital e polícia.
 - Controlo visual ⏸/▶ para parar e retomar o relógio mensal, velocidades ×1/×2/×4 e gravação manual da cidade.
 - Ferramentas do jogo organizadas nas categorias Todas, Construção, Serviços e Gestão.
@@ -165,10 +166,10 @@ A simulação mensal usa 30 segundos por mês em ×1, 15 segundos em ×2 e 7,5 s
 
 ## Cidadãos, reclamações e jornal municipal
 
-- A população continua a ser estimada a partir da capacidade dos edifícios residenciais; não representa pessoas individuais nem dados demográficos oficiais.
+- A população vem da capacidade dos edifícios residenciais construídos no jogo; os moradores são pessoas fictícias, não dados demográficos.
 - No fim de cada mês, o jogo avalia por zona o acesso a água, eletricidade, estradas, saúde e segurança. Também acompanha congestionamento e poluição estimados à escala da cidade.
 - O botão **Reclamações** no painel do jogo apresenta pedidos dos moradores, zona afetada, gravidade, residentes potencialmente afetados e uma resposta municipal sugerida. As quantidades são estimativas do modelo.
 - As reclamações não são aleatórias: são abertas quando uma necessidade está por satisfazer e fechadas automaticamente quando a simulação deixa de detetar o problema. Os pedidos e o histórico são guardados com a cidade no navegador.
 - O **Jornal Municipal** publica um resumo mensal com satisfação, reclamações novas/ativas/resolvidas e o principal problema ou acontecimento do mês.
-- As reclamações são agregadas em quatro zonas técnicas (Norte/Sul e Este/Oeste), não em freguesias oficiais. A simulação não recolhe queixas reais de moradores de Lisboa.
+- As reclamações são agregadas por freguesia (limites CAOP 2020 simplificados); fora de Lisboa usam zonas Norte/Sul e Este/Oeste. A simulação não recolhe queixas reais de moradores de Lisboa.
 - A satisfação e os indicadores continuam a ser modelos simplificados do jogo; não são medições oficiais nem uma previsão do comportamento real da população.

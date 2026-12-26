@@ -1,4 +1,5 @@
 """Testes offline para validação do importador GTFS de Lisboa."""
+import datetime
 import unittest
 import io
 import zipfile
@@ -51,6 +52,21 @@ class TestLeituraStreaming(unittest.TestCase):
         with zipfile.ZipFile(memoria) as arquivo:
             formas = transportes.formas_relevantes(arquivo, {"usada"})
         self.assertEqual(formas, {"usada": [(2, 38.7, -9.1), (1, 38.6, -9.0)]})
+
+
+class TestHorarios(unittest.TestCase):
+    def test_partidas_pela_primeira_paragem(self):
+        passagens = [
+            {"trip_id": "a", "stop_sequence": "2", "departure_time": "09:05:00"},
+            {"trip_id": "a", "stop_sequence": "1", "departure_time": "08:55:00"},
+            {"trip_id": "b", "stop_sequence": "1", "departure_time": "25:10:00"},
+        ]
+        horas = transportes.partidas_por_hora(passagens, {"a": "r", "b": "r"})["r"]
+        self.assertEqual((horas[8], horas[9], horas[1]), (1, 0, 1))
+
+    def test_calendario_so_por_datas(self):
+        excecoes = [{"date": "20261226", "service_id": "s", "exception_type": "1"}]
+        self.assertEqual(transportes.servicos_ativos([], excecoes, datetime.date(2026, 12, 26)), {"s"})
 
 
 class TestValidacaoGTFS(unittest.TestCase):
