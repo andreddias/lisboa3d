@@ -10,7 +10,7 @@
     {nome:"Mosteiro dos Jerónimos",x:-3980,y:-3573},
     {nome:"Castelo de São Jorge",x:2399,y:-1869},
     {nome:"Elevador de Santa Justa",x:1892,y:-2063},
-    {nome:"Arco da Rua Augusta",x:2122,y:-2554},
+    {nome:"Arco da Rua Augusta",x:2103,y:-2472},
     {nome:"MAAT",x:-3017,y:-3818},
     {nome:"Cristo Rei",x:-933,y:-5762}
   ];
