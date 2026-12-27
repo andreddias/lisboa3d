@@ -268,12 +268,14 @@ function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeomet
 // câmara: voo ou rua
 const alvo=new THREE.Vector3(2150,0,2450);let az=.4,el=.55,dist=700,rua=false;
 // Pesquisa de locais: substitui os antigos atalhos fixos por uma navegação pesquisável.
-const botao=(n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{f();b.blur()};m.appendChild(b);return b};
+const botao=(n,f)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{f();b.blur()};painelExploracao.appendChild(b);return b};
 const pesquisa=document.createElement("section");
 pesquisa.id="pesquisa-locais";
 pesquisa.setAttribute("role","search");
 pesquisa.innerHTML='<form id="form-pesquisa"><label for="consulta-local">Explorar Lisboa</label><div class="linha-pesquisa"><input id="consulta-local" type="search" placeholder="Pesquisar local, rua ou monumento…" autocomplete="off" aria-label="Pesquisar local, rua ou monumento"><button type="submit" aria-label="Pesquisar">⌕</button><button type="button" id="limpar-pesquisa" aria-label="Limpar pesquisa" title="Limpar">×</button></div></form><div id="resultados-pesquisa" role="status" aria-live="polite" hidden></div>';
 m.appendChild(pesquisa);
+const painelExploracao=document.createElement("div");painelExploracao.id="painel-exploracao";painelExploracao.setAttribute("aria-label","Controlos de exploração");painelExploracao.style.display="none";m.appendChild(painelExploracao);
+const abrirExploracao=document.createElement("button");abrirExploracao.id="abrir-exploracao";abrirExploracao.type="button";abrirExploracao.textContent="Explorar ▾";abrirExploracao.setAttribute("aria-expanded","false");abrirExploracao.onclick=()=>{const aberto=painelExploracao.style.display!=="none";painelExploracao.style.display=aberto?"none":"flex";abrirExploracao.textContent=aberto?"Explorar ▾":"Explorar ▴";abrirExploracao.setAttribute("aria-expanded",String(!aberto))};m.appendChild(abrirExploracao);
 const estiloPesquisa=document.createElement("style");
 estiloPesquisa.textContent=`
 #pesquisa-locais{width:min(410px,calc(100vw - 16px));box-sizing:border-box;background:#fffffff2;color:#142536;border:1px solid #c5d2dc;border-radius:12px;padding:10px;box-shadow:0 3px 16px #0003;backdrop-filter:blur(8px)}
@@ -288,6 +290,11 @@ estiloPesquisa.textContent=`
 #resultados-pesquisa small{display:block;color:#526575;font-size:11px;margin-top:2px}
 #pesquisa-locais button:focus-visible,#consulta-local:focus-visible{outline:3px solid #70b7ef;outline-offset:2px}
 #m>button{min-height:42px}
+#abrir-exploracao{min-height:42px;padding:8px 14px;border:1px solid #ffffff55;border-radius:10px;background:#102b42e8;color:#fff;font:600 13px system-ui;box-shadow:0 3px 14px #0003}
+#painel-exploracao{width:min(780px,calc(100vw - 16px));box-sizing:border-box;flex-wrap:wrap;align-items:center;gap:6px;padding:9px;border:1px solid #ffffff35;border-radius:12px;background:#10202ce8;color:#fff;box-shadow:0 6px 24px #0005;backdrop-filter:blur(12px)}
+#painel-exploracao button{min-height:40px;padding:8px 12px;border:1px solid #ffffff35;border-radius:8px;background:#263b50;color:#f5f8fc;font:500 13px system-ui}
+#painel-exploracao button:hover{background:#345775}
+@media(max-width:700px){#abrir-exploracao{min-height:42px}#painel-exploracao{width:100%;max-height:42vh;overflow:auto;gap:5px;padding:7px}#painel-exploracao button{min-height:42px;font-size:12px;padding:7px 9px}}
 @media(max-width:700px){#m{align-items:flex-start}#pesquisa-locais{width:100%;padding:8px}#consulta-local{font-size:16px}#resultados-pesquisa{max-height:34vh}#m>button{min-height:42px}}
 `;
 document.head.appendChild(estiloPesquisa);
