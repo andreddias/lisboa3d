@@ -13,9 +13,10 @@ Implementado nesta primeira etapa:
 - Proteção persistente no save, compatível com saves antigos sem o campo de urbanismo.
 - Bloqueio de construção, demolição, requalificação e evolução/degradação automática nas células protegidas.
 - Zoneamento de parcelas com usos residencial, comercial, industrial, misto ou livre e densidade máxima baixa/média/alta; as parcelas ficam identificadas visualmente e as novas construções respeitam o uso definido.
-- Indicadores iniciais de capacidade instalada dos serviços comparada com procura simulada.
+- Indicadores iniciais de capacidade instalada dos serviços comparada com procura simulada, com nota explícita sobre equipamentos reais ainda não inventariados.
+- Orçamento mensal discriminado por receita residencial/comercial/industrial, manutenção por serviço, juros e eventos extraordinários; apresentado no painel Economia.
 
-Ainda por implementar: camada cartográfica oficial das zonas turísticas, expansão real para além da grelha atual, economia municipal integrada, capacidade operacional completa dos serviços, mobilidade avançada, ambiente, obras e restante ciclo urbano. A existência de funções de cálculo no módulo não significa que esses sistemas estejam integrados no jogo.
+Ainda por implementar: camada cartográfica oficial das zonas turísticas, expansão real para além da grelha atual, economia municipal avançada (impostos diferenciados, rendas, valor do solo e investimento privado), capacidade operacional completa dos serviços, mobilidade avançada, ambiente, obras e restante ciclo urbano. A existência de funções de cálculo no módulo não significa que esses sistemas estejam integrados no jogo.
 
 ## Regras obrigatórias do projeto
 
