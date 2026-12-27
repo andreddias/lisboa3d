@@ -6,7 +6,7 @@ Só trabalho por fazer. O que já existe está descrito no README.
 
 O âmbito e as regras detalhadas estão em [PLANO_EVOLUCAO_CIDADE.md](PLANO_EVOLUCAO_CIDADE.md). A implementação deve ser faseada e manter a construção livre.
 
-- [ ] **Camada oficial de proteção turística e patrimonial:** obter e validar polígonos das zonas turísticas e áreas de enquadramento com fonte cartográfica/documental; importar para o jogo sem inventar buffers. Até lá, o jogador deve marcar manualmente as áreas a preservar.
+- [ ] **Camada oficial de proteção turística e patrimonial:** a regra provisória do jogo já protege automaticamente um raio de 3 km em torno de oito pontos turísticos; falta obter e validar polígonos oficiais das zonas turísticas e áreas de enquadramento, com fonte cartográfica/documental, para substituir/refinar os círculos de jogabilidade. Os 3 km não são limites legais nem oficiais.
 - [ ] **Zoneamento avançado:** mapas temáticos completos, planeamento por freguesia e regras de densidade ligadas à capacidade das redes e dos serviços.
 - [ ] **Evolução dos bairros:** procura, valorização/desvalorização, conservação, degradação e reabilitação, respeitando a proteção turística.
 - [ ] **Economia municipal avançada:** impostos/taxas por uso, rendas e valor do solo, estacionamento e transportes, investimento privado, criação/fecho de empresas, custo de vida, dívida de longo prazo e equilíbrio económico.
@@ -24,7 +24,7 @@ O âmbito e as regras detalhadas estão em [PLANO_EVOLUCAO_CIDADE.md](PLANO_EVOL
 - [ ] Canal de participação próprio, sem conta GitHub (exige servidor, alojamento e moderação).
 - [ ] Passar o mercado de trabalho e a economia para o Web Worker.
 - [ ] Continuar a dividir `mapa.html` (monumentos, transportes, atores).
-- [ ] Monumentos: mais fidelidade, validar posições e escalas, modelos LOD/GLB.
+- [ ] Monumentos: continuar a aumentar a fidelidade, validar em navegador todas as implantações e escalas e substituir os modelos procedurais simplificados por modelos LOD/GLB quando disponíveis.
 - [ ] Exportar e importar a cidade gravada (hoje perde-se ao limpar o navegador).
 - [ ] Testes automáticos do jogo num navegador (hoje só há testes de lógica e de texto do código).
 - [ ] Equilibrar orçamento e aprovação no início do jogo.
