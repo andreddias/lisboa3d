@@ -1,0 +1,30 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+
+const jogo=fs.readFileSync("jogo.js","utf8");
+const mapa=fs.readFileSync("mapa.html","utf8");
+const cidade=fs.readFileSync("painel-cidade.js","utf8");
+
+test("reúne relógio, pausa, velocidade, guardar e gestão no dock do jogo",()=>{
+ assert.match(jogo,/id="controles-jogo"/);
+ assert.match(jogo,/tempoJogo.textContent/);
+ assert.match(jogo,/btPausa=bt\(painelControles/);
+ assert.match(jogo,/btVel=bt\(painelControles/);
+ assert.match(jogo,/bt\(painelControles,"Guardar"/);
+ assert.match(jogo,/Gestão ▾/);
+});
+
+test("reclamações abrem num diálogo, podem ser consultadas depois e não interrompem repetidamente",()=>{
+ assert.match(jogo,/id="popup-reclamacoes"/);
+ assert.match(jogo,/lisboa3d-reclamacoes-vistas-v1/);
+ assert.match(jogo,/pausaAntesPopup=pausado/);
+ assert.match(jogo,/resultado.novas.length/);
+ assert.match(jogo,/abrirPopupReclamacoes/);
+});
+
+test("controlos de exploração são recolhíveis e Cidade integra o dock",()=>{
+ assert.match(mapa,/id="painel-exploracao"/);
+ assert.match(mapa,/id="abrir-exploracao"/);
+ assert.match(cidade,/barraControles.appendChild\(abrir\)/);
+});
