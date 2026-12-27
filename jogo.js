@@ -5,7 +5,8 @@ let reclamacoes=[],boletimMensal=null,novasReclamacoesMes=0,resolvidasReclamacoe
 const nomes=["Olhar","Residencial","Comercial","Industrial","Estrada","Central elétrica","Bomba de água","Parque","Polícia","Bombeiros","Escola","Hospital","Lixo","Demolir","Ponte","Zona ribeirinha","Requalificar","Novo bairro"];
 const preco=[0,100,100,100,200,8000,5000,1000,3000,3000,4000,8000,4000,0,1200,180,1200,3400],manut=[0,0,0,0,10,800,500,50,500,500,600,1200,500,0,18,8,0,0];
 const cores=[0,0x35c04a,0x2f74e8,0xf0c419,0x26262b,0xff8000,0x00cfe0,0x1d7a30,0x23238c,0xd0231c,0x9a4fc4,0xffffff,0x73502c,0,0x8c9298,0x2f9da8,0x3c8b68,0x35c04a];
-const SIM=window.LisboaSimulacao;
+const SIM=window.LisboaSimulacao,URB=window.LisboaUrbanismo;
+let urbanismo=URB.normalizarEstado();
 const agua=new Uint8Array(N),verde=new Uint8Array(N),via=new Uint8Array(N),exist=new Uint8Array(N),T=new Uint8Array(N),nv=new Uint8Array(N),luz=new Uint8Array(N),cano=new Uint8Array(N);
 // índice: coluna = oeste→este, linha = sul→norte
 const idx=(x,y)=>{const a=Math.floor((x+8192)/Q),b=Math.floor((y+8192)/Q);return a<0||b<0||a>=L||b>=L?-1:b*L+a};
@@ -21,7 +22,7 @@ for(let a=0;a<16;a++){aviso.textContent=`A preparar o jogo… ${Math.round(a/16*
    for(let s=0;s<=n;s++){const i=idx(e[k]+(e[k+2]-e[k])*s/n,e[k+1]+(e[k+3]-e[k+1])*s/n);if(i>=0)via[i]=1}}}))}
 aviso.remove();
 let din=100000,divida=0,taxa=9,mes=0,saldo=0,pop=0,ec=0,ei=0,msg="Escolhe uma ferramenta e constrói em terreno livre.",ferr=0,pR=1,pC=1,pI=1,pausado=false,velocidadeSim=1,acumuladorTempo=0;
-const zona=t=>t===1||t===2||t===3||t===15,livre=i=>!agua[i]&&!verde[i]&&!via[i]&&!exist[i]&&!T[i],capacidade=SIM.capacidade;
+const zona=t=>t===1||t===2||t===3||t===15,livre=i=>!URB.estaProtegido(urbanismo,i)&&!agua[i]&&!verde[i]&&!via[i]&&!exist[i]&&!T[i],capacidade=SIM.capacidade;
 let governo=SIM.governoInicial(),cidadaos=[],resumo={},trafego=null,abastecimento=null;
 let freguesias=[],mapaF=new Int8Array(N).fill(-1),fonteFreguesias="";
 try{const r=await fetch("dados/freguesias.json");if(r.ok){const d=await r.json();freguesias=d.freguesias;fonteFreguesias=d.fonte;mapaF=SIM.mapaFreguesias(freguesias,L,Q)}}catch(err){console.warn("Freguesias:",err.message)}
@@ -37,8 +38,10 @@ function viz(i,r,f){const x=i%L,y=i/L|0;let n=0;for(let b=Math.max(0,y-r);b<=Mat
 const caixa=new THREE.BoxGeometry(1,1,1),mats={},mat=k=>mats[k]||(mats[k]=new THREE.MeshLambertMaterial({color:k})),objs=new Map();
 function desenhar(i){
  if(objs.has(i)){S.remove(objs.get(i));objs.delete(i)}
- const t=T[i];if(!t)return;
+ const t=T[i],protegido=URB.estaProtegido(urbanismo,i);if(!t&&!protegido)return;
  const g=new THREE.Group(),x=cx(i),y=cy(i),z=alt(x,y)+(t===14?4:0);
+ if(protegido){const marca=new THREE.Mesh(new THREE.PlaneGeometry(58,58),new THREE.MeshBasicMaterial({color:0x36c8a4,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}));marca.rotation.x=-Math.PI/2;marca.position.set(x,z+1,-y);g.add(marca)}
+ if(!t){S.add(g);objs.set(i,g);return;}
  const bl=(dx,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+h/2,-y+dz);m.castShadow=m.receiveShadow=true;g.add(m)};
  const detalhe=(dx,altura,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+altura,-y+dz);g.add(m)};
  if(t===4||t===14){
@@ -101,8 +104,8 @@ function redesenharVizinhos(i){
  for(const j of[i%L?i-1:-1,i%L<L-1?i+1:-1,i-L,i+L])if(j>=0&&j<N&&(T[j]===4||T[j]===14))desenhar(j);
 }
 function gravar(){const q=[];T.forEach((t,i)=>{if(t)q.push([i,t,nv[i]])});const pessoas=cidadaos.map(p=>[p.casa,p.vaga,p.emprego,p.salario,p.desemprego]);
- try{localStorage.setItem(CHAVE,JSON.stringify({din,divida,taxa,mes,q,reclamacoes,boletimMensal,governo,pessoas}))}catch(err){msg="Não foi possível gravar: o armazenamento do navegador está cheio ou bloqueado."}}
-try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){({din,divida,taxa,mes}=s);reclamacoes=Array.isArray(s.reclamacoes)?s.reclamacoes:[];boletimMensal=s.boletimMensal||null;governo=SIM.normalizarGoverno(s.governo);for(const[i,t,n]of s.q){T[i]=t;nv[i]=n}
+ try{localStorage.setItem(CHAVE,JSON.stringify({din,divida,taxa,mes,q,reclamacoes,boletimMensal,governo,pessoas,urbanismo:URB.normalizarEstado(urbanismo)}))}catch(err){msg="Não foi possível gravar: o armazenamento do navegador está cheio ou bloqueado."}}
+try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){({din,divida,taxa,mes}=s);reclamacoes=Array.isArray(s.reclamacoes)?s.reclamacoes:[];boletimMensal=s.boletimMensal||null;governo=SIM.normalizarGoverno(s.governo);urbanismo=URB.normalizarEstado(s.urbanismo);for(const[i,t,n]of s.q){T[i]=t;nv[i]=n}
  // só se desenha depois de carregar tudo, para as estradas ligarem às vizinhas
  for(const[i]of s.q)desenhar(i);
  cidadaos=SIM.sincronizarCidadaos([],T,nv);const gravados=new Map((s.pessoas||[]).map(p=>[p[0]+":"+p[1],p]));
@@ -112,7 +115,7 @@ function criarBairro(i){
  if(x<2||y<2||x>=L-2||y>=L-2){msg="Escolhe um terreno com espaço livre à volta para criar o bairro.";return false}
  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
   const j=(y+dy)*L+x+dx;
-  if(agua[j]||verde[j]||via[j]||exist[j]||T[j]){msg="O bairro precisa de um bloco contínuo de 5 × 5 quadrículas livres.";return false}
+  if(URB.estaProtegido(urbanismo,j)||agua[j]||verde[j]||via[j]||exist[j]||T[j]){msg="O bairro precisa de um bloco contínuo de 5 × 5 quadrículas livres.";return false}
   const estrada=dx===0||dy===0,tipo=estrada?4:((dx<0)===(dy<0)?1:2);
   cells.push([j,tipo]);
  }
@@ -125,6 +128,7 @@ function criarBairro(i){
  gravar();painel();return true;
 }
 function construir(i,silencioso=false){if(i<0)return false;
+ if(URB.estaProtegido(urbanismo,i)){msg="Área protegida: não podes construir, requalificar ou demolir aqui.";if(!silencioso)painel();return false}
  if(ferr===17)return criarBairro(i);
  if(ferr===16){
   if(!zona(T[i])){msg="Seleciona uma zona tua para requalificar.";if(!silencioso)painel();return false}
@@ -154,8 +158,8 @@ function contas(){pop=ec=ei=0;for(let i=0;i<N;i++)if(zona(T[i])&&nv[i]){const n=
 function valor(i){let v=40;if(viz(i,5,j=>verde[j]||T[j]==7))v+=10;if(viz(i,4,j=>agua[j]))v+=10;if(T[i]===15)v+=35;for(let s=8;s<=12;s++)if(viz(i,12,j=>T[j]==s))v+=7;
  if(T[i]!=3)v-=Math.min(30,15*viz(i,3,j=>T[j]==3&&nv[j]));return v}
 function passarMes(){mes++;propagar(5,luz);propagar(6,cano);contas();let semE=0,semR=0,custo=divida*.01;
- for(let i=0;i<N;i++){const t=T[i];custo+=SIM.custoManutencao(governo,t,manut[t]||0);if(!zona(t))continue;const p=t===15?pC:[pR,pC,pI][t-1],estrada=viz(i,2,j=>via[j]||T[j]===4||T[j]===14)>0,rede=luz[i]&&cano[i];
-  if(!estrada)semE++;if(!rede)semR++;const v=valor(i),max=v>=75?3:v>=55?2:1,antes=nv[i];
+ for(let i=0;i<N;i++){const t=T[i];custo+=SIM.custoManutencao(governo,t,manut[t]||0);if(!zona(t)||URB.estaProtegido(urbanismo,i))continue;const p=t===15?pC:[pR,pC,pI][t-1],estrada=viz(i,2,j=>via[j]||T[j]===4||T[j]===14)>0,rede=luz[i]&&cano[i];
+  if(!estrada)semE++;if(!rede)semR++;const v=valor(i),max=Math.min(v>=75?3:v>=55?2:1,URB.nivelMaximo(urbanismo,i,3)),antes=nv[i];
   if(estrada&&rede&&p>0&&nv[i]<max&&Math.random()<p*.3)nv[i]++;else if(nv[i]&&(!estrada||!rede||p<-.3)&&Math.random()<.2)nv[i]--;
   if(antes!=nv[i])desenhar(i)}
  contas();abastecimento=SIM.cadeiaAbastecimento(T,nv);saldo=pop*taxa*.2+ec*taxa*.3*abastecimento.abastecimento+ei*taxa*.25-custo;din+=saldo;
@@ -169,7 +173,7 @@ function passarMes(){mes++;propagar(5,luz);propagar(6,cano);contas();let semE=0,
   ];
   const evento=eventos[Math.random()*eventos.length|0];din+=evento.impacto;saldo+=evento.impacto;msg+=" Evento: "+evento.texto+" ("+(evento.impacto>=0?"+":"")+evento.impacto+" €).";
  }
- if(Math.random()<Math.min(.3,pop/20000)){const a=[];for(let i=0;i<N;i++)if(zona(T[i])&&nv[i])a.push(i);if(a.length){const i=a[Math.random()*a.length|0];
+ if(Math.random()<Math.min(.3,pop/20000)){const a=[];for(let i=0;i<N;i++)if(zona(T[i])&&nv[i]&&!URB.estaProtegido(urbanismo,i))a.push(i);if(a.length){const i=a[Math.random()*a.length|0];
   if(viz(i,raioDe("bombeiros",12),j=>T[j]==9))msg="Os bombeiros apagaram um incêndio.";else{nv[i]=0;desenhar(i);msg="Incêndio! Perdeste um edifício. Faltam bombeiros."}}}
  simularPessoas();const indicadores=window.sistemasUrbanos?.calcular?.()||{};
  const avisos=SIM.mesGoverno(governo,mes,{...indicadores,...resumo,congestionamento:trafego?.congestionamento||0,taxa,saldo});if(avisos.length)msg+=" "+avisos.join(" ");
@@ -285,6 +289,11 @@ let instante=performance.now();
 setInterval(()=>{const agora=performance.now(),passou=Math.min(1000,agora-instante);instante=agora;if(pausado||document.hidden)return;acumuladorTempo+=passou*velocidadeSim;if(acumuladorTempo>=30000){acumuladorTempo=0;passarMes()}},250);
 window.jogo={livres:()=>{let n=0;for(let i=0;i<N;i++)n+=livre(i);return n},ferramenta:k=>fer.children[k].click(),dados:()=>({T,nv,via,agua,exist,luz,cano,cx,cy,L,Q,N}),raio:raioDe,trafego:()=>trafego,
  estado:()=>({mes,din,divida,governo,cidadaos,resumo,trafego,abastecimento,fonteFreguesias,calibracao,freguesias:SIM.estatisticasFreguesias(freguesias.map(f=>f.nome),mapaF,T,nv,cidadaos),nomeFreguesia:i=>freguesias[mapaF[i]]?.nome||"fora de Lisboa"}),
+ centroVista:()=>({x:alvo.x,y:-alvo.z}),
+ marcarProtecaoVista:(raio,proteger=true)=>{const centro=idx(alvo.x,-alvo.z);if(centro<0)return{ok:false,mensagem:"A vista está fora da área de jogo atual."};const x=centro%L,y=centro/L|0,indices=[];for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<L&&yy<L)indices.push(yy*L+xx)}urbanismo=URB.marcarProtecao(urbanismo,indices,proteger);indices.forEach(desenhar);gravar();painel();return{ok:true,quantidade:indices.length}},
+ definirZonaVista:(raio,uso,densidade)=>{const centro=idx(alvo.x,-alvo.z);if(centro<0)return{ok:false,mensagem:"A vista está fora da área de jogo atual."};const x=centro%L,y=centro/L|0,indices=[];for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=L||yy>=L)continue;const i=yy*L+xx;if(!agua[i]&&!verde[i]&&!via[i]&&!exist[i])indices.push(i)}urbanismo=URB.definirZona(urbanismo,indices,uso,densidade);gravar();painel();return{ok:true,quantidade:indices.filter(i=>!URB.estaProtegido(urbanismo,i)).length}},
+ removerZonaVista:(raio)=>{const centro=idx(alvo.x,-alvo.z);if(centro<0)return{ok:false,mensagem:"A vista está fora da área de jogo atual."};const x=centro%L,y=centro/L|0,indices=[];for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<L&&yy<L)indices.push(yy*L+xx)}urbanismo=URB.removerZona(urbanismo,indices);gravar();painel();return{ok:true,quantidade:indices.length}},
+ resumoUrbanismo:()=>({protegidos:urbanismo.protegidos.length,parcelasZoneadas:Object.keys(urbanismo.zonas).length}),
  orcamento:(k,v)=>{governo.orcamento[k]=Math.max(50,Math.min(150,v));gravar()},prioridade:k=>{governo.prioridade=k;gravar()},
  votar:id=>{const p=governo.propostas.find(x=>x.id===id);if(!p)return "Proposta indisponível.";if(din<p.custo)return "Dinheiro insuficiente.";
   let m=-1,d=1e18;for(let i=0;i<N;i++){const q=(cx(i)-alvo.x)**2+(cy(i)+alvo.z)**2;if(q<d&&livre(i)){d=q;m=i}}if(m<0)return "Não há terreno livre.";
