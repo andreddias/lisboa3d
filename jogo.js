@@ -1,5 +1,5 @@
 // Presidente da câmara: quadrados de 64 m sobre o mapa 3D. Grava no browser.
-async function iniciarJogo({S,cam,c,alt,classes,alvo,perto}){
+async function iniciarJogo({S,cam,c,alt,classes,alvo,perto,existentes}){
 const L=256,Q=64,N=L*L,CHAVE="lisboa3d-cidade";
 let reclamacoes=[],boletimMensal=null,novasReclamacoesMes=0,resolvidasReclamacoesMes=0;
 const nomes=["Olhar","Residencial","Comercial","Industrial","Estrada","Central elétrica","Bomba de água","Parque","Polícia","Bombeiros","Escola","Hospital","Lixo","Demolir","Ponte","Zona ribeirinha","Requalificar","Novo bairro"];
@@ -15,7 +15,7 @@ for(let i=0;i<N;i++){let a=0,v=0;for(let r=0;r<8;r++)for(let k=0;k<8;k++){const 
 // cidade atual: plantas e ruas reais
 const aviso=document.createElement("div");aviso.style.cssText="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#123;padding:12px 18px;border-radius:10px;z-index:8";document.body.appendChild(aviso);
 for(let a=0;a<16;a++){aviso.textContent=`A preparar o jogo… ${Math.round(a/16*100)}%`;
- await Promise.all([...Array(16).keys()].map(async b=>{const r=await fetch(`dados/m_${a}_${b}.json`);if(!r.ok)return;const t=await r.json();
+ await Promise.all([...Array(16).keys()].map(async b=>{if(existentes&&!existentes.has(a+"_"+b))return;const r=await fetch(`dados/m_${a}_${b}.json`);if(!r.ok)return;const t=await r.json();
   for(const e of t.b)for(let k=1;k<e.length;k+=2){const i=idx(e[k],e[k+1]);if(i>=0)exist[i]=1}
   for(const e of t.r)for(let k=1;k+3<e.length;k+=2){const n=Math.ceil(Math.hypot(e[k+2]-e[k],e[k+3]-e[k+1])/16)||1;
    for(let s=0;s<=n;s++){const i=idx(e[k]+(e[k+2]-e[k])*s/n,e[k+1]+(e[k+3]-e[k+1])*s/n);if(i>=0)via[i]=1}}}))}

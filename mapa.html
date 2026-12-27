@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Lisboa 3D</title><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;overflow:hidden;font:14px system-ui}#m{position:fixed;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px}
+<style>html,body{margin:0;overflow:hidden;font:14px system-ui}#m{position:fixed;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
 button,#i{background:#fffd;color:#123;border:0;border-radius:7px;padding:7px 11px;font:inherit}button{touch-action:manipulation}#i{position:fixed;bottom:8px;left:8px;font-size:12px}@media(max-width:700px){#m{top:6px;left:6px;right:6px;gap:4px}#m button{min-height:42px;font-size:12px;padding:7px 9px}#i{bottom:6px;left:6px;max-width:70vw;background:#ffffffe8;padding:5px;border-radius:6px}}</style>
 <div id="l" style="position:fixed;inset:0;z-index:9;background:#14222f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
 <b id="lt">A carregar Lisboa…</b><progress id="lp" max="100" value="0" style="width:min(320px,70vw)"></progress></div>
@@ -251,12 +251,14 @@ function atualizarTransportes(dt){
 
 // carrega só os quadrados de 1 km à volta do que estás a ver
 const vivos=new Map();let ocupado=false,total=0;
+// sem o índice (instalações antigas) tenta todos os mosaicos, como antes
+const existentes=await fetch("dados/mosaicos.json").then(r=>r.ok?r.json():null).then(x=>x&&new Set(x)).catch(()=>null);
 async function mosaicos(){if(ocupado)return;const ci=Math.floor((alvo.x+8192)/1024),cj=Math.floor((-alvo.z+8192)/1024),r=dist<900?2:3,quer=[];
  for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++)if(i>=0&&j>=0&&i<16&&j<16)quer.push([Math.hypot(i-ci,j-cj),i+"_"+j]);
  for(const[k,m]of vivos)if(!quer.some(q=>q[1]===k)){if(m){S.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}vivos.delete(k)}
  camadasSinaisMapa.splice(0,camadasSinaisMapa.length,...camadasSinaisMapa.filter(g=>g.parent?.parent));camadasLuzesMapa.splice(0,camadasLuzesMapa.length,...camadasLuzesMapa.filter(g=>g.parent?.parent));sinaisMapa.splice(0,sinaisMapa.length,...sinaisMapa.filter(s=>s.root.parent?.parent));lampasMapa.splice(0,lampasMapa.length,...lampasMapa.filter(x=>x.root.parent?.parent));
  const falta=quer.sort((a,b)=>a[0]-b[0]).find(q=>!vivos.has(q[1]));if(!falta)return;ocupado=true;
- try{const res=await fetch(`dados/m_${falta[1]}.json`);vivos.set(falta[1],res.ok?construir(await res.json()):null)}catch(e){console.error(e);vivos.set(falta[1],null)}ocupado=false}
+ try{const res=!existentes||existentes.has(falta[1])?await fetch(`dados/m_${falta[1]}.json`):null;vivos.set(falta[1],res?.ok?construir(await res.json()):null)}catch(e){console.error(e);vivos.set(falta[1],null)}ocupado=false}
 // ponte e Cristo Rei (o resto dos monumentos vem das plantas do OpenStreetMap)
 function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeometry(lx,ly,lz),new THREE.MeshLambertMaterial({color:cor}));m.position.set(x,y,z);m.rotation.y=ry||0;m.castShadow=true;S.add(m)}
 {const a=[-1461,-6239],b=[-1391,-2800],dx=b[0]-a[0],dy=b[1]-a[1],ry=Math.atan2(dx,-dy);
@@ -313,7 +315,7 @@ async function pesquisarLocal(termo){
  const pedido=++pedidoPesquisa;listaPesquisa.replaceChildren();listaPesquisa.hidden=false;
  mostrarResultado("A pesquisar…","A procurar locais em Lisboa.");
  try{
-  const url="https://photon.komoot.io/api/?q="+encodeURIComponent(termo+" Lisboa Portugal")+"&lat=38.7223&lon=-9.1393&limit=10&lang=pt";
+  const url="https://photon.komoot.io/api/?q="+encodeURIComponent(termo+" Lisboa Portugal")+"&lat=38.7223&lon=-9.1393&limit=10";
   const resposta=await fetch(url,{headers:{Accept:"application/json"}});
   if(!resposta.ok)throw new Error("O serviço de pesquisa está temporariamente indisponível.");
   const dados=await resposta.json();if(pedido!==pedidoPesquisa)return;
@@ -397,6 +399,6 @@ i.textContent=matchMedia("(pointer:coarse)").matches?(location.search.includes("
 const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size),"A levantar os edifícios…");if(vivos.size>=20){clearInterval(inicio);l.remove();window.pronto=true}},200);
 if(location.search.includes("jogo")){const carregar=src=>new Promise((ok,erro)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>erro(new Error("falta "+src));document.body.appendChild(s)});
  (async()=>{for(const src of["reclamacoes.js","simulacao.js","painel-cidade.js","jogo.js","sistemas.js"])await carregar(src);
-  await iniciarJogo({S,cam,c,alt,classes,alvo,perto:d=>{dist=d}});window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo})})().catch(e=>{i.textContent="Erro no jogo: "+e.message})}
+  await iniciarJogo({S,cam,c,alt,classes,alvo,existentes,perto:d=>{dist=d}});window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo})})().catch(e=>{i.textContent="Erro no jogo: "+e.message})}
 })().catch(e=>{lt.textContent="Erro: "+e.message});
 </script>
