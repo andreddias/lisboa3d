@@ -51,3 +51,12 @@ test("mapa inclui modelos próprios dos principais monumentos de Lisboa",()=>{
  for(const nome of ["Torre de Belém","Padrão dos Descobrimentos","Mosteiro dos Jerónimos","Castelo de São Jorge","Elevador de Santa Justa","Arco da Rua Augusta","MAAT","Cabos principais e pendurais","y+82,5762,36,6,7"])assert.ok(mapa.includes(nome),nome);
  assert.match(mapa,/grupoMonumentos/);
 });
+
+
+test("material vermelho da Ponte 25 de Abril está declarado antes da sua utilização",()=>{
+ const inicio=mapa.indexOf("const grupoMonumentos");
+ const declaracao=mapa.indexOf("const vermelho=matMon(0xb5331f)",inicio);
+ const uso=mapa.indexOf("linha(g,[x+side,190,z]",inicio);
+ assert.ok(declaracao>=inicio,"material vermelho declarado no escopo dos monumentos");
+ assert.ok(uso>declaracao,"material declarado antes da construção dos cabos");
+});
