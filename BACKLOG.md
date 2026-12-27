@@ -33,7 +33,7 @@ Este documento distingue funcionalidades implementadas, aproximações ainda exi
 
 ## Interface e experiência de utilização
 
-- [x] HUD final: indicadores e estado no canto inferior esquerdo, relógio no canto inferior direito e botão Sair que guarda e regressa ao menu principal.
+- [x] HUD final: indicadores, estado, relógio, controlos e botão Sair reunidos lado a lado numa única barra inferior que guarda e regressa ao menu principal.
 
 
 - [x] Interface reorganizada: HUD compacto, relógio junto a pausa/velocidade, guardar e gestão na barra inferior, painel único para valores financeiros e administração.
