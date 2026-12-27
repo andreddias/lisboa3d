@@ -37,7 +37,9 @@ function iniciarPainelCidade(jogo){
    linha(`Habitantes simulados: ${s.cidadaos.length}`);linha(`Salário médio: ${r.salarioMedio||0} € · Renda média: ${r.rendaMedia||0} €`);
    linha(`Desemprego: ${r.desemprego||0}% · Sem folga no orçamento: ${r.emDificuldade||0}%`);
    linha(`Abastecimento do comércio: ${Math.round(ab.abastecimento*100)}% (indústria ${ab.producao}, procura ${ab.procura})`);
-   linha(`Dívida: ${s.divida} €`);linha("Valores do modelo do jogo, não são estatísticas oficiais. Só a diferença de rendas entre freguesias segue os dados de referência.");
+   linha(`Dívida: ${s.divida} €`);
+   const o=s.orcamentoDetalhado;if(o){const nomes={residencial:"Residencial",comercial:"Comercial",industrial:"Industrial",juros:"Juros da dívida",estradas:"Estradas",energia:"Energia",agua:"Água",espacosVerdes:"Espaços verdes",seguranca:"Segurança",bombeiros:"Bombeiros",educacao:"Educação",saude:"Saúde",residuos:"Resíduos",urbanismo:"Zona ribeirinha",outros:"Outros"};titulo("Orçamento municipal · último mês");titulo("Receitas");for(const[k,v]of Object.entries(o.receitas))linha((nomes[k]||k)+": "+v.toLocaleString("pt-PT")+" €");linha("Eventos extraordinários: "+o.eventos.toLocaleString("pt-PT")+" €");linha("Total de receitas: "+o.totalReceitas.toLocaleString("pt-PT")+" €");titulo("Despesas");for(const[k,v]of Object.entries(o.despesas))if(v)linha((nomes[k]||k)+": "+v.toLocaleString("pt-PT")+" €");linha("Total de despesas: "+o.totalDespesas.toLocaleString("pt-PT")+" €");linha("Saldo do mês: "+(o.saldo>=0?"+":"")+o.saldo.toLocaleString("pt-PT")+" €")}
+   linha("Valores do modelo do jogo, não são estatísticas oficiais. Receitas e despesas são estimativas do simulador; a diferença de rendas entre freguesias segue os dados de referência.");
   },
   Mobilidade(s){
    const t=s.trafego;if(!t)return linha("Sem dados.");
