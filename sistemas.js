@@ -4,6 +4,12 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  const ui=document.createElement("section");ui.id="sistemas-urbanos";
  ui.innerHTML='<style>#sistemas-urbanos{position:fixed;right:8px;top:8px;z-index:12;width:min(310px,calc(100vw - 32px));max-height:42vh;overflow:auto;background:#fffd;color:#142536;border-radius:10px;padding:9px;font:12px system-ui;box-shadow:0 2px 12px #0003}#sistemas-urbanos summary{font-weight:700;cursor:pointer;font-size:13px}#sistemas-urbanos .linha{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ccd4da}#sistemas-urbanos small{display:block;color:#465766;margin-top:5px}#sistemas-urbanos .bom{color:#176b37}#sistemas-urbanos .medio{color:#93620b}#sistemas-urbanos .mau{color:#a52c2c}@media(max-width:700px){#sistemas-urbanos{top:auto;bottom:82px;right:8px;width:min(245px,calc(100vw - 24px));max-height:34vh;padding:7px}}#sistemas-urbanos summary{padding:5px}</style><details><summary>Gestão urbana e mobilidade</summary><div id="su-metricas"></div><small id="su-nota"></small></details>';
  document.body.appendChild(ui);
+ // no PC o painel fica por baixo dos botões do topo, para não os tapar
+ const barraTopo=document.getElementById("m");
+ const arrumar=()=>{if(innerWidth<=700){ui.style.top=ui.style.maxHeight="";return}
+  const fundo=Math.max(0,...[...barraTopo.querySelectorAll(":scope>button")].map(b=>b.getBoundingClientRect().bottom));
+  ui.style.top=Math.ceil(fundo+8)+"px";ui.style.maxHeight="calc(100vh - "+Math.ceil(fundo+140)+"px)"};
+ new ResizeObserver(arrumar).observe(barraTopo);addEventListener("resize",arrumar);
  const metrics=ui.querySelector("#su-metricas"),nota=ui.querySelector("#su-nota");
  const controlos=document.createElement("div");controlos.style.cssText="display:flex;flex-wrap:wrap;gap:4px;margin-top:7px";ui.appendChild(controlos);
  const alternar=(nome,grupo)=>{const b=document.createElement("button");b.type="button";b.textContent=nome+" ✓";b.style.cssText="border:1px solid #9aabb7;border-radius:6px;padding:5px 7px;background:#fff;color:#142536;font:11px system-ui";b.onclick=()=>{grupo.visible=!grupo.visible;b.textContent=nome+(grupo.visible?" ✓":" ×")};controlos.appendChild(b)};
