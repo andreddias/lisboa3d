@@ -38,9 +38,9 @@ function viz(i,r,f){const x=i%L,y=i/L|0;let n=0;for(let b=Math.max(0,y-r);b<=Mat
 const caixa=new THREE.BoxGeometry(1,1,1),mats={},mat=k=>mats[k]||(mats[k]=new THREE.MeshLambertMaterial({color:k})),objs=new Map();
 function desenhar(i){
  if(objs.has(i)){S.remove(objs.get(i));objs.delete(i)}
- const t=T[i],protegido=URB.estaProtegido(urbanismo,i);if(!t&&!protegido)return;
+ const t=T[i],protegido=URB.estaProtegido(urbanismo,i),zonaSolo=urbanismo.zonas[i];if(!t&&!protegido&&!zonaSolo)return;
  const g=new THREE.Group(),x=cx(i),y=cy(i),z=alt(x,y)+(t===14?4:0);
- if(protegido){const marca=new THREE.Mesh(new THREE.PlaneGeometry(58,58),new THREE.MeshBasicMaterial({color:0x36c8a4,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}));marca.rotation.x=-Math.PI/2;marca.position.set(x,z+1,-y);g.add(marca)}
+ if(protegido||zonaSolo){const coresZona={residencial:0x35c9a0,comercial:0x4c8ee8,industrial:0xd9a441,misto:0xb477d1,livre:0xd5dce3};const marca=new THREE.Mesh(new THREE.PlaneGeometry(58,58),new THREE.MeshBasicMaterial({color:protegido?0x36c8a4:(coresZona[zonaSolo.uso]||0xd5dce3),transparent:true,opacity:protegido?.28:.16,depthWrite:false,side:THREE.DoubleSide}));marca.rotation.x=-Math.PI/2;marca.position.set(x,z+1,-y);g.add(marca)}
  if(!t){S.add(g);objs.set(i,g);return;}
  const bl=(dx,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+h/2,-y+dz);m.castShadow=m.receiveShadow=true;g.add(m)};
  const detalhe=(dx,altura,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+altura,-y+dz);g.add(m)};
@@ -108,6 +108,7 @@ function gravar(){const q=[];T.forEach((t,i)=>{if(t)q.push([i,t,nv[i]])});const 
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){({din,divida,taxa,mes}=s);reclamacoes=Array.isArray(s.reclamacoes)?s.reclamacoes:[];boletimMensal=s.boletimMensal||null;governo=SIM.normalizarGoverno(s.governo);urbanismo=URB.normalizarEstado(s.urbanismo);for(const[i,t,n]of s.q){T[i]=t;nv[i]=n}
  // só se desenha depois de carregar tudo, para as estradas ligarem às vizinhas
  for(const[i]of s.q)desenhar(i);
+ urbanismo.protegidos.forEach(desenhar);Object.keys(urbanismo.zonas).forEach(i=>desenhar(Number(i)));
  cidadaos=SIM.sincronizarCidadaos([],T,nv);const gravados=new Map((s.pessoas||[]).map(p=>[p[0]+":"+p[1],p]));
  for(const p of cidadaos){const g=gravados.get(p.id);if(g)[,,p.emprego,p.salario,p.desemprego]=g}}}catch(e){msg="Não consegui ler a cidade gravada."}
 function criarBairro(i){
@@ -294,8 +295,8 @@ window.jogo={livres:()=>{let n=0;for(let i=0;i<N;i++)n+=livre(i);return n},ferra
  estado:()=>({mes,din,divida,governo,cidadaos,resumo,trafego,abastecimento,fonteFreguesias,calibracao,freguesias:SIM.estatisticasFreguesias(freguesias.map(f=>f.nome),mapaF,T,nv,cidadaos),nomeFreguesia:i=>freguesias[mapaF[i]]?.nome||"fora de Lisboa"}),
  centroVista:()=>({x:alvo.x,y:-alvo.z}),
  marcarProtecaoVista:(raio,proteger=true)=>{const centro=idx(alvo.x,-alvo.z);if(centro<0)return{ok:false,mensagem:"A vista está fora da área de jogo atual."};const x=centro%L,y=centro/L|0,indices=[];for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<L&&yy<L)indices.push(yy*L+xx)}urbanismo=URB.marcarProtecao(urbanismo,indices,proteger);indices.forEach(desenhar);gravar();painel();return{ok:true,quantidade:indices.length}},
- definirZonaVista:(raio,uso,densidade)=>{const centro=idx(alvo.x,-alvo.z);if(centro<0)return{ok:false,mensagem:"A vista está fora da área de jogo atual."};const x=centro%L,y=centro/L|0,indices=[];for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=L||yy>=L)continue;const i=yy*L+xx;if(!agua[i]&&!verde[i]&&!via[i]&&!exist[i])indices.push(i)}urbanismo=URB.definirZona(urbanismo,indices,uso,densidade);gravar();painel();return{ok:true,quantidade:indices.filter(i=>!URB.estaProtegido(urbanismo,i)).length}},
- removerZonaVista:(raio)=>{const centro=idx(alvo.x,-alvo.z);if(centro<0)return{ok:false,mensagem:"A vista está fora da área de jogo atual."};const x=centro%L,y=centro/L|0,indices=[];for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<L&&yy<L)indices.push(yy*L+xx)}urbanismo=URB.removerZona(urbanismo,indices);gravar();painel();return{ok:true,quantidade:indices.length}},
+ definirZonaVista:(raio,uso,densidade)=>{const centro=idx(alvo.x,-alvo.z);if(centro<0)return{ok:false,mensagem:"A vista está fora da área de jogo atual."};const x=centro%L,y=centro/L|0,indices=[];for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=L||yy>=L)continue;const i=yy*L+xx;if(!agua[i]&&!verde[i]&&!via[i]&&!exist[i])indices.push(i)}urbanismo=URB.definirZona(urbanismo,indices,uso,densidade);indices.forEach(desenhar);gravar();painel();return{ok:true,quantidade:indices.filter(i=>!URB.estaProtegido(urbanismo,i)).length}},
+ removerZonaVista:(raio)=>{const centro=idx(alvo.x,-alvo.z);if(centro<0)return{ok:false,mensagem:"A vista está fora da área de jogo atual."};const x=centro%L,y=centro/L|0,indices=[];for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<L&&yy<L)indices.push(yy*L+xx)}urbanismo=URB.removerZona(urbanismo,indices);indices.forEach(desenhar);gravar();painel();return{ok:true,quantidade:indices.length}},
  resumoUrbanismo:()=>({protegidos:urbanismo.protegidos.length,parcelasZoneadas:Object.keys(urbanismo.zonas).length}),
  orcamento:(k,v)=>{governo.orcamento[k]=Math.max(50,Math.min(150,v));gravar()},prioridade:k=>{governo.prioridade=k;gravar()},
  votar:id=>{const p=governo.propostas.find(x=>x.id===id);if(!p)return "Proposta indisponível.";if(din<p.custo)return "Dinheiro insuficiente.";
