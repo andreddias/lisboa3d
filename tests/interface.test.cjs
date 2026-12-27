@@ -41,7 +41,13 @@ test("objetivo fica abaixo da barra superior sem sobrepor pesquisa ou controlos"
  assert.doesNotMatch(jogo,/#hud\{top:(?:12|8)px!important/);
 });
 
-test("o painel do objetivo não mantém o fundo do HUD quando está oculto",()=>{\n assert.match(jogo,/\\#missao\\{display:none/);\n assert.match(jogo,/\\#missao\\.visivel\\{display:block\\}/);\n assert.match(jogo,/\\#hud\\{background:transparent!important/);\n});\n\ntest("objetivos temporários reaparecem e podem ser consultados manualmente",()=>{
+test("o painel do objetivo não mantém o fundo do HUD quando está oculto",()=>{
+ assert.match(mapa,/#missao\{display:none/);
+ assert.match(mapa,/#missao\.visivel\{display:block\}/);
+ assert.match(mapa,/#hud\{background:transparent!important/);
+});
+
+test("objetivos temporários reaparecem e podem ser consultados manualmente",()=>{
  assert.match(jogo,/temporizadorObjetivo=setInterval/);
  assert.match(jogo,/8500/);
  assert.match(jogo,/mostrarObjetivo\(true\)/);
