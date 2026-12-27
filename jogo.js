@@ -119,6 +119,8 @@ function criarBairro(i){
   const estrada=dx===0||dy===0,tipo=estrada?4:((dx<0)===(dy<0)?1:2);
   cells.push([j,tipo]);
  }
+ const incompatibilidade=cells.find(([j,t])=>[1,2,3,15].includes(t)&&!URB.podeConstruir(urbanismo,j,t).permitido);
+ if(incompatibilidade){msg="O novo bairro não respeita o zoneamento desta área.";return false}
  const custo=cells.reduce((a,[,t])=>a+preco[t],0);
  if(din<custo){msg="Dinheiro insuficiente para construir o bairro completo.";return false}
  din-=custo;
@@ -129,6 +131,7 @@ function criarBairro(i){
 }
 function construir(i,silencioso=false){if(i<0)return false;
  if(URB.estaProtegido(urbanismo,i)){msg="Área protegida: não podes construir, requalificar ou demolir aqui.";if(!silencioso)painel();return false}
+ if([1,2,3,15].includes(ferr)){const regra=URB.podeConstruir(urbanismo,i,ferr);if(!regra.permitido){msg=regra.motivo;if(!silencioso)painel();return false}}
  if(ferr===17)return criarBairro(i);
  if(ferr===16){
   if(!zona(T[i])){msg="Seleciona uma zona tua para requalificar.";if(!silencioso)painel();return false}
