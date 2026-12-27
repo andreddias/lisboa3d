@@ -6,8 +6,10 @@ Só trabalho por fazer. O que já existe está descrito no README.
 
 O âmbito e as regras detalhadas estão em [PLANO_EVOLUCAO_CIDADE.md](PLANO_EVOLUCAO_CIDADE.md). A implementação deve ser faseada e manter a construção livre.
 
-- [ ] **Proteção turística e patrimonial:** obter e validar polígonos das zonas turísticas e áreas de enquadramento; impedir alterações automáticas e demolição; não inventar buffers.
-- [ ] **Zoneamento urbano:** usos residencial, comercial, industrial e misto; baixa/média/alta densidade; permitir alteração do uso do solo fora das áreas protegidas.
+- [x] **Proteção manual de áreas:** painel no jogo permite proteger/desproteger uma área quadrada em torno da vista; as células protegidas ficam assinaladas no mapa, são gravadas no save e bloqueiam construção, requalificação, demolição e evolução automática.
+- [ ] **Camada oficial de proteção turística e patrimonial:** obter e validar polígonos das zonas turísticas e áreas de enquadramento com fonte cartográfica/documental; importar para o jogo sem inventar buffers. Até lá, o jogador deve marcar manualmente as áreas a preservar.
+- [x] **Zoneamento base:** painel permite atribuir usos residencial, comercial, industrial, misto ou livre e densidade baixa/média/alta; o mapa distingue as parcelas, a construção respeita o uso e o crescimento respeita a densidade máxima.
+- [ ] **Zoneamento avançado:** mapas temáticos completos, planeamento por freguesia e regras de densidade ligadas à capacidade das redes e dos serviços.
 - [ ] **Evolução dos bairros:** procura, valorização/desvalorização, conservação, degradação e reabilitação, respeitando a proteção turística.
 - [ ] **Economia municipal:** receitas, impostos, rendas, valor do solo, investimento privado, emprego, custos, dívida e equilíbrio orçamental.
 - [ ] **Serviços por capacidade:** água, eletricidade, saneamento, saúde, educação, polícia, bombeiros, resíduos, estradas e transportes, com procura, cobertura, utilização e custos mensuráveis.
@@ -19,6 +21,8 @@ O âmbito e as regras detalhadas estão em [PLANO_EVOLUCAO_CIDADE.md](PLANO_EVOL
 - [ ] **Migração de saves:** manter compatibilidade e validar saves antigos com testes de regressão.
 
 ## Trabalho técnico já identificado
+
+- [ ] **Expansão efetiva do mapa:** o motor de jogo ainda usa grelha fixa 256×256; o modelo de coordenadas/chunks foi definido, mas falta migrar renderização, redes, tráfego, serviços e saves para construção para além da área original.
 
 - [ ] Confirmar população e rendas diretamente no INE; calibrar salários e capacidades (hoje são parâmetros do jogo).
 - [ ] Canal de participação próprio, sem conta GitHub (exige servidor, alojamento e moderação).
