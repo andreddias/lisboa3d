@@ -93,3 +93,8 @@ test("o painel Economia apresenta o orçamento municipal discriminado",()=>{
  assert.match(cidade,/Total de receitas/);
  assert.match(cidade,/Total de despesas/);
 });
+
+test("um mês dura 2 minutos em ×1",()=>{
+ assert.match(jogo,/MS_MES=120000/);
+ assert.match(jogo,/acumuladorTempo>=MS_MES/);
+});

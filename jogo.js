@@ -1,6 +1,6 @@
 // Presidente da câmara: quadrados de 64 m sobre o mapa 3D. Grava no browser.
 async function iniciarJogo({S,cam,c,alt,classes,alvo,perto,existentes,pais,expansao}){
-const L=256,Q=64,CHAVE="lisboa3d-cidade",GR=window.LisboaGrelha,PT=window.LisboaPortugal,GRAV=window.LisboaGravacao,CAP=GR.CAP,G=GR.criar();
+const L=256,Q=64,MS_MES=120000,CHAVE="lisboa3d-cidade",GR=window.LisboaGrelha,PT=window.LisboaPortugal,GRAV=window.LisboaGravacao,CAP=GR.CAP,G=GR.criar();
 let N=G.total;
 let reclamacoes=[],boletimMensal=null,orcamentoDetalhado=null,novasReclamacoesMes=0,resolvidasReclamacoesMes=0;
 const nomes=["Olhar","Residencial","Comercial","Industrial","Estrada","Central elétrica","Bomba de água","Parque","Polícia","Bombeiros","Escola","Hospital","Lixo","Demolir","Ponte","Zona ribeirinha","Requalificar","Novo bairro"];
@@ -317,8 +317,8 @@ const abrirPopupReclamacoes=()=>{pausaAntesPopup=pausado;pausado=true;atualizarP
 const btReclamacoes=bt(painelControles,"Reclamações · 0",abrirPopupReclamacoes);
 const btPausa=bt(painelControles,"⏸",()=>{pausado=!pausado;btPausa.textContent=pausado?"▶":"⏸";btPausa.title=pausado?"Retomar a simulação":"Pausar a simulação";btPausa.setAttribute("aria-label",btPausa.title);msg=pausado?"Simulação pausada. O tempo não avança.":"Simulação retomada."});
 painelControles.insertBefore(btPausa,tempoJogo.nextSibling);btPausa.title="Pausar a simulação";btPausa.setAttribute("aria-label",btPausa.title);
-const btVel=bt(painelControles,"×1",()=>{velocidadeSim=velocidadeSim===1?2:velocidadeSim===2?4:1;acumuladorTempo=0;btVel.textContent="×"+velocidadeSim;btVel.title="Velocidade ×"+velocidadeSim+" · "+(30000/velocidadeSim/1000)+" segundos por mês";msg="Ritmo: "+(30000/velocidadeSim/1000)+" segundos por mês."});
-btVel.title="Velocidade ×1 · 30 segundos por mês";
+const btVel=bt(painelControles,"×1",()=>{velocidadeSim=velocidadeSim===1?2:velocidadeSim===2?4:1;acumuladorTempo=0;btVel.textContent="×"+velocidadeSim;btVel.title="Velocidade ×"+velocidadeSim+" · "+(MS_MES/velocidadeSim/1000)+" segundos por mês";msg="Ritmo: "+(MS_MES/velocidadeSim/1000)+" segundos por mês."});
+btVel.title="Velocidade ×1 · 120 segundos por mês";
 bt(painelControles,"Guardar",()=>{gravar();msg="Cidade guardada neste dispositivo."});
 const btZona=bt(painelControles,"Abrir zona",pedirZona);
 bt(painelControles,"Objetivo",()=>mostrarObjetivo(true));
@@ -373,7 +373,7 @@ catch(e){console.warn("Gravação:",e);msg="Não consegui ler a cidade gravada. 
 expansao.aoCarregarAlturas((kx,ky)=>{const n=G.blocos.findIndex(b=>b[0]===kx&&b[1]===ky);if(n>=0)for(const i of indicesBloco(n))if(T[i]||turistico[i]||urbanismo.zonas[i])desenhar(i)});
 simularPessoas();painel();if(reclamacoes.some(x=>x.estado==="aberta"&&!idsReclamacoesVistas.has(x.id)))setTimeout(abrirPopupReclamacoes,900);
 let instante=performance.now();
-setInterval(()=>{const agora=performance.now(),passou=Math.min(1000,agora-instante);instante=agora;if(pausado||document.hidden)return;acumuladorTempo+=passou*velocidadeSim;if(acumuladorTempo>=30000){acumuladorTempo=0;passarMes()}},250);
+setInterval(()=>{const agora=performance.now(),passou=Math.min(1000,agora-instante);instante=agora;if(pausado||document.hidden)return;acumuladorTempo+=passou*velocidadeSim;if(acumuladorTempo>=MS_MES){acumuladorTempo=0;passarMes()}},250);
 window.jogo={livres:()=>{let n=0;for(let i=0;i<N;i++)n+=livre(i);return n},ferramenta:k=>fer.children[k].click(),dados:()=>({T,nv,via,agua,exist,luz,cano,cx,cy,L,Q,N,G}),zonas:()=>({blocos:G.blocos.map(b=>[...b]),preenchimento:preenchimentoAtual(),candidatos:candidatos()}),abrirZona:(kx,ky)=>{const m=motivoZona(kx,ky);if(m)return m;abrirBloco(kx,ky);gravar();painel();return""},construirEm:(x,y,t)=>{const antes=ferr;ferr=t;const ok=construir(idx(x,y));ferr=antes;return ok},raio:raioDe,trafego:()=>trafego,
  estado:()=>({mes,din,divida,governo,cidadaos,resumo,trafego,abastecimento,orcamentoDetalhado,fonteFreguesias,calibracao,freguesias:SIM.estatisticasFreguesias(freguesias.map(f=>f.nome),mapaF,T,nv,cidadaos),nomeFreguesia:i=>freguesias[mapaF[i]]?.nome||"fora de Lisboa"}),
  centroVista:()=>({x:alvo.x,y:-alvo.z}),

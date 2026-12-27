@@ -67,7 +67,7 @@ Abre em http://localhost:8000.
 - **Roda do rato:** aproximar ou afastar
 - **Q / E:** rodar a câmara
 - **⏸ / ▶:** o botão alterna entre pausa e reprodução. Quando mostra ⏸, a simulação está a avançar; ao clicar, muda para ▶ e o relógio mensal fica parado. Ao clicar novamente, regressa a ⏸ e a evolução continua. O tempo não avança enquanto está em pausa.
-- **Velocidade ×1 / ×2 / ×4:** ×1 = 30 segundos por mês (6 minutos por ano), ×2 = 15 segundos por mês (3 minutos por ano), ×4 = 7,5 segundos por mês (1,5 minutos por ano).
+- **Velocidade ×1 / ×2 / ×4:** ×1 = 2 minutos por mês (24 minutos por ano), ×2 = 1 minuto por mês (12 minutos por ano), ×4 = 30 segundos por mês (6 minutos por ano).
 - **Guardar:** grava imediatamente a cidade neste navegador.
 - **Minimapa:** clicar para viajar, roda para ampliar (só com rato).
 
@@ -177,7 +177,7 @@ O modo de gestão da cidade é destinado a computadores (rato e teclado). Em tel
 ## Estado atual dos controlos e funcionalidades
 
 - **Pausa/reprodução:** o botão do HUD apresenta ⏸ durante a simulação e muda para ▶ quando a simulação está parada. A pausa impede a passagem dos meses; não é apenas uma pausa visual. Ao retomar, o relógio continua com a velocidade selecionada.
-- **Velocidade:** ×1 corresponde a 30 segundos por mês, ×2 a 15 segundos e ×4 a 7,5 segundos. O intervalo mensal é reiniciado quando se muda de velocidade, evitando que um mês avance imediatamente por causa do tempo acumulado na velocidade anterior.
+- **Velocidade:** ×1 corresponde a 2 minutos por mês, ×2 a 1 minuto e ×4 a 30 segundos. O intervalo mensal é reiniciado quando se muda de velocidade, evitando que um mês avance imediatamente por causa do tempo acumulado na velocidade anterior.
 - **Ferramentas:** a barra pode ser filtrada por Todas, Construção, Serviços e Gestão, mantendo as ferramentas originais disponíveis.
 - **Exploração 3D:** transportes GTFS com filtros por modo, seleção de paragens/estações, controlos independentes de carros e peões, painel Mobilidade e ciclo dia/noite.
 - **Infraestrutura visual:** semáforos e iluminação simplificados no mapa de exploração; no modo de jogo, o painel urbano permite controlar a visibilidade de semáforos, iluminação e agentes pendulares.
@@ -186,7 +186,7 @@ Os elementos de trânsito, semáforos, iluminação e agentes são representaç�
 
 ## Ritmo da simulação e controlos de mobilidade
 
-A simulação mensal usa 30 segundos por mês em ×1, 15 segundos em ×2 e 7,5 segundos em ×4. Pausar suspende o relógio sem acumular tempo em segundo plano. O HUD apresenta mês e ano. No mapa de exploração, os filtros GTFS, a seleção de paragens, os controlos de carros/peões e o ciclo dia/noite são independentes. No modo de jogo, semáforos, iluminação e agentes pendulares podem ser ocultados individualmente. As métricas e atores são aproximações demonstrativas, não dados operacionais em tempo real.
+A simulação mensal usa 2 minutos por mês em ×1, 1 minuto em ×2 e 30 segundos em ×4. Pausar suspende o relógio sem acumular tempo em segundo plano. O HUD apresenta mês e ano. No mapa de exploração, os filtros GTFS, a seleção de paragens, os controlos de carros/peões e o ciclo dia/noite são independentes. No modo de jogo, semáforos, iluminação e agentes pendulares podem ser ocultados individualmente. As métricas e atores são aproximações demonstrativas, não dados operacionais em tempo real.
 
 ## Pesquisa e usabilidade do mapa 3D
 
