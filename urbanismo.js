@@ -24,6 +24,8 @@
   })();
   const SET_PROTECAO_TURISTICA=new Set(INDICES_PROTECAO_TURISTICA);
   const DENSIDADES=new Set([1,2,3]);
+  // Para terreno fora da grelha original de Lisboa (blocos novos), a regra aplica-se por coordenadas.
+  const pontoProtegido=(x,y)=>PONTOS_TURISTICOS.some(p=>(x-p.x)**2+(y-p.y)**2<=RAIO_PROTECAO_TURISTICA**2);
   function normalizarEstado(valor){
     const s=valor&&typeof valor==="object"?valor:{};
     const protegidos=[...new Set((Array.isArray(s.protegidos)?s.protegidos:[]).filter(Number.isInteger).filter(i=>i>=0))].sort((a,b)=>a-b);
@@ -131,5 +133,5 @@
     for(const r of rotas){const a=r.agency||"Sem operador";operadores[a]=(operadores[a]||0)+1}
     return {fonte:"GTFS estático",tempoReal:false,rotas:rotas.length,operadores,viagensDia:rotas.reduce((s,r)=>s+Math.max(0,Number(r.trips_per_day)||0),0)};
   }
-  root.LisboaUrbanismo={VERSAO,RAIO_PROTECAO_TURISTICA,PONTOS_TURISTICOS,indicesProtecaoTuristica:()=>INDICES_PROTECAO_TURISTICA.slice(),normalizarEstado,estaProtegido,marcarProtecao,definirZona,removerZona,podeConstruir,nivelMaximo,avaliarEvolucao,calcularCapacidades,calcularEconomia,consolidarOrcamento,calcularAmbiente,criarProjeto,avancarProjetos,coordenadasChunk,resumirTransportes};
+  root.LisboaUrbanismo={pontoProtegido,VERSAO,RAIO_PROTECAO_TURISTICA,PONTOS_TURISTICOS,indicesProtecaoTuristica:()=>INDICES_PROTECAO_TURISTICA.slice(),normalizarEstado,estaProtegido,marcarProtecao,definirZona,removerZona,podeConstruir,nivelMaximo,avaliarEvolucao,calcularCapacidades,calcularEconomia,consolidarOrcamento,calcularAmbiente,criarProjeto,avancarProjetos,coordenadasChunk,resumirTransportes};
 })(globalThis);

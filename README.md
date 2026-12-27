@@ -19,13 +19,38 @@ Mapa 3D de Lisboa no browser e um jogo simples de gestão da cidade.
 | `urbanismo.js` | Proteção turística automática de 3 km, proteção manual, zoneamento, densidade, capacidades e indicadores urbanos |
 | `painel-urbanismo.js` | Ferramentas de proteção de áreas turísticas e zoneamento no jogo |
 | `painel-cidade.js` | Painel **Cidade** do jogo |
-| `dados/` | Relevo, ruas e edifícios |
+| `grelha.js` | Grelha de jogo: Lisboa mais os blocos abertos |
+| `portugal.js` | Costa, fronteira e rios por bloco, coordenadas e regra dos 50% |
+| `expansao.js` | Terreno e relevo fora de Lisboa |
+| `minimapa.js` | Minimapa de Portugal |
+| `gravacao.js` | IndexedDB, exportar e importar |
+| `ferramentas/gerar_portugal.py` | Gera `dados/portugal.json` |
+| `dados/` | Relevo, ruas, edifícios e contorno de Portugal |
 | `lisboa.py` | Descarrega os dados e abre o site no computador |
 
 
 ## Planeamento urbano
 
 No modo de jogo, a proteção turística aplica automaticamente um raio de 3 km em torno da Torre de Belém, Padrão dos Descobrimentos, Mosteiro dos Jerónimos, Castelo de São Jorge, Elevador de Santa Justa, Arco da Rua Augusta, MAAT e Cristo Rei. É uma regra conservadora de jogabilidade, não um perímetro legal ou cartografia oficial; os círculos sobrepõem-se e não podem ser removidos manualmente. Abre **Urbanismo** para acrescentar outras áreas protegidas e definir o uso do solo e a densidade das parcelas fora das áreas protegidas. Construção, demolição, requalificação e evolução automática ficam bloqueadas nas áreas protegidas.
+
+## Expansão por Portugal continental
+
+Lisboa (16 × 16 km) mantém-se igual. À volta, o mapa é o de Portugal continental **vazio**: relevo, costa, fronteira e rios, sem cidades.
+
+- O terreno abre por zonas de 4 × 4 km (64 × 64 quadrículas), encostadas a terreno já aberto. Não custa dinheiro.
+- A primeira zona pode abrir logo. A seguinte só abre quando pelo menos **50% do terreno construível da zona mais recente** tiver construções tuas (estradas incluídas).
+- Botão **Abrir zona**: leva a vista à zona disponível mais próxima; um segundo clique confirma. O botão mostra o progresso até aos 50%.
+- Nas zonas novas constrói-se como em Lisboa: estradas, luz, água, população, emprego e trânsito atravessam a fronteira.
+- Não se constrói fora de Portugal. Uma zona com quase nenhuma terra portuguesa não abre. Há um limite de 128 zonas.
+- **Minimapa** (só com rato): ponto vermelho na posição da vista; clica para ir a outro ponto; a roda amplia até ×32. Lisboa aparece a laranja e as zonas abertas a amarelo.
+
+O relevo fora de Lisboa é pedido pelo browser aos [Terrain Tiles](https://registry.opendata.aws/terrain-tiles) abertos da AWS, sem conta nem pagamento. Sem resposta, o terreno fica plano e o jogo continua. Os rios vêm da Natural Earth (escala 1:10 milhões): são aproximados e não incluem albufeiras.
+
+## Gravação
+
+- A cidade é gravada em **IndexedDB**, neste navegador. Se não estiver disponível, usa o `localStorage`.
+- Cidades gravadas por versões anteriores são lidas automaticamente.
+- **Menu → Exportar cidade / Importar cidade** guarda ou repõe um ficheiro `.json`. Faz uma cópia antes de limpar o navegador.
 
 ## Correr no computador
 
@@ -44,6 +69,7 @@ Abre em http://localhost:8000.
 - **⏸ / ▶:** o botão alterna entre pausa e reprodução. Quando mostra ⏸, a simulação está a avançar; ao clicar, muda para ▶ e o relógio mensal fica parado. Ao clicar novamente, regressa a ⏸ e a evolução continua. O tempo não avança enquanto está em pausa.
 - **Velocidade ×1 / ×2 / ×4:** ×1 = 30 segundos por mês (6 minutos por ano), ×2 = 15 segundos por mês (3 minutos por ano), ×4 = 7,5 segundos por mês (1,5 minutos por ano).
 - **Guardar:** grava imediatamente a cidade neste navegador.
+- **Minimapa:** clicar para viajar, roda para ampliar (só com rato).
 
 No primeiro acesso ao jogo é apresentado um guia com instruções de construção, gestão e demolição. O botão **Dicas / Controlos** permite voltar a abri-lo. A barra de ferramentas do mapa pode ser deslocada horizontalmente em ecrãs pequenos. O modo de jogo é exclusivo para PC: ao selecionar **Jogar** num telemóvel, é apresentada uma mensagem a recomendar computador com rato e teclado, sem iniciar a simulação pesada. O mapa de Lisboa em 3D continua disponível em telemóveis.
 
@@ -66,7 +92,9 @@ No primeiro acesso ao jogo é apresentado um guia com instruções de construç�
 
 ## Créditos
 
-© OpenStreetMap contributors (ODbL) · DGTERRITORIO (CAOP 2020) · Copernicus DEM · Câmara Municipal de Lisboa · three.js (MIT)
+© OpenStreetMap contributors (ODbL) · DGTERRITORIO (CAOP 2020; contorno do país via pacote @cartography/pt) · Copernicus DEM · Câmara Municipal de Lisboa · three.js (MIT) · Natural Earth (domínio público)
+
+Relevo fora de Lisboa: Terrain Tiles ([atribuições](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)). Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey.
 
 
 ### Circulação no mapa

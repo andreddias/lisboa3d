@@ -67,7 +67,9 @@
     }
     return lista;
   }
-  const distancia=(a,b,L)=>Math.abs(a%L-b%L)+Math.abs((a/L|0)-(b/L|0));
+  // L pode ser o lado de uma grelha quadrada ou uma grelha com blocos (grelha.js)
+  const grade=L=>typeof L!=="number"?L:{total:L*L,coluna:i=>i%L,linha:i=>Math.floor(i/L),em:(x,y)=>x<0||y<0||x>=L||y>=L?-1:y*L+x};
+  const distancia=(a,b,g)=>Math.abs(g.coluna(a)-g.coluna(b))+Math.abs(g.linha(a)-g.linha(b));
   // Mercado de trabalho: cada pessoa ativa fica no emprego ou escolhe o posto livre mais próximo.
   function mercadoTrabalho(cidadaos,T,nv,L){
     const locais=[];
@@ -78,9 +80,10 @@
       const atual=c.ativo&&porIndice.get(c.emprego);
       if(atual&&atual.livres>0)atual.livres--;else{c.emprego=-1;c.salario=0;if(c.ativo)procura.push(c)}
     }
+    const g=grade(L);
     for(const c of procura){
       let melhor=null,d=1e9;
-      for(const x of locais){if(!x.livres)continue;const q=distancia(c.casa,x.i,L);if(q<d){d=q;melhor=x}}
+      for(const x of locais){if(!x.livres)continue;const q=distancia(c.casa,x.i,g);if(q<d){d=q;melhor=x}}
       if(melhor){melhor.livres--;c.emprego=melhor.i;c.desemprego=0;
         c.salario=(T[melhor.i]===3?1000:900)+(nv[melhor.i]-1)*250}
       else c.desemprego++;
@@ -152,20 +155,20 @@
     return m;
   }
   function viaProxima(i,via,L,raio=4){
-    const x=i%L,y=i/L|0;let melhor=-1,dist=1e9;
+    const g=grade(L),x=g.coluna(i),y=g.linha(i);let melhor=-1,dist=1e9;
     for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){
-      const a=x+dx,b=y+dy;if(a<0||b<0||a>=L||b>=L||!via(b*L+a))continue;
-      const d=dx*dx+dy*dy;if(d<dist){dist=d;melhor=b*L+a}}
+      const j=g.em(x+dx,y+dy);if(j<0||!via(j))continue;
+      const d=dx*dx+dy*dy;if(d<dist){dist=d;melhor=j}}
     return melhor;
   }
   // Atribuição incremental: cada parcela da procura escolhe o caminho mais rápido
   // tendo em conta a carga das parcelas anteriores (função BPR).
   function atribuirTrafego(od,via,L,{capacidadeVia=120,parcelas=[.5,.3,.2]}={}){
-    const N=L*L,carga=new Float32Array(N),custo=new Float64Array(N),ant=new Int32Array(N);
+    const g=grade(L),N=g.total,carga=new Float32Array(N),custo=new Float64Array(N),ant=new Int32Array(N);
     const pedidos=[];let viagens=0,semRota=0;
     for(const[casa,destinos]of od){
-      const origem=viaProxima(casa,via,L),alvos=new Map();
-      for(const[emprego,n]of destinos){const f=viaProxima(emprego,via,L);viagens+=n;
+      const origem=viaProxima(casa,via,g),alvos=new Map();
+      for(const[emprego,n]of destinos){const f=viaProxima(emprego,via,g);viagens+=n;
         if(origem<0||f<0)semRota+=n;else alvos.set(f,(alvos.get(f)||0)+n)}
       if(alvos.size)pedidos.push({origem,alvos});
     }
@@ -180,8 +183,8 @@
         while(heap.length&&faltam){
           const[d,i]=retirar(heap);if(d>custo[i])continue;
           if(alvos.has(i))faltam--;
-          const x=i%L;
-          for(const j of[x?i-1:-1,x<L-1?i+1:-1,i-L,i+L]){
+          const x=g.coluna(i),y=g.linha(i);
+          for(const j of[g.em(x-1,y),g.em(x+1,y),g.em(x,y-1),g.em(x,y+1)]){
             if(j<0||j>=N||!via(j))continue;
             const nd=d+tempo(j);if(nd<custo[j]){custo[j]=nd;ant[j]=i;inserir(heap,[nd,j])}
           }

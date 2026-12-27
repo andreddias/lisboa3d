@@ -1,6 +1,6 @@
 // Sistemas urbanos: trânsito, iluminação e indicadores de qualidade de vida.
 function iniciarSistemasUrbanos({S,alt,cidade}){
- const dados=cidade.dados(),{T,nv,via,agua,exist,luz,cano,cx,cy,L,Q,N}=dados;
+ const dados=cidade.dados(),{T,nv,via,agua,exist,luz,cano,cx,cy,Q,G}=dados;
  const ui=document.createElement("section");ui.id="sistemas-urbanos";
  ui.innerHTML='<style>#sistemas-urbanos{position:fixed;right:8px;top:8px;z-index:12;width:min(310px,calc(100vw - 32px));max-height:42vh;overflow:auto;background:#fffd;color:#142536;border-radius:10px;padding:9px;font:12px system-ui;box-shadow:0 2px 12px #0003}#sistemas-urbanos summary{font-weight:700;cursor:pointer;font-size:13px}#sistemas-urbanos .linha{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #ccd4da}#sistemas-urbanos small{display:block;color:#465766;margin-top:5px}#sistemas-urbanos .bom{color:#176b37}#sistemas-urbanos .medio{color:#93620b}#sistemas-urbanos .mau{color:#a52c2c}@media(max-width:700px){#sistemas-urbanos{top:auto;bottom:82px;right:8px;width:min(245px,calc(100vw - 24px));max-height:34vh;padding:7px}}#sistemas-urbanos summary{padding:5px}</style><details><summary>Gestão urbana e mobilidade</summary><div id="su-metricas"></div><small id="su-nota"></small></details>';
  document.body.appendChild(ui);
@@ -23,15 +23,7 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  alternar("Agentes pendulares",commutersGroup);
  const commuterGeo=new THREE.BoxGeometry(5.2,1.8,2.5),commuterMaterial=mat(0xffd166);
  let ultimoMovimento=0;
- function eEstrada(i){return i>=0&&i<N&&(via[i]||T[i]===4||T[i]===14)}
- function estradaProxima(origem){
-  const ox=origem%L,oy=origem/L|0;let melhor=-1,dist=1e9;
-  for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
-   const x=ox+dx,y=oy+dy;if(x<0||y<0||x>=L||y>=L)continue;
-   const i=y*L+x;if(eEstrada(i)){const d=dx*dx+dy*dy;if(d<dist){dist=d;melhor=i}}
-  }
-  return melhor;
- }
+ function eEstrada(i){return i>=0&&(via[i]||T[i]===4||T[i]===14)}
  // carros que percorrem as rotas casa-trabalho calculadas pela simulação
  let rotasDesenhadas=null;
  function construirCommuters(t){
@@ -60,11 +52,11 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
   }
  }
  let fase=0,ultimo=0,ultimoCalculo=0,infraHash=-1,indice={satisfacao:62,poluicao:18,criminalidade:20,congestionamento:15,necessidades:50};
- const perto=(i,raio,fn)=>{const x=i%L,y=i/L|0;let n=0;for(let yy=Math.max(0,y-raio);yy<=Math.min(L-1,y+raio);yy++)for(let xx=Math.max(0,x-raio);xx<=Math.min(L-1,x+raio);xx++)if(fn(yy*L+xx))n++;return n};
+ const perto=(i,raio,fn)=>{const x=G.coluna(i),y=G.linha(i);let n=0;for(let dy=-raio;dy<=raio;dy++)for(let dx=-raio;dx<=raio;dx++){const j=G.em(x+dx,y+dy);if(j>=0&&fn(j))n++}return n};
  function construirInfraestrutura(){
   postes.clear();semaforos.clear();luzes.length=0;sinais.length=0;
   let nPostes=0,nSem=0;
-  for(let i=0;i<N;i++){
+  for(let i=0;i<G.total;i++){
    if(!(via[i]||T[i]===4))continue;
    const x=cx(i),y=cy(i),z=alt(x,y);
    if(nPostes<220&&i%7===0){
@@ -75,8 +67,8 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
     if(nPostes<45){const luz=new THREE.PointLight(0xffdca0,0,85,2);luz.position.set(x+2.4,z+7,-y);postes.add(luz);luzes.push(luz)}
     nPostes++;
    }
-   const x0=i%L,y0=i/L|0;
-   const e=(x0>0&&(via[i-1]||T[i-1]===4))+(x0<L-1&&(via[i+1]||T[i+1]===4))+(y0>0&&(via[i-L]||T[i-L]===4))+(y0<L-1&&(via[i+L]||T[i+L]===4));
+   const x0=G.coluna(i),y0=G.linha(i);
+   const e=[G.em(x0-1,y0),G.em(x0+1,y0),G.em(x0,y0-1),G.em(x0,y0+1)].filter(j=>j>=0&&(via[j]||T[j]===4)).length;
    if(e>=3&&nSem<90){
     const g=new THREE.Group(),mastro=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,7,6),posteM);mastro.position.y=3.5;g.add(mastro);
     const caixa=new THREE.Mesh(new THREE.BoxGeometry(2.2,5,1.3),posteM);caixa.position.set(0,6.1,0);g.add(caixa);
@@ -89,7 +81,7 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  }
  function calcular(){
   let habitantes=0,edificios=0,industria=0,comercio=0,estradas=0,parques=0,policia=0,escolas=0,saude=0,zonasSemServico=0,semEnergia=0,semAgua=0,semSaude=0,semSeguranca=0,hash=0,empregos=0;
-  for(let i=0;i<N;i++){
+  for(let i=0;i<G.total;i++){
    if(T[i]===4||T[i]===14||via[i]){estradas++;hash=(hash+Math.imul(i+1,31))>>>0;}
    if(T[i]===7)parques++;
    if(T[i]===8)policia++;
