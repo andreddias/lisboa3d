@@ -16,9 +16,16 @@ Mapa 3D de Lisboa no browser e um jogo simples de gestão da cidade.
 | `mapa.html` | Mapa 3D |
 | `jogo.js` | Jogo de presidente da câmara |
 | `simulacao.js` | Cidadãos, economia, tráfego, governação e freguesias |
+| `urbanismo.js` | Regras de proteção, zoneamento, densidade, capacidades e indicadores urbanos |
+| `painel-urbanismo.js` | Ferramentas de proteção de áreas turísticas e zoneamento no jogo |
 | `painel-cidade.js` | Painel **Cidade** do jogo |
 | `dados/` | Relevo, ruas e edifícios |
 | `lisboa.py` | Descarrega os dados e abre o site no computador |
+
+
+## Planeamento urbano
+
+No modo de jogo, abre **Urbanismo** para proteger áreas manualmente e definir o uso do solo e a densidade das parcelas. As áreas protegidas ficam assinaladas no mapa, são guardadas na cidade e não podem ser construídas, demolidas, requalificadas ou evoluir automaticamente. Até ser integrada uma camada cartográfica oficial de proteção turística/patrimonial, marca manualmente as áreas que queres preservar. O zoneamento é aplicado fora dessas áreas e não altera os elementos reais originais.
 
 ## Correr no computador
 
