@@ -71,9 +71,9 @@ test("material vermelho da Ponte 25 de Abril está declarado antes da sua utiliz
 
 
 test("o modo de jogo carrega o motor e o painel de urbanismo",()=>{
- assert.match(mapa,/"urbanismo\\.js"/);
- assert.match(mapa,/"painel-urbanismo\\.js"/);
+ assert.ok(mapa.includes('"urbanismo.js"'));
+ assert.ok(mapa.includes('"painel-urbanismo.js"'));
  assert.match(jogo,/marcarProtecaoVista/);
- assert.match(jogo,/URB\\.estaProtegido/);
- assert.match(jogo,/URB\\.nivelMaximo/);
+ assert.ok(jogo.includes("URB.estaProtegido"));
+ assert.ok(jogo.includes("URB.nivelMaximo"));
 });
