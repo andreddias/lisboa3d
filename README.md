@@ -187,3 +187,8 @@ A simulação mensal usa 30 segundos por mês em ×1, 15 segundos em ×2 e 7,5 s
 
 - No modo de jogo, dinheiro/população/empregos e mensagens de estado aparecem numa única barra inferior, lado a lado com o relógio e os controlos da simulação.
 - O botão **Sair** guarda a cidade e regressa ao menu inicial. O menu de exploração deixa de mostrar um atalho duplicado para sair quando a simulação está ativa.
+
+
+## Objetivos dinâmicos e património de Lisboa
+
+No modo de jogo, o objetivo atual surge temporariamente com transição suave, reaparece periodicamente e pode ser consultado manualmente pelo botão **Objetivo**. No mapa de exploração foram acrescentados modelos procedurais estilizados para a Torre de Belém, Padrão dos Descobrimentos, Mosteiro dos Jerónimos, Castelo de São Jorge, Elevador de Santa Justa, Arco da Rua Augusta e MAAT, além de melhorias estilizadas na Ponte 25 de Abril e no Cristo Rei. São representações para navegação e reconhecimento, não réplicas arquitetónicas de precisão ou modelos oficiais.

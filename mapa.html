@@ -264,7 +264,54 @@ function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeomet
 {const a=[-1461,-6239],b=[-1391,-2800],dx=b[0]-a[0],dy=b[1]-a[1],ry=Math.atan2(dx,-dy);
  caixa((a[0]+b[0])/2,70,-(a[1]+b[1])/2,24,5,Math.hypot(dx,dy),0xb5331f,ry);
  for(const t of[.3,.72]){const x=a[0]+dx*t,z=-(a[1]+dy*t);for(const s of[-14,14])caixa(x+s,95,z,7,190,9,0xb5331f);for(const y of[110,150,188])caixa(x,y,z,28,6,6,0xb5331f)}
- const y=alt(-933,-5762);caixa(-933,y+40,5762,14,80,14,0xe8e0d0);caixa(-933,y+95,5762,7,30,7,0xe8e0d0);caixa(-933,y+102,5762,28,4,4,0xe8e0d0)}
+ const y=alt(-933,-5762);caixa(-933,y+7,5762,42,14,42,0xd4c9b5);caixa(-933,y+28,5762,18,34,18,0xe8e0d0);caixa(-933,y+49,5762,13,12,13,0xe8e0d0);caixa(-933,y+61,5762,9,10,9,0xe8e0d0);caixa(-933,y+77,5762,7,22,7,0xe8e0d0);caixa(-933,y+82,5762,36,6,7,0xe8e0d0)}
+// Monumentos emblemáticos de Lisboa: modelos procedurais próprios, posicionados no sistema local do mapa.
+const grupoMonumentos=new THREE.Group();S.add(grupoMonumentos);
+const matMon=(cor)=>new THREE.MeshLambertMaterial({color:cor});
+const pedra=matMon(0xd8c9a9),pedraClara=matMon(0xe4d8c0),metal=matMon(0x555d64),vidro=matMon(0x8db5c4);
+function bloco(g,x,y,z,w,h,d,mat,ry=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+function cilindro(g,x,y,z,raio,altura,mat,lados=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(raio,raio,altura,lados),mat);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o}
+function linha(g,a,b,raio,mat){const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),dir=vb.clone().sub(va);const o=new THREE.Mesh(new THREE.CylinderGeometry(raio,raio,dir.length(),6),mat);o.position.copy(va.add(vb).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());g.add(o)}
+function monumento(nome,x,y,construir){const g=new THREE.Group();g.position.set(x,alt(x,y),-y);construir(g);g.userData.nome=nome;grupoMonumentos.add(g);return g}
+monumento("Torre de Belém",-4806,-4263,g=>{
+ bloco(g,0,9,0,54,18,48,pedra);bloco(g,0,34,0,42,34,38,pedraClara);bloco(g,0,55,0,34,10,32,pedra);
+ for(const [x,z] of [[-22,-17],[22,-17],[-22,17],[22,17]]){cilindro(g,x,51,z,7,18,pedraClara,8);cilindro(g,x,61,z,8,4,pedra,8);bloco(g,x,66,z,10,4,10,pedra)}
+ bloco(g,0,75,0,27,30,27,pedraClara);bloco(g,0,91,0,31,3,31,pedra);
+ for(let x=-13;x<=13;x+=6)for(let z=-13;z<=13;z+=6)if(Math.abs(x)>8||Math.abs(z)>8)bloco(g,x,97,z,3,6,3,pedra);
+ for(const x of[-12,0,12]){bloco(g,x,28,-19,4,9,1,metal);bloco(g,x,47,-19,3,7,1,metal)}
+});
+monumento("Padrão dos Descobrimentos",-3907,-4040,g=>{
+ bloco(g,0,3,0,90,6,36,pedra);bloco(g,0,25,0,48,42,25,pedraClara);
+ bloco(g,-5,58,0,18,76,15,pedraClara,-.12);bloco(g,13,51,0,13,60,13,pedra,.12);
+ bloco(g,0,98,0,6,8,6,pedra);for(let n=0;n<7;n++)cilindro(g,-18+n*6,28+(n%3)*5,16,2.2,15,pedra,7);
+});
+monumento("Mosteiro dos Jerónimos",-3980,-3573,g=>{
+ bloco(g,0,18,0,180,36,58,pedraClara);bloco(g,-42,38,0,72,8,64,pedra);bloco(g,38,34,0,64,7,62,pedra);
+ for(let x=-78;x<=78;x+=18){bloco(g,x,19,-30,8,22,2,metal);bloco(g,x,19,30,8,22,2,metal)}
+ bloco(g,-55,49,0,24,18,28,pedra);cilindro(g,-55,61,0,11,8,pedra,8);bloco(g,0,41,0,36,10,42,pedra);
+ for(let x=-82;x<=82;x+=20)bloco(g,x,39,0,4,5,62,pedra);
+});
+monumento("Castelo de São Jorge",2399,-1869,g=>{
+ bloco(g,0,7,0,145,14,100,pedra);for(const [x,z] of [[-62,-42],[0,-42],[62,-42],[-62,42],[0,42],[62,42]]){bloco(g,x,20,z,20,28,18,pedraClara);bloco(g,x,36,z,23,4,21,pedra);for(let k=-1;k<=1;k++)bloco(g,x+k*7,41,z,4,7,5,pedra)}
+ bloco(g,0,17,0,65,20,54,pedra);
+});
+monumento("Elevador de Santa Justa",1918,-2075,g=>{
+ bloco(g,0,3,0,22,6,22,pedra);for(const x of[-8,8])for(const z of[-8,8])linha(g,[x,6,z],[x*.75,58,z*.75],.9,metal);
+ for(const y of[14,27,40,53]){bloco(g,0,y,0,20,1.5,20,metal);for(const x of[-8,8])linha(g,[x*.8,y,-8],[x*.8,y+8,8],.55,metal)}
+ bloco(g,0,59,0,28,5,26,metal);bloco(g,0,62,0,18,2,18,pedraClara);
+});
+monumento("Arco da Rua Augusta",2130,-2577,g=>{
+ bloco(g,-18,22,0,18,44,18,pedraClara);bloco(g,18,22,0,18,44,18,pedraClara);bloco(g,0,45,0,54,12,20,pedra);
+ bloco(g,0,53,0,42,4,18,pedraClara);for(const x of[-18,-9,0,9,18])cilindro(g,x,59,0,2.4,8,pedra,8);
+});
+monumento("MAAT",-3104,-3817,g=>{
+ const forma=new THREE.Shape();forma.moveTo(-48,-24);forma.quadraticCurveTo(-60,0,-36,25);forma.quadraticCurveTo(0,39,48,18);forma.quadraticCurveTo(60,0,42,-25);forma.quadraticCurveTo(0,-38,-48,-24);
+ const geo=new THREE.ExtrudeGeometry(forma,{depth:9,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:3,bevelThickness:4});const o=new THREE.Mesh(geo,vidro);o.rotation.x=-Math.PI/2;o.position.y=3;o.castShadow=true;g.add(o);
+});
+// Cabos principais e pendurais: reforçam a silhueta suspensa da Ponte 25 de Abril.
+{const g=new THREE.Group(),a=[-1461,-6239],b=[-1391,-2800],dx=b[0]-a[0],dy=b[1]-a[1];for(const t of[.3,.72]){const x=a[0]+dx*t,z=-(a[1]+dy*t);for(const side of[-14,14]){linha(g,[x+side,190,z],[a[0]+side,73,-a[1]],1.1,vermelho);linha(g,[x+side,190,z],[b[0]+side,73,-b[1]],1.1,vermelho)}for(let n=1;n<9;n++){const q=n/10,xx=x+dx*(q-.5)*.8,zz=z-dy*(q-.5)*.8;linha(g,[xx,72+115*(1-Math.abs(q-.5)*2),zz],[xx,72,zz],.32,metal)}}S.add(g)}
+for(const g of grupoMonumentos.children){const c=document.createElement("canvas");c.width=512;c.height=96;const ctx=c.getContext("2d");ctx.fillStyle="rgba(16,30,45,.86)";ctx.fillRect(4,8,504,80);ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(g.userData.nome,256,48,480);const tex=new THREE.CanvasTexture(c);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.position.set(0,115,0);sprite.scale.set(115,22,1);g.add(sprite)}
+
 // câmara: voo ou rua
 const alvo=new THREE.Vector3(2150,0,2450);let az=.4,el=.55,dist=700,rua=false;
 // Pesquisa de locais: substitui os antigos atalhos fixos por uma navegação pesquisável.

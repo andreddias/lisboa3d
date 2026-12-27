@@ -40,3 +40,14 @@ test("objetivo fica abaixo da barra superior sem sobrepor pesquisa ou controlos"
  assert.match(jogo,/new ResizeObserver\(arrumarHud\)\.observe\(document\.getElementById\("m"\)\)/);
  assert.doesNotMatch(jogo,/#hud\{top:(?:12|8)px!important/);
 });
+
+test("objetivos temporários reaparecem e podem ser consultados manualmente",()=>{
+ assert.match(jogo,/temporizadorObjetivo=setInterval/);
+ assert.match(jogo,/8500/);
+ assert.match(jogo,/mostrarObjetivo\(true\)/);
+ assert.match(jogo,/id="missao"/);
+});
+test("mapa inclui modelos próprios dos principais monumentos de Lisboa",()=>{
+ for(const nome of ["Torre de Belém","Padrão dos Descobrimentos","Mosteiro dos Jerónimos","Castelo de São Jorge","Elevador de Santa Justa","Arco da Rua Augusta","MAAT","Cabos principais e pendurais","y+82,5762,36,6,7"])assert.ok(mapa.includes(nome),nome);
+ assert.match(mapa,/grupoMonumentos/);
+});
