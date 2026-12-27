@@ -42,9 +42,10 @@ test("objetivo fica abaixo da barra superior sem sobrepor pesquisa ou controlos"
 });
 
 test("o painel do objetivo não mantém o fundo do HUD quando está oculto",()=>{
- assert.match(mapa,/#missao\{display:none/);
- assert.match(mapa,/#missao\.visivel\{display:block\}/);
- assert.match(mapa,/#hud\{background:transparent!important/);
+ // O cartão da missão pertence ao modo de jogo e o seu CSS é injetado por jogo.js.
+ assert.match(jogo,/#missao\{display:none/);
+ assert.match(jogo,/#missao\.visivel\{display:block\}/);
+ assert.match(jogo,/#hud\{background:transparent!important/);
 });
 
 test("objetivos temporários reaparecem e podem ser consultados manualmente",()=>{
