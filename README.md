@@ -185,5 +185,5 @@ A simulação mensal usa 30 segundos por mês em ×1, 15 segundos em ×2 e 7,5 s
 - O atalho **Cidade** integra a mesma barra de controlos. Os painéis Cidade e Gestão fecham-se mutuamente para evitar sobreposição.
 - Os controlos de exploração (voo/rua, clima, carros, peões, ciclo dia/noite, mobilidade, semáforos, iluminação e menu) estão agrupados num menu expansível junto à pesquisa.
 
-- No modo de jogo, dinheiro/população/empregos e mensagens de estado aparecem num painel discreto no canto inferior esquerdo, alinhado com o relógio no canto inferior direito.
+- No modo de jogo, dinheiro/população/empregos e mensagens de estado aparecem numa única barra inferior, lado a lado com o relógio e os controlos da simulação.
 - O botão **Sair** guarda a cidade e regressa ao menu inicial. O menu de exploração deixa de mostrar um atalho duplicado para sair quando a simulação está ativa.
