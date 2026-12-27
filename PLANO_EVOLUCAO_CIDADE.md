@@ -9,7 +9,7 @@ Este documento define o âmbito aprovado para desenvolvimento. Não significa qu
 ## Estado da implementação
 
 Implementado nesta primeira etapa:
-- Proteção turística automática no jogo: círculos de 3 km em torno de oito pontos de interesse (Torre de Belém, Padrão dos Descobrimentos, Mosteiro dos Jerónimos, Castelo de São Jorge, Elevador de Santa Justa, Arco da Rua Augusta, MAAT e Cristo Rei), calculados sobre as células de 64 m. A regra é uma aproximação de jogabilidade, não um limite legal/oficial.
+- Proteção turística automática no jogo: círculos de 3 km em torno de oito pontos de interesse (Torre de Belém, Padrão dos Descobrimentos, Mosteiro dos Jerónimos, Castelo de São Jorge, Elevador de Santa Justa, Arco da Rua Augusta, MAAT e Cristo Rei), calculados sobre as células de 64 m e aplicados às regras de construção/evolução. A regra é uma aproximação de jogabilidade, não um limite legal/oficial. A visualização temática dos limites automáticos no mapa ainda está pendente.
 - Ferramenta no jogo para marcar/desmarcar manualmente áreas protegidas adicionais em torno da vista atual.
 - Proteção persistente no save, compatível com saves antigos sem o campo de urbanismo.
 - Bloqueio de construção, demolição, requalificação e evolução/degradação automática nas células protegidas.
