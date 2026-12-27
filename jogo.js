@@ -35,12 +35,13 @@ function falhas(i){const f=[];if(!cano[i])f.push("agua");if(!luz[i])f.push("ener
  if(!viz(i,raioDe("saude",6),j=>T[j]===11))f.push("saude");if(!viz(i,raioDe("seguranca",6),j=>T[j]===8))f.push("seguranca");return f}
 function viz(i,r,f){const x=i%L,y=i/L|0;let n=0;for(let b=Math.max(0,y-r);b<=Math.min(L-1,y+r);b++)for(let a=Math.max(0,x-r);a<=Math.min(L-1,x+r);a++)if(f(b*L+a))n++;return n}
 // desenho
-const caixa=new THREE.BoxGeometry(1,1,1),mats={},mat=k=>mats[k]||(mats[k]=new THREE.MeshLambertMaterial({color:k})),objs=new Map();
+const caixa=new THREE.BoxGeometry(1,1,1),mats={},mat=k=>mats[k]||(mats[k]=new THREE.MeshLambertMaterial({color:k})),objs=new Map(),planoUrbanismo=new THREE.PlaneGeometry(58,58),materiaisUrbanismo=new Map();
+const materialUrbanismo=(cor,opacidade)=>{const chave=cor+":"+opacidade;if(!materiaisUrbanismo.has(chave))materiaisUrbanismo.set(chave,new THREE.MeshBasicMaterial({color:cor,transparent:true,opacity:opacidade,depthWrite:false,side:THREE.DoubleSide}));return materiaisUrbanismo.get(chave)};
 function desenhar(i){
  if(objs.has(i)){S.remove(objs.get(i));objs.delete(i)}
  const t=T[i],protegido=URB.estaProtegido(urbanismo,i),zonaSolo=urbanismo.zonas[i];if(!t&&!protegido&&!zonaSolo)return;
  const g=new THREE.Group(),x=cx(i),y=cy(i),z=alt(x,y)+(t===14?4:0);
- if(protegido||zonaSolo){const coresZona={residencial:0x35c9a0,comercial:0x4c8ee8,industrial:0xd9a441,misto:0xb477d1,livre:0xd5dce3};const marca=new THREE.Mesh(new THREE.PlaneGeometry(58,58),new THREE.MeshBasicMaterial({color:protegido?0x36c8a4:(coresZona[zonaSolo.uso]||0xd5dce3),transparent:true,opacity:protegido?.28:.16,depthWrite:false,side:THREE.DoubleSide}));marca.rotation.x=-Math.PI/2;marca.position.set(x,z+1,-y);g.add(marca)}
+ if(protegido||zonaSolo){const coresZona={residencial:0x35c9a0,comercial:0x4c8ee8,industrial:0xd9a441,misto:0xb477d1,livre:0xd5dce3};const marca=new THREE.Mesh(planoUrbanismo,materialUrbanismo(protegido?0x36c8a4:(coresZona[zonaSolo.uso]||0xd5dce3),protegido?.28:.16));marca.rotation.x=-Math.PI/2;marca.position.set(x,z+1,-y);g.add(marca)}
  if(!t){S.add(g);objs.set(i,g);return;}
  const bl=(dx,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+h/2,-y+dz);m.castShadow=m.receiveShadow=true;g.add(m)};
  const detalhe=(dx,altura,dz,l,h,f,k)=>{const m=new THREE.Mesh(caixa,mat(k));m.scale.set(l,h,f);m.position.set(x+dx,z+altura,-y+dz);g.add(m)};
