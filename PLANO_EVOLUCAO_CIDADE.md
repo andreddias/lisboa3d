@@ -9,7 +9,8 @@ Este documento define o âmbito aprovado para desenvolvimento. Não significa qu
 ## Estado da implementação
 
 Implementado nesta primeira etapa:
-- Ferramenta no jogo para marcar/desmarcar manualmente áreas protegidas em torno da vista atual.
+- Proteção turística automática no jogo: círculos de 3 km em torno de oito pontos de interesse (Torre de Belém, Padrão dos Descobrimentos, Mosteiro dos Jerónimos, Castelo de São Jorge, Elevador de Santa Justa, Arco da Rua Augusta, MAAT e Cristo Rei), calculados sobre as células de 64 m e aplicados às regras de construção/evolução. A regra é uma aproximação de jogabilidade, não um limite legal/oficial. A visualização temática dos limites automáticos no mapa ainda está pendente.
+- Ferramenta no jogo para marcar/desmarcar manualmente áreas protegidas adicionais em torno da vista atual.
 - Proteção persistente no save, compatível com saves antigos sem o campo de urbanismo.
 - Bloqueio de construção, demolição, requalificação e evolução/degradação automática nas células protegidas.
 - Zoneamento de parcelas com usos residencial, comercial, industrial, misto ou livre e densidade máxima baixa/média/alta; as parcelas ficam identificadas visualmente e as novas construções respeitam o uso definido.
@@ -29,6 +30,8 @@ Ainda por implementar: camada cartográfica oficial das zonas turísticas, expan
 
 ## 1. Zoneamento urbano e planeamento
 
+A proteção automática usa a distância euclidiana em metros no sistema local do mapa, considerando protegida uma célula cujo centro esteja a até 3 000 m de pelo menos um dos pontos turísticos. As áreas circulares sobrepõem-se; a união dos círculos é protegida. A proteção automática não pode ser removida pelo comando manual de desproteção.
+
 - Criar zonas de baixa, média e alta densidade, com usos residencial, comercial, industrial e misto.
 - Permitir ao jogador definir e alterar o uso do solo no território não protegido.
 - Ligar a densidade máxima à acessibilidade, capacidade das infraestruturas e serviços, sem retirar a liberdade de construção.
@@ -43,7 +46,7 @@ Antes de ativar as regras, criar uma camada geográfica versionada com:
 - áreas de enquadramento e proteção em torno de pontos turísticos, apenas quando sustentadas por fonte cartográfica/documental;
 - identificador, nome, fonte, data e tipo de proteção de cada área.
 
-Não usar círculos arbitrários em redor de monumentos nem inferir proteção apenas pela proximidade de uma coordenada. Até existir uma camada validada, as regras automáticas de zoneamento e evolução não devem alterar edifícios originais do mapa.
+Não apresentar os círculos de 3 km como limites oficiais nem inferir proteção legal apenas pela proximidade de uma coordenada. Para efeitos de jogabilidade, o projeto adota provisoriamente um raio circular de 3 km em torno dos oito pontos turísticos listados no estado da implementação. Estes círculos são uma regra conservadora inventada para o simulador: não correspondem a zonas legais, perímetros oficiais nem estudos de impacto. A camada cartográfica oficial continua pendente e, quando existir, deverá substituir ou refinar estes círculos sem reduzir a proteção sem validação.
 
 ## 2. Trânsito e transportes públicos
 

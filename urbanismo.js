@@ -1,6 +1,28 @@
 // Regras de urbanismo independentes da interface e da renderização.
 (function(root){
   const VERSAO=1,USOS=new Set(["residencial","comercial","industrial","misto","livre"]);
+  // Regra de jogo deliberada: raio de 3 km em torno dos principais pontos turísticos.
+  // Estes círculos não representam perímetros legais nem cartografia patrimonial oficial.
+  const RAIO_PROTECAO_TURISTICA=3000,TAMANHO_CELULA=64,LADO_MAPA=256,ORIGEM_MAPA=-8192;
+  const PONTOS_TURISTICOS=[
+    {nome:"Torre de Belém",x:-4806,y:-4263},
+    {nome:"Padrão dos Descobrimentos",x:-3907,y:-4040},
+    {nome:"Mosteiro dos Jerónimos",x:-3980,y:-3573},
+    {nome:"Castelo de São Jorge",x:2399,y:-1869},
+    {nome:"Elevador de Santa Justa",x:1892,y:-2063},
+    {nome:"Arco da Rua Augusta",x:2103,y:-2472},
+    {nome:"MAAT",x:-3017,y:-3818},
+    {nome:"Cristo Rei",x:-933,y:-5762}
+  ];
+  const INDICES_PROTECAO_TURISTICA=(()=>{
+    const indices=[];
+    for(let linha=0;linha<LADO_MAPA;linha++)for(let coluna=0;coluna<LADO_MAPA;coluna++){
+      const x=ORIGEM_MAPA+(coluna+.5)*TAMANHO_CELULA,y=ORIGEM_MAPA+(linha+.5)*TAMANHO_CELULA;
+      if(PONTOS_TURISTICOS.some(p=>(x-p.x)**2+(y-p.y)**2<=RAIO_PROTECAO_TURISTICA**2))indices.push(linha*LADO_MAPA+coluna);
+    }
+    return indices;
+  })();
+  const SET_PROTECAO_TURISTICA=new Set(INDICES_PROTECAO_TURISTICA);
   const DENSIDADES=new Set([1,2,3]);
   function normalizarEstado(valor){
     const s=valor&&typeof valor==="object"?valor:{};
@@ -17,7 +39,7 @@
     }));
     return {versao:VERSAO,protegidos,zonas,projetos};
   }
-  function estaProtegido(estado,indice){const a=estado?.protegidos||[];let lo=0,hi=a.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(a[m]===indice)return true;if(a[m]<indice)lo=m+1;else hi=m-1}return false;}
+  function estaProtegido(estado,indice){if(SET_PROTECAO_TURISTICA.has(indice))return true;const a=estado?.protegidos||[];let lo=0,hi=a.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(a[m]===indice)return true;if(a[m]<indice)lo=m+1;else hi=m-1}return false;}
   function marcarProtecao(estado,indices,proteger=true){
     const s=normalizarEstado(estado),set=new Set(s.protegidos);
     for(const i of indices||[])if(Number.isInteger(i)&&i>=0){if(proteger)set.add(i);else set.delete(i)}
@@ -109,5 +131,5 @@
     for(const r of rotas){const a=r.agency||"Sem operador";operadores[a]=(operadores[a]||0)+1}
     return {fonte:"GTFS estático",tempoReal:false,rotas:rotas.length,operadores,viagensDia:rotas.reduce((s,r)=>s+Math.max(0,Number(r.trips_per_day)||0),0)};
   }
-  root.LisboaUrbanismo={VERSAO,normalizarEstado,estaProtegido,marcarProtecao,definirZona,removerZona,podeConstruir,nivelMaximo,avaliarEvolucao,calcularCapacidades,calcularEconomia,consolidarOrcamento,calcularAmbiente,criarProjeto,avancarProjetos,coordenadasChunk,resumirTransportes};
+  root.LisboaUrbanismo={VERSAO,RAIO_PROTECAO_TURISTICA,PONTOS_TURISTICOS,indicesProtecaoTuristica:()=>INDICES_PROTECAO_TURISTICA.slice(),normalizarEstado,estaProtegido,marcarProtecao,definirZona,removerZona,podeConstruir,nivelMaximo,avaliarEvolucao,calcularCapacidades,calcularEconomia,consolidarOrcamento,calcularAmbiente,criarProjeto,avancarProjetos,coordenadasChunk,resumirTransportes};
 })(globalThis);
