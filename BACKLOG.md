@@ -31,6 +31,13 @@ Este documento distingue funcionalidades implementadas, aproximações ainda exi
 - [x] Mensagens individuais de cidadãos simulados e ligação para sugestões reais (GitHub Issues).
 - [x] Partidas GTFS por hora: o número de veículos depende da hora de Lisboa no momento em que a página abre.
 
+## Interface e experiência de utilização
+
+- [x] Interface reorganizada: HUD compacto, relógio junto a pausa/velocidade, guardar e gestão na barra inferior, painel único para valores financeiros e administração.
+- [x] Reclamações com popup inicial/novas ocorrências, pausa temporária da simulação, registo de leitura e acesso contínuo pelo indicador.
+- [x] Atalho Cidade integrado na barra de controlos e painéis administrativos sem sobreposição.
+- [x] Controlos de exploração agrupados num menu expansível.
+
 ## Correções (dezembro 2026)
 
 - [x] O relatório mensal chamava a função da câmara em vez de contar vizinhos: todas as zonas apareciam sem estrada, saúde e segurança, e o zoom saltava.
