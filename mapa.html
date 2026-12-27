@@ -264,7 +264,7 @@ function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeomet
 {const a=[-1461,-6239],b=[-1391,-2800],dx=b[0]-a[0],dy=b[1]-a[1],ry=Math.atan2(dx,-dy);
  caixa((a[0]+b[0])/2,70,-(a[1]+b[1])/2,24,5,Math.hypot(dx,dy),0xb5331f,ry);
  for(const t of[.3,.72]){const x=a[0]+dx*t,z=-(a[1]+dy*t);for(const s of[-14,14])caixa(x+s,95,z,7,190,9,0xb5331f);for(const y of[110,150,188])caixa(x,y,z,28,6,6,0xb5331f)}
- const y=alt(-933,-5762);caixa(-933,y+40,5762,14,80,14,0xe8e0d0);caixa(-933,y+95,5762,7,30,7,0xe8e0d0);caixa(-933,y+102,5762,28,4,4,0xe8e0d0)}
+ const y=alt(-933,-5762);caixa(-933,y+7,5762,42,14,42,0xd4c9b5);caixa(-933,y+28,5762,18,34,18,0xe8e0d0);caixa(-933,y+49,5762,13,12,13,0xe8e0d0);caixa(-933,y+61,5762,9,10,9,0xe8e0d0);caixa(-933,y+77,5762,7,22,7,0xe8e0d0);caixa(-933,y+82,5762,36,6,7,0xe8e0d0)}
 // Monumentos emblemáticos de Lisboa: modelos procedurais próprios, posicionados no sistema local do mapa.
 const grupoMonumentos=new THREE.Group();S.add(grupoMonumentos);
 const matMon=(cor)=>new THREE.MeshLambertMaterial({color:cor});
@@ -308,6 +308,8 @@ monumento("MAAT",-3104,-3817,g=>{
  const forma=new THREE.Shape();forma.moveTo(-48,-24);forma.quadraticCurveTo(-60,0,-36,25);forma.quadraticCurveTo(0,39,48,18);forma.quadraticCurveTo(60,0,42,-25);forma.quadraticCurveTo(0,-38,-48,-24);
  const geo=new THREE.ExtrudeGeometry(forma,{depth:9,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:3,bevelThickness:4});const o=new THREE.Mesh(geo,vidro);o.rotation.x=-Math.PI/2;o.position.y=3;o.castShadow=true;g.add(o);
 });
+// Cabos principais e pendurais: reforçam a silhueta suspensa da Ponte 25 de Abril.
+{const g=new THREE.Group(),a=[-1461,-6239],b=[-1391,-2800],dx=b[0]-a[0],dy=b[1]-a[1];for(const t of[.3,.72]){const x=a[0]+dx*t,z=-(a[1]+dy*t);for(const side of[-14,14]){linha(g,[x+side,190,z],[a[0]+side,73,-a[1]],1.1,vermelho);linha(g,[x+side,190,z],[b[0]+side,73,-b[1]],1.1,vermelho)}for(let n=1;n<9;n++){const q=n/10,xx=x+dx*(q-.5)*.8,zz=z-dy*(q-.5)*.8;linha(g,[xx,72+115*(1-Math.abs(q-.5)*2),zz],[xx,72,zz],.32,metal)}}S.add(g)}
 for(const g of grupoMonumentos.children){const c=document.createElement("canvas");c.width=512;c.height=96;const ctx=c.getContext("2d");ctx.fillStyle="rgba(16,30,45,.86)";ctx.fillRect(4,8,504,80);ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(g.userData.nome,256,48,480);const tex=new THREE.CanvasTexture(c);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.position.set(0,115,0);sprite.scale.set(115,22,1);g.add(sprite)}
 
 // câmara: voo ou rua
