@@ -40,7 +40,7 @@ jobs:
           node --check sistemas.js
           node --check simulacao.js
           node --check pesquisa.js
-          node --check tempo-real.js
+          node --check horarios.js
           node --check historia.js
           node --check trafego-worker.js
           node --check painel-cidade.js
@@ -72,7 +72,7 @@ jobs:
           node --check sistemas.js
           node --check simulacao.js
           node --check pesquisa.js
-          node --check tempo-real.js
+          node --check horarios.js
           node --check historia.js
           node --check trafego-worker.js
           node --check painel-cidade.js

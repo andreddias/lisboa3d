@@ -3,7 +3,7 @@
 button,#i{background:#fffd;color:#123;border:0;border-radius:7px;padding:7px 11px;font:inherit}button{touch-action:manipulation}#i{position:fixed;bottom:8px;left:8px;font-size:12px}@media(max-width:700px){#m{top:6px;left:6px;right:6px;gap:4px}#m button{min-height:42px;font-size:12px;padding:7px 9px}#i{bottom:6px;left:6px;max-width:70vw;background:#ffffffe8;padding:5px;border-radius:6px}}</style>
 <div id="l" style="position:fixed;inset:0;z-index:9;background:#14222f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
 <b id="lt">A carregar Lisboa…</b><progress id="lp" max="100" value="0" style="width:min(320px,70vw)"></progress></div>
-<div id="m"></div><div id="i"></div><script src="three.min.js"></script><script src="pesquisa.js"></script><script src="tempo-real.js"></script><script src="historia.js"></script><script>
+<div id="m"></div><div id="i"></div><script src="three.min.js"></script><script src="pesquisa.js"></script><script src="horarios.js"></script><script src="historia.js"></script><script>
 (async()=>{
 // A gestão da cidade exige rato/teclado e espaço de ecrã; no telemóvel,
 // avisamos antes de carregar o terreno e iniciar a simulação pesada.
@@ -234,7 +234,7 @@ async function carregarTransportes(){
   const bt=document.createElement("button");bt.textContent="Transportes: ligados";bt.onclick=()=>{grupo.visible=!grupo.visible;bt.textContent=grupo.visible?"Transportes: ligados":"Transportes: ocultos"};m.appendChild(bt);
   for(const [modo,rotulo] of [["bus","Autocarros"],["tram","Elétricos"],["metro","Metro"],["train","Comboios"]]){if(!camadasModo[modo])continue;const filtro=document.createElement("button");filtro.textContent=rotulo+" ✓";filtro.onclick=()=>{camadasModo[modo].visible=!camadasModo[modo].visible;filtro.textContent=rotulo+(camadasModo[modo].visible?" ✓":" ×")};m.appendChild(filtro)}
   const popup=document.createElement("div");popup.style.cssText="display:none;position:fixed;z-index:20;left:50%;bottom:18px;transform:translateX(-50%);max-width:85vw;padding:10px 14px;border-radius:9px;background:#102536ee;color:#fff";document.body.appendChild(popup);
-  const picker=new THREE.Raycaster(),ponto=new THREE.Vector2();R.domElement.addEventListener("click",ev=>{const rect=R.domElement.getBoundingClientRect();ponto.set((ev.clientX-rect.left)/rect.width*2-1,-((ev.clientY-rect.top)/rect.height)*2+1);picker.setFromCamera(ponto,cam);const hit=picker.intersectObjects(paragensPick.map(x=>x.marcador),false)[0];if(!hit){popup.style.display="none";return}const p=paragensPick.find(x=>x.marcador===hit.object)?.dados;if(p){popup.textContent=[p.name||"Paragem sem nome",p.agency||"",p.mode||""].filter(Boolean).join(" · ");popup.style.display="block"}});
+  const picker=new THREE.Raycaster(),ponto=new THREE.Vector2();R.domElement.addEventListener("click",ev=>{const rect=R.domElement.getBoundingClientRect();ponto.set((ev.clientX-rect.left)/rect.width*2-1,-((ev.clientY-rect.top)/rect.height)*2+1);picker.setFromCamera(ponto,cam);const hit=picker.intersectObjects(paragensPick.map(x=>x.marcador),false)[0];if(!hit){popup.style.display="none";return}const p=paragensPick.find(x=>x.marcador===hit.object)?.dados;if(p){const[h,min]=new Intl.DateTimeFormat("pt-PT",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Europe/Lisbon"}).format(new Date()).split(":").map(Number);popup.textContent=[p.name||"Paragem sem nome",p.agency||""].filter(Boolean).join(" · ")+" — Próximas (horário fictício): "+LisboaHorarios.proximos(p.name+p.agency,p.mode,h*60+min).join(", ");popup.style.display="block"}});
   console.info("Transportes carregados:",window.transportesLisboa);
  }catch(e){console.warn("Transportes públicos:",e.message);window.transportesLisboa={erro:e.message}}
 }
@@ -416,7 +416,6 @@ inputPesquisa.addEventListener("keydown",e=>{if(e.key==="Escape"){listaPesquisa.
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea/i.test(document.activeElement?.tagName||"")){e.preventDefault();inputPesquisa.focus()}});
 const btModo=botao("Voo",()=>{rua=!rua;btModo.textContent=rua?"Rua":"Voo"});
 if(!location.search.includes("jogo"))botao("Menu",()=>location.href="./");
-iniciarTempoReal({S,alt,converter:converterCoordenadas,botao});
 iniciarHistoria({grupo:grupoMonumentos,botao,irPara:(x,y)=>{alvo.set(x,alt(x,y),-y);rua=false;btModo.textContent="Voo";dist=420;el=.4}});
 const c=R.domElement;c.oncontextmenu=e=>e.preventDefault();
 c.onpointerdown=e=>c.setPointerCapture(e.pointerId);
