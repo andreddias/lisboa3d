@@ -11,8 +11,9 @@ O âmbito e as regras detalhadas estão em [PLANO_EVOLUCAO_CIDADE.md](PLANO_EVOL
 - [x] **Zoneamento base:** painel permite atribuir usos residencial, comercial, industrial, misto ou livre e densidade baixa/média/alta; o mapa distingue as parcelas, a construção respeita o uso e o crescimento respeita a densidade máxima.
 - [ ] **Zoneamento avançado:** mapas temáticos completos, planeamento por freguesia e regras de densidade ligadas à capacidade das redes e dos serviços.
 - [ ] **Evolução dos bairros:** procura, valorização/desvalorização, conservação, degradação e reabilitação, respeitando a proteção turística.
-- [ ] **Economia municipal:** receitas, impostos, rendas, valor do solo, investimento privado, emprego, custos, dívida e equilíbrio orçamental.
-- [ ] **Serviços por capacidade:** água, eletricidade, saneamento, saúde, educação, polícia, bombeiros, resíduos, estradas e transportes, com procura, cobertura, utilização e custos mensuráveis.
+- [x] **Orçamento municipal discriminado:** o saldo mensal separa receitas residenciais, comerciais e industriais; despesas de juros e manutenção por serviço; e eventos extraordinários. O painel Economia apresenta receitas, despesas e saldo.
+- [ ] **Economia municipal avançada:** impostos/taxas por uso, rendas e valor do solo, estacionamento e transportes, investimento privado, criação/fecho de empresas, custo de vida, dívida de longo prazo e equilíbrio económico.
+- [ ] **Serviços por capacidade operacional:** completar capacidade, procura, cobertura e custos para água, eletricidade, saneamento, saúde, educação, polícia, bombeiros, resíduos, estradas e transportes; inventariar os equipamentos públicos reais já presentes no mapa. Os indicadores iniciais de capacidade instalada e procura simulada já aparecem no painel de sistemas, mas ainda não governam integralmente a prestação dos serviços.
 - [ ] **Mobilidade simulada:** reutilizar GTFS estático de CARRIS, Metro, CP, Fertagus e Carris Metropolitana; simular frequências, capacidade e procura; não usar dados em tempo real.
 - [ ] **Ambiente e qualidade de vida:** poluição, ruído, resíduos, espaços verdes, calor, inundações e incêndios, identificados como estimativas do jogo.
 - [ ] **Mapas de planeamento:** densidade, uso do solo, mobilidade, cobertura de serviços, valor imobiliário e ambiente.
