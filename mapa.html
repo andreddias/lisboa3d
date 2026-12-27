@@ -269,6 +269,7 @@ function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeomet
 const grupoMonumentos=new THREE.Group();S.add(grupoMonumentos);
 const matMon=(cor)=>new THREE.MeshLambertMaterial({color:cor});
 const pedra=matMon(0xd8c9a9),pedraClara=matMon(0xe4d8c0),metal=matMon(0x555d64),vidro=matMon(0x8db5c4);
+const vermelho=matMon(0xb5331f); // material próprio para a estrutura vermelha da Ponte 25 de Abril
 function bloco(g,x,y,z,w,h,d,mat,ry=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
 function cilindro(g,x,y,z,raio,altura,mat,lados=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(raio,raio,altura,lados),mat);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o}
 function linha(g,a,b,raio,mat){const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),dir=vb.clone().sub(va);const o=new THREE.Mesh(new THREE.CylinderGeometry(raio,raio,dir.length(),6),mat);o.position.copy(va.add(vb).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());g.add(o)}
