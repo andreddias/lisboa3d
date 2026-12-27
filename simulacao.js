@@ -99,10 +99,10 @@
   }
   const CUSTO_VIDA=450;
   // valorCelula(i): atratividade da localização (parques, água, serviços)
-  function economia(cidadaos,taxa,valorCelula){
+  function economia(cidadaos,taxa,valorCelula,fatorRenda=()=>1){
     const casas=new Map();let rendas=0,salarios=0,empregados=0,ativos=0,esforco=0;
     for(const c of cidadaos){
-      if(!casas.has(c.casa))casas.set(c.casa,Math.round(250+valorCelula(c.casa)*4));
+      if(!casas.has(c.casa))casas.set(c.casa,Math.round((250+valorCelula(c.casa)*4)*fatorRenda(c.casa)));
       c.renda=casas.get(c.casa);rendas+=c.renda;
       if(c.ativo){ativos++;if(c.emprego>=0){empregados++;salarios+=c.salario}}
       const rendimento=(c.salario||(c.ativo?400:700))*(1-taxa/100);
@@ -170,6 +170,7 @@
       if(alvos.size)pedidos.push({origem,alvos});
     }
     let tempoLivre=0,tempoReal=0;
+    const rotas=[]; // caminhos da primeira parcela, para desenhar carros no mapa
     for(let p=0;p<parcelas.length;p++){
       const tempo=i=>1+.15*Math.pow(carga[i]/capacidadeVia,4);
       const nova=new Float32Array(N);
@@ -188,6 +189,7 @@
         for(const[fim,n]of alvos){
           if(custo[fim]===Infinity){if(!p)semRota+=n;continue}
           const q=n*parcelas[p];for(let i=fim;i!==-1;i=ant[i])nova[i]+=q;
+          if(!p&&fim!==origem){const celulas=[];for(let i=fim;i!==-1;i=ant[i])celulas.push(i);rotas.push({viagens:n,celulas:celulas.reverse()})}
         }
       }
       for(let i=0;i<N;i++)carga[i]+=nova[i];
@@ -195,7 +197,8 @@
     for(let i=0;i<N;i++)if(carga[i]){tempoLivre+=carga[i];tempoReal+=carga[i]*(1+.15*Math.pow(carga[i]/capacidadeVia,4))}
     let saturadas=0,maxima=0;for(let i=0;i<N;i++){if(carga[i]>capacidadeVia)saturadas++;maxima=Math.max(maxima,carga[i])}
     const atraso=tempoLivre?tempoReal/tempoLivre-1:0;
-    return {carga,viagens,semRota,saturadas,ocupacaoMaxima:Math.round(maxima/capacidadeVia*100),congestionamento:Math.round(Math.min(100,atraso*100))};
+    rotas.sort((a,b)=>b.viagens-a.viagens);rotas.length=Math.min(rotas.length,40);
+    return {rotas,capacidadeVia,carga,viagens,semRota,saturadas,ocupacaoMaxima:Math.round(maxima/capacidadeVia*100),congestionamento:Math.round(Math.min(100,atraso*100))};
   }
   function inserir(h,v){let i=h.push(v)-1;while(i){const p=(i-1)>>1;if(h[p][0]<=v[0])break;h[i]=h[p];i=p}h[i]=v}
   function retirar(h){

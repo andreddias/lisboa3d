@@ -54,26 +54,32 @@ Este documento distingue funcionalidades implementadas, aproximações ainda exi
 - [x] Painel do jogo sobreposto aos botões do mapa.
 - [x] A validação do CI não testava o motor de reclamações.
 
+- [x] Pesquisa sem resultados repetidos (mesmo nome e proximidade).
+- [x] Posições em tempo real dos autocarros da Carris Metropolitana (botão em Explorar; por confirmar no site).
+- [x] Rendas do jogo diferenciadas por freguesia segundo dados de referência, com população de 2021 visível no painel Cidade.
+- [x] Carros no mapa a percorrer as rotas casa-trabalho calculadas (grelha de 64 m).
+- [x] Cálculo do tráfego num Web Worker.
+- [x] Participação pública através de um formulário de Issues do GitHub.
+
 ## Parcial / por fazer
 
-- [ ] Transportes: posição em tempo real, atrasos e lotação (exigem APIs de tempo real dos operadores). Os horários por hora só chegam ao site depois de o workflow GTFS voltar a gerar `dados/transportes.json`.
-- [ ] Calibração com dados oficiais (Censos, dados.cm-lisboa.pt): os salários, rendas e capacidades são parâmetros inventados para o jogo.
-- [ ] Canal de participação pública próprio (precisa de um servidor).
-- [ ] O tráfego calculado não move individualmente os carros visíveis no mapa.
+- [ ] Tempo real da CARRIS, Metro, CP e Fertagus; atrasos e lotação.
+- [ ] Confirmar população e rendas diretamente no INE; calibrar salários e capacidades (continuam a ser parâmetros do jogo).
+- [ ] Canal de participação próprio, sem conta GitHub (exige servidor e uma decisão sobre alojamento e moderação).
+- [ ] Simular no worker também o mercado de trabalho e a economia.
 
 ## Património e objetivos dinâmicos
 
 - [x] Objetivos do jogo com apresentação temporária, reaparecimento periódico e consulta manual; o cartão visual desaparece por completo quando não há texto visível.
 - [x] Modelos procedurais estilizados para Torre de Belém, Padrão dos Descobrimentos, Mosteiro dos Jerónimos, Castelo de São Jorge, Elevador de Santa Justa, Arco da Rua Augusta e MAAT, com detalhes adicionais de fachada, ameias, arcarias e estrutura; melhoria da Ponte 25 de Abril e Cristo Rei.
 - [ ] Melhorar progressivamente a fidelidade arquitetónica, validar posições e escalas com referências oficiais e criar modelos LOD/GLB otimizados.
-- [ ] Fichas históricas interativas e modo de visita guiada entre monumentos.
+- [x] Fichas históricas e visita guiada entre monumentos.
 
 ## Próximas fases sugeridas
 
-1. **Calibração:** importar população e rendas oficiais por freguesia, com fonte e data.
-2. **Tempo real:** GTFS-Realtime onde os operadores o publiquem.
-3. **Desempenho:** passar a simulação mensal para um Web Worker em cidades grandes.
-4. **Modularização:** dividir `mapa.html` em ficheiros JavaScript testáveis.
+1. **Calibração:** descarregar as tabelas do INE e acrescentar salários.
+2. **Tempo real:** GTFS-Realtime dos restantes operadores, onde o publiquem.
+3. **Modularização:** continuar a dividir `mapa.html` (monumentos, transportes, atores).
 
 ## Critérios de qualidade
 

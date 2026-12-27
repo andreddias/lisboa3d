@@ -17,6 +17,10 @@ function iniciarPainelCidade(jogo){
    if(!com.length)linha("Ainda não construíste casas nem postos de trabalho em nenhuma freguesia.");
    for(const f of com)linha(`${f.nome}: ${f.residentes} residentes · ${f.empregados} empregados · ${f.desempregados} sem emprego · ${f.postos} postos · renda média ${f.renda} € · satisfação ${f.satisfacao}%`);
    linha("Limites: "+(s.fonteFreguesias||"indisponíveis"));
+   const cal=s.calibracao;if(!cal)return;
+   titulo("Dados reais de referência");
+   for(const[nome,d]of Object.entries(cal.freguesias))linha(`${nome}: ${d.populacao2021.toLocaleString("pt-PT")} residentes (2021) · renda mediana ${d.rendaM2.toFixed(2)} €/m²`);
+   linha("População: "+cal.fontes.populacao);linha("Rendas: "+cal.fontes.renda);
   },
   Cidadãos(s){
    const h=el("div");caixa.appendChild(h);h.append("Hora: "+hora+"h ");botao(h,"−",()=>hora=(hora+23)%24);botao(h,"+",()=>hora=(hora+1)%24);
@@ -26,14 +30,14 @@ function iniciarPainelCidade(jogo){
    titulo("Moradores");
    for(const c of [...s.cidadaos].sort((a,b)=>a.satisfacao-b.satisfacao).slice(0,15))
     linha(`${c.nome}, ${c.idade} · ${s.nomeFreguesia(c.casa)} · ${c.emprego>=0?"salário "+c.salario+" €":c.ativo?"sem emprego":"reformado"} · renda ${c.renda} € · ${SIM.localAHora(c,hora)} · ${c.decisao==="ficar"?"está bem":c.decisao}`);
-   const a=el("a","Enviar uma sugestão real sobre o jogo (GitHub)");a.href="https://github.com/andreddias/lisboa3d/issues/new";a.target="_blank";a.rel="noopener";caixa.appendChild(a);
+   const a=el("a","Enviar uma sugestão real sobre o jogo (GitHub)");a.href="https://github.com/andreddias/lisboa3d/issues/new?template=sugestao.md";a.target="_blank";a.rel="noopener";caixa.appendChild(a);
   },
   Economia(s){
    const r=s.resumo,ab=s.abastecimento||SIM.cadeiaAbastecimento([],[]);
    linha(`Habitantes simulados: ${s.cidadaos.length}`);linha(`Salário médio: ${r.salarioMedio||0} € · Renda média: ${r.rendaMedia||0} €`);
    linha(`Desemprego: ${r.desemprego||0}% · Sem folga no orçamento: ${r.emDificuldade||0}%`);
    linha(`Abastecimento do comércio: ${Math.round(ab.abastecimento*100)}% (indústria ${ab.producao}, procura ${ab.procura})`);
-   linha(`Dívida: ${s.divida} €`);linha("Valores do modelo do jogo, não são estatísticas oficiais.");
+   linha(`Dívida: ${s.divida} €`);linha("Valores do modelo do jogo, não são estatísticas oficiais. Só a diferença de rendas entre freguesias segue os dados de referência.");
   },
   Mobilidade(s){
    const t=s.trafego;if(!t)return linha("Sem dados.");

@@ -1,0 +1,106 @@
+{
+ "consultadoEm": "2026-12-27",
+ "fontes": {
+  "populacao": "Censos 2021 (acredito que sejam os resultados provisórios), via Wikipédia (Lista de freguesias da Área Metropolitana de Lisboa); fonte secundária, por confirmar no INE",
+  "renda": "INE, rendas medianas de novos contratos, 12 meses até ao 2.º trimestre de 2026, via lisbohemian.com/pt/dados/rendas/; fonte secundária, por confirmar no INE"
+ },
+ "rendaM2Cidade": 17.43,
+ "freguesias": {
+  "Ajuda": {
+   "populacao2021": 14313,
+   "rendaM2": 18.47
+  },
+  "Alcântara": {
+   "populacao2021": 13852,
+   "rendaM2": 17.26
+  },
+  "Alvalade": {
+   "populacao2021": 33313,
+   "rendaM2": 16.24
+  },
+  "Areeiro": {
+   "populacao2021": 21167,
+   "rendaM2": 15.57
+  },
+  "Arroios": {
+   "populacao2021": 33307,
+   "rendaM2": 16.67
+  },
+  "Avenidas Novas": {
+   "populacao2021": 23261,
+   "rendaM2": 18.26
+  },
+  "Beato": {
+   "populacao2021": 12185,
+   "rendaM2": 15.99
+  },
+  "Belém": {
+   "populacao2021": 16549,
+   "rendaM2": 17.42
+  },
+  "Benfica": {
+   "populacao2021": 35367,
+   "rendaM2": 16.28
+  },
+  "Campo de Ourique": {
+   "populacao2021": 22146,
+   "rendaM2": 19.23
+  },
+  "Campolide": {
+   "populacao2021": 14794,
+   "rendaM2": 18.48
+  },
+  "Carnide": {
+   "populacao2021": 18029,
+   "rendaM2": 16.86
+  },
+  "Estrela": {
+   "populacao2021": 20308,
+   "rendaM2": 20.0
+  },
+  "Lumiar": {
+   "populacao2021": 46338,
+   "rendaM2": 15.04
+  },
+  "Marvila": {
+   "populacao2021": 35482,
+   "rendaM2": 18.33
+  },
+  "Misericórdia": {
+   "populacao2021": 9660,
+   "rendaM2": 19.95
+  },
+  "Olivais": {
+   "populacao2021": 32184,
+   "rendaM2": 16.58
+  },
+  "Parque das Nações": {
+   "populacao2021": 22382,
+   "rendaM2": 18.88
+  },
+  "Penha de França": {
+   "populacao2021": 28485,
+   "rendaM2": 16.77
+  },
+  "Santa Clara": {
+   "populacao2021": 23650,
+   "rendaM2": 13.39
+  },
+  "Santa Maria Maior": {
+   "populacao2021": 10052,
+   "rendaM2": 19.92
+  },
+  "Santo António": {
+   "populacao2021": 11062,
+   "rendaM2": 21.55
+  },
+  "São Domingos de Benfica": {
+   "populacao2021": 34081,
+   "rendaM2": 16.36
+  },
+  "São Vicente": {
+   "populacao2021": 13956,
+   "rendaM2": 18.44
+  }
+ }
+}
