@@ -21,8 +21,8 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  const luzes=[],sinais=[];
  const commuters=[],commutersGroup=new THREE.Group();S.add(commutersGroup);
  alternar("Agentes pendulares",commutersGroup);
- const commuterBody=new THREE.SphereGeometry(1.25,8,6),commuterMaterial=mat(0xffd166);
- let hashMobilidade=-1,ultimoMovimento=0;
+ const commuterGeo=new THREE.BoxGeometry(5.2,1.8,2.5),commuterMaterial=mat(0xffd166);
+ let ultimoMovimento=0;
  function eEstrada(i){return i>=0&&i<N&&(via[i]||T[i]===4||T[i]===14)}
  function estradaProxima(origem){
   const ox=origem%L,oy=origem/L|0;let melhor=-1,dist=1e9;
@@ -32,44 +32,31 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
   }
   return melhor;
  }
- function caminhoEstradas(inicio,fim){
-  if(inicio<0||fim<0||inicio===fim)return null;
-  const anterior=new Int32Array(N);anterior.fill(-2);
-  const fila=new Int32Array(N);let cabeca=0,cauda=0;fila[cauda++]=inicio;anterior[inicio]=-1;
-  while(cabeca<cauda){
-   const i=fila[cabeca++];if(i===fim)break;
-   const x=i%L,y=i/L|0;
-   const vizinhos=[x>0?i-1:-1,x<L-1?i+1:-1,y>0?i-L:-1,y<L-1?i+L:-1];
-   for(const j of vizinhos)if(j>=0&&anterior[j]===-2&&eEstrada(j)){anterior[j]=i;fila[cauda++]=j}
-  }
-  if(anterior[fim]===-2)return null;
-  const caminho=[];for(let i=fim;i!==-1;i=anterior[i])caminho.push(i);
-  caminho.reverse();return caminho;
- }
- function construirCommuters(residencias,locaisTrabalho){
-  commutersGroup.clear();commuters.length=0;
-  if(!residencias.length||!locaisTrabalho.length)return;
-  const total=Math.min(12,residencias.length,locaisTrabalho.length*2);
-  for(let n=0;n<total;n++){
-   const casa=residencias[n%residencias.length],trabalho=locaisTrabalho[(n*3+Math.floor(n/2))%locaisTrabalho.length];
-   const inicio=estradaProxima(casa),fim=estradaProxima(trabalho);
-   const caminho=caminhoEstradas(inicio,fim);if(!caminho||caminho.length<2)continue;
-   const ida=caminho.concat(caminho.slice(0,-1).reverse()),pontos=ida.map(i=>({x:cx(i),y:cy(i)})),acumulado=[0];let comprimento=0;
+ // carros que percorrem as rotas casa-trabalho calculadas pela simulação
+ let rotasDesenhadas=null;
+ function construirCommuters(t){
+  commutersGroup.clear();commuters.length=0;rotasDesenhadas=t?.rotas||null;
+  if(!t?.rotas?.length)return;
+  const total=t.rotas.reduce((s,r)=>s+r.viagens,0),maximo=60;
+  for(const r of t.rotas){
+   const n=Math.max(1,Math.min(6,Math.round(r.viagens/total*maximo)));
+   const ida=r.celulas.concat(r.celulas.slice(0,-1).reverse()),pontos=ida.map(i=>({x:cx(i),y:cy(i),i})),acumulado=[0];let comprimento=0;
    for(let k=1;k<pontos.length;k++){comprimento+=Math.hypot(pontos[k].x-pontos[k-1].x,pontos[k].y-pontos[k-1].y);acumulado.push(comprimento)}
-   if(comprimento<1)continue;
-   const pessoa=new THREE.Group(),corpo=new THREE.Mesh(commuterBody,commuterMaterial);corpo.scale.y=1.7;corpo.position.y=2.2;pessoa.add(corpo);
-   pessoa.position.set(pontos[0].x,alt(pontos[0].x,pontos[0].y)+.5,-pontos[0].y);commutersGroup.add(pessoa);
-   commuters.push({pessoa,pontos,acumulado,comprimento,distancia:(n*97)%comprimento,velocidade:5.5+(n%4)*.7});
+   for(let k=0;k<n&&commuters.length<maximo&&comprimento>1;k++){
+    const carro=new THREE.Mesh(commuterGeo,commuterMaterial);commutersGroup.add(carro);
+    commuters.push({pessoa:carro,pontos,acumulado,comprimento,distancia:k*comprimento/n,velocidade:11,carga:t.carga,capacidade:t.capacidadeVia});
+   }
   }
  }
  function atualizarCommuters(dt){
   for(const a of commuters){
-   a.distancia=(a.distancia+dt*a.velocidade)%a.comprimento;
    let k=0;while(k<a.acumulado.length-2&&a.acumulado[k+1]<a.distancia)k++;
-   const p=a.pontos[k],q=a.pontos[k+1],seg=Math.max(.001,a.acumulado[k+1]-a.acumulado[k]),t=(a.distancia-a.acumulado[k])/seg;
+   const lentidao=1+.15*Math.pow(a.carga[a.pontos[k].i]/a.capacidade,4);
+   a.distancia=(a.distancia+dt*a.velocidade/Math.min(5,lentidao))%a.comprimento;
+   const p=a.pontos[k],q=a.pontos[k+1],seg=Math.max(.001,a.acumulado[k+1]-a.acumulado[k]),t=Math.max(0,Math.min(1,(a.distancia-a.acumulado[k])/seg));
    const x=p.x+(q.x-p.x)*t,y=p.y+(q.y-p.y)*t;
-   a.pessoa.position.set(x,alt(x,y)+.5,-y);
-   a.pessoa.rotation.y=Math.atan2(-(q.y-p.y),q.x-p.x);
+   a.pessoa.position.set(x,alt(x,y)+2,-y);
+   a.pessoa.rotation.y=Math.atan2(q.y-p.y,q.x-p.x);
   }
  }
  let fase=0,ultimo=0,ultimoCalculo=0,infraHash=-1,indice={satisfacao:62,poluicao:18,criminalidade:20,congestionamento:15,necessidades:50};
@@ -102,10 +89,7 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
  }
  function calcular(){
   let habitantes=0,edificios=0,industria=0,comercio=0,estradas=0,parques=0,policia=0,escolas=0,saude=0,zonasSemServico=0,semEnergia=0,semAgua=0,semSaude=0,semSeguranca=0,hash=0,empregos=0;
-  const residencias=[],locaisTrabalho=[];let novoHashMobilidade=0;
   for(let i=0;i<N;i++){
-   if(T[i]===1&&nv[i]){residencias.push(i);novoHashMobilidade=(novoHashMobilidade+Math.imul(i+1,nv[i]+11))>>>0}
-   if((T[i]===2||T[i]===3||T[i]===15)&&nv[i]){locaisTrabalho.push(i);novoHashMobilidade=(novoHashMobilidade+Math.imul(i+1,nv[i]+29))>>>0}
    if(T[i]===4||T[i]===14||via[i]){estradas++;hash=(hash+Math.imul(i+1,31))>>>0;}
    if(T[i]===7)parques++;
    if(T[i]===8)policia++;
@@ -121,7 +105,7 @@ function iniciarSistemasUrbanos({S,alt,cidade}){
     if(!perto(i,cidade.raio("seguranca",6),j=>T[j]===8))semSeguranca++;
    }
   }
-  if(novoHashMobilidade!==hashMobilidade){hashMobilidade=novoHashMobilidade;construirCommuters(residencias,locaisTrabalho)}
+  const trafegoAtual=cidade.trafego();if((trafegoAtual?.rotas||null)!==rotasDesenhadas)construirCommuters(trafegoAtual);
   let verdeScore=Math.min(20,parques/Math.max(1,edificios)*180),servicos=Math.min(18,(policia+escolas+saude)*1.5);
   const densidadeIndustrial=Math.min(35,industria/Math.max(1,edificios)*120);
   const carga=cidade.trafego()?.congestionamento||0;

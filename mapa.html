@@ -3,7 +3,7 @@
 button,#i{background:#fffd;color:#123;border:0;border-radius:7px;padding:7px 11px;font:inherit}button{touch-action:manipulation}#i{position:fixed;bottom:8px;left:8px;font-size:12px}@media(max-width:700px){#m{top:6px;left:6px;right:6px;gap:4px}#m button{min-height:42px;font-size:12px;padding:7px 9px}#i{bottom:6px;left:6px;max-width:70vw;background:#ffffffe8;padding:5px;border-radius:6px}}</style>
 <div id="l" style="position:fixed;inset:0;z-index:9;background:#14222f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
 <b id="lt">A carregar Lisboa…</b><progress id="lp" max="100" value="0" style="width:min(320px,70vw)"></progress></div>
-<div id="m"></div><div id="i"></div><script src="three.min.js"></script><script>
+<div id="m"></div><div id="i"></div><script src="three.min.js"></script><script src="pesquisa.js"></script><script src="tempo-real.js"></script><script src="historia.js"></script><script>
 (async()=>{
 // A gestão da cidade exige rato/teclado e espaço de ecrã; no telemóvel,
 // avisamos antes de carregar o terreno e iniciar a simulação pesada.
@@ -386,19 +386,19 @@ async function pesquisarLocal(termo){
  const pedido=++pedidoPesquisa;listaPesquisa.replaceChildren();listaPesquisa.hidden=false;
  mostrarResultado("A pesquisar…","A procurar locais em Lisboa.");
  try{
-  const url="https://photon.komoot.io/api/?q="+encodeURIComponent(termo+" Lisboa Portugal")+"&lat=38.7223&lon=-9.1393&limit=10";
+  const url="https://photon.komoot.io/api/?q="+encodeURIComponent(termo+" Lisboa Portugal")+"&lat=38.7223&lon=-9.1393&limit=30";
   const resposta=await fetch(url,{headers:{Accept:"application/json"}});
   if(!resposta.ok)throw new Error("O serviço de pesquisa está temporariamente indisponível.");
   const dados=await resposta.json();if(pedido!==pedidoPesquisa)return;
   listaPesquisa.replaceChildren();
-  const encontrados=(dados.features||[]).map(f=>{
+  const encontrados=LisboaPesquisa.agrupar((dados.features||[]).map(f=>{
    const p=f.properties||{},c=f.geometry?.coordinates||[],lon=Number(c[0]),lat=Number(c[1]);
    if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
    const [x,y]=converterCoordenadas(lat,lon);
    const nome=p.name||p.street||p.locality||p.city||"Local sem nome";
    const detalhe=[p.street,p.housenumber,p.district||p.city||p.county].filter(Boolean).join(", ");
    return {nome,detalhe,x,y};
-  }).filter(Boolean);
+  }).filter(Boolean));
   if(!encontrados.length){mostrarResultado("Nenhum resultado encontrado","Tenta outro nome ou acrescenta a freguesia.");return}
   encontrados.forEach(local=>{
    const dentro=Math.abs(local.x)<=8100&&Math.abs(local.y)<=8100;
@@ -416,6 +416,8 @@ inputPesquisa.addEventListener("keydown",e=>{if(e.key==="Escape"){listaPesquisa.
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea/i.test(document.activeElement?.tagName||"")){e.preventDefault();inputPesquisa.focus()}});
 const btModo=botao("Voo",()=>{rua=!rua;btModo.textContent=rua?"Rua":"Voo"});
 if(!location.search.includes("jogo"))botao("Menu",()=>location.href="./");
+iniciarTempoReal({S,alt,converter:converterCoordenadas,botao});
+iniciarHistoria({grupo:grupoMonumentos,botao,irPara:(x,y)=>{alvo.set(x,alt(x,y),-y);rua=false;btModo.textContent="Voo";dist=420;el=.4}});
 const c=R.domElement;c.oncontextmenu=e=>e.preventDefault();
 c.onpointerdown=e=>c.setPointerCapture(e.pointerId);
 c.onpointermove=e=>{if(!e.buttons)return;if(e.buttons&2&&!rua){const k=dist/600;alvo.x-=(Math.cos(az)*e.movementX+Math.sin(az)*e.movementY)*k;alvo.z-=(-Math.sin(az)*e.movementX+Math.cos(az)*e.movementY)*k}

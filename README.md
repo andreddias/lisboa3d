@@ -192,3 +192,10 @@ A simulação mensal usa 30 segundos por mês em ×1, 15 segundos em ×2 e 7,5 s
 ## Objetivos dinâmicos e património de Lisboa
 
 No modo de jogo, o objetivo atual surge temporariamente com transição suave, reaparece periodicamente e pode ser consultado manualmente pelo botão **Objetivo**. Quando o texto está oculto, o cartão e o respetivo fundo também desaparecem por completo. No mapa de exploração foram acrescentados modelos procedurais estilizados para a Torre de Belém, Padrão dos Descobrimentos, Mosteiro dos Jerónimos, Castelo de São Jorge, Elevador de Santa Justa, Arco da Rua Augusta e MAAT, além de melhorias estilizadas na Ponte 25 de Abril e no Cristo Rei. Os modelos receberam detalhes adicionais de arcarias, vãos, ameias, travamentos metálicos e remates escultóricos. São representações para navegação e reconhecimento, não réplicas arquitetónicas de precisão ou modelos oficiais.
+
+## Pesquisa, tempo real e visita guiada
+
+- A pesquisa junta resultados repetidos com o mesmo nome.
+- **Explorar → Tempo real CM** mostra os autocarros da Carris Metropolitana (API pública, atualização a cada 20 s).
+- **Explorar → Visita guiada** percorre os monumentos com uma ficha histórica.
+- `dados/calibracao.json` guarda população (Censos 2021) e rendas medianas (INE) por freguesia, obtidas de fontes secundárias.
