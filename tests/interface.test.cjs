@@ -68,3 +68,12 @@ test("material vermelho da Ponte 25 de Abril está declarado antes da sua utiliz
  assert.ok(declaracao>=inicio,"material vermelho declarado no escopo dos monumentos");
  assert.ok(uso>declaracao,"material declarado antes da construção dos cabos");
 });
+
+
+test("o modo de jogo carrega o motor e o painel de urbanismo",()=>{
+ assert.match(mapa,/"urbanismo\\.js"/);
+ assert.match(mapa,/"painel-urbanismo\\.js"/);
+ assert.match(jogo,/marcarProtecaoVista/);
+ assert.match(jogo,/URB\\.estaProtegido/);
+ assert.match(jogo,/URB\\.nivelMaximo/);
+});
