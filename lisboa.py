@@ -105,6 +105,8 @@ def preparar():
     for (a, b), t in mosaicos.items():
         with open(os.path.join(DADOS, f"m_{a}_{b}.json"), "w") as f:
             json.dump(t, f, separators=(",", ":"))
+    with open(os.path.join(DADOS, "mosaicos.json"), "w") as f:
+        json.dump(sorted(f"{a}_{b}" for a, b in mosaicos), f, separators=(",", ":"))
     print("Edifícios:", sum(len(t["b"]) for t in mosaicos.values()))
     open(os.path.join(DADOS, "pronto"), "w").close()
 
