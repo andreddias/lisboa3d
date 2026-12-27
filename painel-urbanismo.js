@@ -5,7 +5,7 @@
   const css=document.createElement("style");
   css.textContent="#painel-urbanismo{position:fixed;right:12px;top:12px;z-index:28;width:min(330px,calc(100vw - 24px));max-height:65vh;overflow:auto;box-sizing:border-box;padding:12px;border:1px solid #ffffff35;border-radius:13px;background:#10202cf2;color:#f5f8fc;font:12px system-ui;box-shadow:0 8px 28px #0006}#painel-urbanismo button,#painel-urbanismo select{min-height:36px;border:1px solid #ffffff40;border-radius:8px;background:#263b50;color:#fff;padding:6px 9px;font:inherit}#painel-urbanismo button{cursor:pointer}#painel-urbanismo .linha-urb{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#painel-urbanismo label{display:grid;gap:4px;flex:1;min-width:100px}#painel-urbanismo small{display:block;color:#c4d2df;line-height:1.45}#painel-urbanismo .estado-urb{padding:8px;border-radius:8px;background:#ffffff12;margin-top:8px}";
   document.head.appendChild(css);
-  const abrir=document.createElement("button");abrir.type="button";abrir.textContent="Urbanismo";abrir.style.cssText="position:fixed;right:12px;top:62px;z-index:27;min-height:40px;padding:8px 12px;border:1px solid #ffffff50;border-radius:9px;background:#102b42e8;color:#fff;font:600 12px system-ui";
+  const abrir=document.createElement("button");abrir.type="button";abrir.textContent="Urbanismo";abrir.style.cssText="min-height:40px;padding:8px 12px;border:1px solid #ffffff50;border-radius:9px;background:#102b42e8;color:#fff;font:600 12px system-ui";
   const painel=document.createElement("aside");painel.id="painel-urbanismo";painel.hidden=true;
   const topo=document.createElement("div");topo.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px";
   const titulo=document.createElement("b");titulo.textContent="Planeamento urbano";
@@ -35,15 +35,16 @@
   const estado=document.createElement("div");estado.className="estado-urb";estado.setAttribute("role","status");estado.textContent="Posiciona a vista sobre a área que pretendes proteger ou zonear.";
   const resumo=document.createElement("small");
   const atualizar=()=>{const s=jogo.resumoUrbanismo();resumo.textContent=s.protegidos+" quadrículas protegidas · "+s.parcelasZoneadas+" parcelas com zoneamento.";};
+  const barraMapa=document.getElementById("m");
+  const arrumarPainel=()=>{painel.style.top=Math.max(12,(barraMapa?.getBoundingClientRect().bottom||0)+8)+"px"};
   painel.append(topo,nota,raioLabel);
   const acoesProtecao=document.createElement("div");acoesProtecao.className="linha-urb";acoesProtecao.append(proteger,libertar);
   const escolhas=document.createElement("div");escolhas.className="linha-urb";escolhas.append(usoLabel,densLabel);
   const acoesZona=document.createElement("div");acoesZona.className="linha-urb";acoesZona.append(zonear,limpar);
   painel.append(acoesProtecao,escolhas,acoesZona,estado,resumo);
-  abrir.onclick=()=>{painel.hidden=!painel.hidden;atualizar()};
-  document.body.append(abrir,painel);
-  if(innerWidth<=700)abrir.style.top="58px";
-  addEventListener("resize",()=>{abrir.style.top=innerWidth<=700?"58px":"62px"});
+  abrir.onclick=()=>{painel.hidden=!painel.hidden;if(!painel.hidden)arrumarPainel();atualizar()};
+  if(barraMapa)barraMapa.appendChild(abrir);else document.body.appendChild(abrir);
+  document.body.appendChild(painel);addEventListener("resize",arrumarPainel);
  }
  root.iniciarPainelUrbanismo=iniciarPainelUrbanismo;
 })(globalThis);
