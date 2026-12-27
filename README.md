@@ -173,3 +173,14 @@ A simulação mensal usa 30 segundos por mês em ×1, 15 segundos em ×2 e 7,5 s
 - O **Jornal Municipal** publica um resumo mensal com satisfação, reclamações novas/ativas/resolvidas e o principal problema ou acontecimento do mês.
 - As reclamações são agregadas por freguesia (limites CAOP 2020 simplificados); fora de Lisboa usam zonas Norte/Sul e Este/Oeste. A simulação não recolhe queixas reais de moradores de Lisboa.
 - A satisfação e os indicadores continuam a ser modelos simplificados do jogo; não são medições oficiais nem uma previsão do comportamento real da população.
+
+
+## Interface de jogo — HUD e menus
+
+- O HUD apresenta apenas o resumo essencial da cidade; o mês e o ano ficam junto aos controlos de tempo.
+- Pausar/retomar, velocidade, guardar, reclamações e gestão estão reunidos numa barra flutuante no canto inferior direito.
+- Impostos, empréstimos, amortização, procura de terreno livre, nova cidade e dicas estão agrupados no painel **Gestão**. O painel mostra dinheiro disponível, saldo mensal, dívida, imposto, população e empregos.
+- As reclamações novas podem abrir um diálogo municipal automaticamente. O diálogo pausa temporariamente a simulação, pode ser fechado por botão, clique no fundo ou Esc e deixa um atalho permanente com a contagem de reclamações na barra de controlos.
+- Depois de consultadas, as reclamações não voltam a interromper o jogo; continuam acessíveis pelo atalho. Novas reclamações voltam a gerar um aviso. O estado de leitura é guardado separadamente no navegador.
+- O atalho **Cidade** integra a mesma barra de controlos. Os painéis Cidade e Gestão fecham-se mutuamente para evitar sobreposição.
+- Os controlos de exploração (voo/rua, clima, carros, peões, ciclo dia/noite, mobilidade, semáforos, iluminação e menu) estão agrupados num menu expansível junto à pesquisa.
