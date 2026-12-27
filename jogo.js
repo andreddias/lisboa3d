@@ -204,10 +204,10 @@ const caixaReclamacoes=document.createElement("section");caixaReclamacoes.id="ca
 popupReclamacoes.innerHTML='<div class="cartao-reclamacoes"><header><div><small>ATENDIMENTO MUNICIPAL</small><h2 id="titulo-reclamacoes">Reclamações dos moradores</h2></div><button type="button" id="fechar-reclamacoes" aria-label="Fechar reclamações">×</button></header><div id="lista-reclamacoes"></div></div>';
 popupReclamacoes.querySelector("#lista-reclamacoes").appendChild(caixaReclamacoes);document.body.appendChild(popupReclamacoes);
 let idsReclamacoesVistas=new Set();try{idsReclamacoesVistas=new Set(JSON.parse(localStorage.getItem("lisboa3d-reclamacoes-vistas-v1")||"[]"))}catch{}
-const fecharPopupReclamacoes=()=>{popupReclamacoes.style.display="none";reclamacoes.filter(x=>x.estado==="aberta").forEach(x=>idsReclamacoesVistas.add(x.id));try{localStorage.setItem("lisboa3d-reclamacoes-vistas-v1",JSON.stringify([...idsReclamacoesVistas]))}catch{}};
+let pausaAntesPopup=false;const fecharPopupReclamacoes=()=>{popupReclamacoes.style.display="none";pausado=pausaAntesPopup;btPausa.textContent=pausado?"▶":"⏸";reclamacoes.filter(x=>x.estado==="aberta").forEach(x=>idsReclamacoesVistas.add(x.id));try{localStorage.setItem("lisboa3d-reclamacoes-vistas-v1",JSON.stringify([...idsReclamacoesVistas]))}catch{}};
 popupReclamacoes.querySelector("#fechar-reclamacoes").onclick=fecharPopupReclamacoes;
 popupReclamacoes.addEventListener("click",e=>{if(e.target===popupReclamacoes)fecharPopupReclamacoes()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&popupReclamacoes.style.display!=="none")fecharPopupReclamacoes()});
-const abrirPopupReclamacoes=()=>{atualizarPainelReclamacoes();popupReclamacoes.style.display="grid";popupReclamacoes.querySelector("#fechar-reclamacoes").focus()};
+const abrirPopupReclamacoes=()=>{pausaAntesPopup=pausado;pausado=true;atualizarPainelReclamacoes();popupReclamacoes.style.display="grid";popupReclamacoes.querySelector("#fechar-reclamacoes").focus()};
 const btReclamacoes=bt(painelControles,"Reclamações · 0",abrirPopupReclamacoes);
 const btPausa=bt(painelControles,"⏸",()=>{pausado=!pausado;btPausa.textContent=pausado?"▶":"⏸";btPausa.title=pausado?"Retomar a simulação":"Pausar a simulação";btPausa.setAttribute("aria-label",btPausa.title);msg=pausado?"Simulação pausada. O tempo não avança.":"Simulação retomada."});
 btPausa.title="Pausar a simulação";btPausa.setAttribute("aria-label",btPausa.title);
