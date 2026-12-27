@@ -79,6 +79,13 @@
     const despesas=Math.round(Math.max(0,custosServicos)+Math.max(0,manutencao)+Math.max(0,juros));
     return {receitaFiscal,receitaPrivada,receitaTransportes:Math.max(0,Math.round(receitaTransportes)),receitas,despesas,saldo:receitas-despesas};
   }
+  function consolidarOrcamento(receitas={},despesas={},eventos=0){
+    const r={};for(const[k,v]of Object.entries(receitas))r[k]=Math.round(Number.isFinite(v)?v:0);
+    const d={};for(const[k,v]of Object.entries(despesas))d[k]=Math.round(Math.max(0,Number.isFinite(v)?v:0));
+    const totalReceitas=Object.values(r).reduce((s,v)=>s+v,0)+Math.max(0,Math.round(eventos));
+    const totalDespesas=Object.values(d).reduce((s,v)=>s+v,0)+Math.max(0,Math.round(-eventos));
+    return {receitas:r,despesas:d,eventos:Math.round(eventos),totalReceitas,totalDespesas,saldo:totalReceitas-totalDespesas};
+  }
   function calcularAmbiente({parques=0,arvores=0,industria=0,trafego=0,residuos=0,aguaPoluida=0}={}){
     const verde=Math.min(100,parques*.8+arvores*.2);
     const poluicao=Math.max(0,Math.min(100,industria*.45+trafego*.35+residuos*.15+aguaPoluida*.05-verde*.12));
@@ -102,5 +109,5 @@
     for(const r of rotas){const a=r.agency||"Sem operador";operadores[a]=(operadores[a]||0)+1}
     return {fonte:"GTFS estático",tempoReal:false,rotas:rotas.length,operadores,viagensDia:rotas.reduce((s,r)=>s+Math.max(0,Number(r.trips_per_day)||0),0)};
   }
-  root.LisboaUrbanismo={VERSAO,normalizarEstado,estaProtegido,marcarProtecao,definirZona,removerZona,podeConstruir,nivelMaximo,avaliarEvolucao,calcularCapacidades,calcularEconomia,calcularAmbiente,criarProjeto,avancarProjetos,coordenadasChunk,resumirTransportes};
+  root.LisboaUrbanismo={VERSAO,normalizarEstado,estaProtegido,marcarProtecao,definirZona,removerZona,podeConstruir,nivelMaximo,avaliarEvolucao,calcularCapacidades,calcularEconomia,consolidarOrcamento,calcularAmbiente,criarProjeto,avancarProjetos,coordenadasChunk,resumirTransportes};
 })(globalThis);
