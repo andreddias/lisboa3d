@@ -19,11 +19,10 @@ O âmbito e as regras detalhadas estão em [PLANO_EVOLUCAO_CIDADE.md](PLANO_EVOL
 - [ ] **Mapas de planeamento:** densidade, uso do solo, mobilidade, cobertura de serviços, valor imobiliário e ambiente.
 - [ ] **Obras municipais e turismo:** projetos com custos/prazos/impactos; turismo como pressão económica simulada sem alterar áreas protegidas.
 - [ ] **Expansão para além do mapa original:** migrar grelha fixa 256×256 para chunks/coordenadas de mundo; manter Lisboa real intacta e permitir bairros novos fora da área original.
-- [ ] **Migração de saves:** manter compatibilidade e validar saves antigos com testes de regressão.
+- [x] **Compatibilidade dos saves com urbanismo:** saves antigos sem o campo de proteção/zoneamento são carregados com valores por omissão; os novos dados ficam guardados no mesmo save e têm testes de normalização.
+- [ ] **Migração estrutural dos saves:** adaptar o formato para chunks na expansão do mapa e validar saves antigos com testes de regressão de ponta a ponta.
 
 ## Trabalho técnico já identificado
-
-- [ ] **Expansão efetiva do mapa:** o motor de jogo ainda usa grelha fixa 256×256; o modelo de coordenadas/chunks foi definido, mas falta migrar renderização, redes, tráfego, serviços e saves para construção para além da área original.
 
 - [ ] Confirmar população e rendas diretamente no INE; calibrar salários e capacidades (hoje são parâmetros do jogo).
 - [ ] Canal de participação próprio, sem conta GitHub (exige servidor, alojamento e moderação).
