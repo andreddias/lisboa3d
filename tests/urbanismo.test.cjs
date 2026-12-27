@@ -56,3 +56,10 @@ test("resumo de transportes usa só os dados estáticos fornecidos",()=>{
  const r=U.resumirTransportes({routes:[{agency:"Carris",trips_per_day:10},{agency:"Metro",trips_per_day:4}]});
  assert.equal(r.tempoReal,false);assert.equal(r.rotas,2);assert.equal(r.viagensDia,14);
 });
+
+test("orçamento municipal discrimina receitas, despesas e eventos",()=>{
+ const o=U.consolidarOrcamento({residencial:100,comercial:50},{saude:20,estradas:10},15);
+ assert.equal(o.totalReceitas,165);assert.equal(o.totalDespesas,30);assert.equal(o.saldo,135);
+ const negativo=U.consolidarOrcamento({residencial:100},{energia:30},-12);
+ assert.equal(negativo.totalReceitas,100);assert.equal(negativo.totalDespesas,42);assert.equal(negativo.saldo,58);
+});
