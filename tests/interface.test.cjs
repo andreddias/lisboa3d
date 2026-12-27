@@ -50,6 +50,7 @@ test("objetivos temporários reaparecem e podem ser consultados manualmente",()=
 test("mapa inclui modelos próprios dos principais monumentos de Lisboa",()=>{
  for(const nome of ["Torre de Belém","Padrão dos Descobrimentos","Mosteiro dos Jerónimos","Castelo de São Jorge","Elevador de Santa Justa","Arco da Rua Augusta","MAAT","Cabos principais e pendurais","y+82,5762,36,6,7"])assert.ok(mapa.includes(nome),nome);
  assert.match(mapa,/grupoMonumentos/);
+ for(const detalhe of ["Silhuetas escultóricas simplificadas","Arcaria frontal","Ameias contínuas","Travamentos diagonais adicionais","Remate superior","Nervuras suaves"])assert.ok(mapa.includes(detalhe),detalhe);
 });
 
 
