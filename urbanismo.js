@@ -4,7 +4,7 @@
   const DENSIDADES=new Set([1,2,3]);
   function normalizarEstado(valor){
     const s=valor&&typeof valor==="object"?valor:{};
-    const protegidos=[...new Set((Array.isArray(s.protegidos)?s.protegidos:[]).filter(Number.isInteger).filter(i=>i>=0))];
+    const protegidos=[...new Set((Array.isArray(s.protegidos)?s.protegidos:[]).filter(Number.isInteger).filter(i=>i>=0))].sort((a,b)=>a-b);
     const zonas={};
     for(const [chave,z] of Object.entries(s.zonas||{})){
       const i=Number(chave);
@@ -17,7 +17,7 @@
     }));
     return {versao:VERSAO,protegidos,zonas,projetos};
   }
-  function estaProtegido(estado,indice){return estado.protegidos.includes(indice)}
+  function estaProtegido(estado,indice){const a=estado?.protegidos||[];let lo=0,hi=a.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(a[m]===indice)return true;if(a[m]<indice)lo=m+1;else hi=m-1}return false;}
   function marcarProtecao(estado,indices,proteger=true){
     const s=normalizarEstado(estado),set=new Set(s.protegidos);
     for(const i of indices||[])if(Number.isInteger(i)&&i>=0){if(proteger)set.add(i);else set.delete(i)}
