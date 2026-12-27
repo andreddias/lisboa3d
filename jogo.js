@@ -178,7 +178,7 @@ function passarMes(){mes++;propagar(5,luz);propagar(6,cano);contas();let semE=0,
    {texto:"Festival de Lisboa: o comércio teve um mês forte.",impacto:Math.max(300,Math.round(ec*.8))},
    {texto:"Feira de emprego: novas oportunidades aumentaram a receita.",impacto:Math.max(250,Math.round(ei*.7))},
    {texto:"Onda de calor: os serviços municipais tiveram custos extra.",impacto:-Math.max(250,Math.round(pop*.35))},
-   {texto:"Obras e manutenção: a cidade investiu na rede pública.",impacto:-Math.max(200,Math.round(custo*.08))}
+   {texto:"Obras e manutenção: a cidade investiu na rede pública.",impacto:-Math.max(200,Math.round(orcamentoDetalhado.totalDespesas*.08))}
   ];
   const evento=eventos[Math.random()*eventos.length|0];din+=evento.impacto;saldo+=evento.impacto;orcamentoDetalhado=URB.consolidarOrcamento(orcamentoDetalhado.receitas,orcamentoDetalhado.despesas,evento.impacto);msg+=" Evento: "+evento.texto+" ("+(evento.impacto>=0?"+":"")+evento.impacto+" €).";
  }
