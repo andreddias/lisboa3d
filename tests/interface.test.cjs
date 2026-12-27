@@ -34,3 +34,9 @@ test("controlos de exploração são recolhíveis e Cidade integra o dock",()=>{
  assert.match(mapa,/id="abrir-exploracao"/);
  assert.match(cidade,/barraControles.appendChild\(abrir\)/);
 });
+
+test("objetivo fica abaixo da barra superior sem sobrepor pesquisa ou controlos",()=>{
+ assert.match(jogo,/getElementById\("m"\)\.getBoundingClientRect\(\)\.bottom/);
+ assert.match(jogo,/new ResizeObserver\(arrumarHud\)\.observe\(document\.getElementById\("m"\)\)/);
+ assert.doesNotMatch(jogo,/#hud\{top:(?:12|8)px!important/);
+});
