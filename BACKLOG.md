@@ -64,7 +64,7 @@ Este documento distingue funcionalidades implementadas, aproximações ainda exi
 ## Património e objetivos dinâmicos
 
 - [x] Objetivos do jogo com apresentação temporária, reaparecimento periódico e consulta manual.
-- [x] Modelos procedurais estilizados para Torre de Belém, Padrão dos Descobrimentos, Mosteiro dos Jerónimos, Castelo de São Jorge, Elevador de Santa Justa, Arco da Rua Augusta e MAAT.
+- [x] Modelos procedurais estilizados para Torre de Belém, Padrão dos Descobrimentos, Mosteiro dos Jerónimos, Castelo de São Jorge, Elevador de Santa Justa, Arco da Rua Augusta e MAAT, com melhoria da Ponte 25 de Abril e Cristo Rei.
 - [ ] Melhorar progressivamente a fidelidade arquitetónica, validar posições e escalas com referências oficiais e criar modelos LOD/GLB otimizados.
 - [ ] Fichas históricas interativas e modo de visita guiada entre monumentos.
 
