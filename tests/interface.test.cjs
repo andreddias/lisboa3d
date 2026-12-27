@@ -77,3 +77,4 @@ test("o modo de jogo carrega o motor e o painel de urbanismo",()=>{
  assert.ok(jogo.includes("URB.estaProtegido"));
  assert.ok(jogo.includes("URB.nivelMaximo"));
 });
+\n\ntest("os indicadores urbanos comparam capacidade instalada e procura simulada",()=>{\n const sistemas=fs.readFileSync("sistemas.js","utf8");\n assert.match(sistemas,/calcularCapacidades/);\n assert.match(sistemas,/capacidadeServico/);\n assert.match(sistemas,/utilizacao/);\n});\n
