@@ -4,10 +4,10 @@ function iniciarPainelCidade(jogo){
  const el=(tag,texto,estilo)=>{const e=document.createElement(tag);if(texto!==undefined)e.textContent=texto;if(estilo)e.style.cssText=estilo;return e};
  const caixa=el("section",undefined,"display:none;position:fixed;left:8px;right:8px;bottom:125px;margin:auto;max-width:640px;max-height:48vh;overflow:auto;z-index:20;background:#fffffff8;color:#142536;border-radius:12px;padding:12px;box-shadow:0 4px 24px #0005;font:12px system-ui;line-height:1.5");
  caixa.id="painel-cidade";
- const abrir=el("button","Cidade","position:fixed;right:8px;bottom:70px;z-index:21;padding:8px 14px;border:0;border-radius:9px;background:#1769a6;color:#fff;font:600 13px system-ui");
+ const abrir=el("button","Cidade","padding:9px 12px;border:1px solid #ffffff35;border-radius:9px;background:#263b50;color:#f7fbff;font:600 13px system-ui;cursor:pointer");
  let aba="Freguesias",hora=8;
- abrir.onclick=()=>{caixa.style.display=caixa.style.display==="none"?"block":"none";atualizar()};
- document.body.append(caixa,abrir);
+ abrir.onclick=()=>{caixa.style.display=caixa.style.display==="none"?"block":"none";const gestao=document.getElementById("painel-gestao");if(caixa.style.display==="block"&&gestao)gestao.style.display="none";atualizar()};
+ document.body.append(caixa);const barraControles=document.getElementById("controles-jogo");if(barraControles)barraControles.appendChild(abrir);else document.body.appendChild(abrir);
  const botao=(pai,texto,acao,ativo)=>{const b=el("button",texto,"margin:0 4px 4px 0;padding:5px 9px;border:1px solid #9ab;border-radius:7px;background:"+(ativo?"#dceaf5":"#fff")+";color:#142536");b.onclick=()=>{acao();atualizar()};pai.appendChild(b);return b};
  const linha=t=>caixa.appendChild(el("div",t,"padding:3px 0;border-bottom:1px solid #d5dfe6"));
  const titulo=t=>caixa.appendChild(el("h4",t,"margin:10px 0 3px"));
