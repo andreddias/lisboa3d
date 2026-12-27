@@ -46,7 +46,7 @@ Antes de ativar as regras, criar uma camada geográfica versionada com:
 - áreas de enquadramento e proteção em torno de pontos turísticos, apenas quando sustentadas por fonte cartográfica/documental;
 - identificador, nome, fonte, data e tipo de proteção de cada área.
 
-Não usar círculos arbitrários em redor de monumentos nem inferir proteção apenas pela proximidade de uma coordenada. Para efeitos de jogabilidade, o projeto adota provisoriamente um raio circular de 3 km em torno dos oito pontos turísticos listados no estado da implementação. Estes círculos são uma regra conservadora inventada para o simulador: não correspondem a zonas legais, perímetros oficiais nem estudos de impacto. A camada cartográfica oficial continua pendente e, quando existir, deverá substituir ou refinar estes círculos sem reduzir a proteção sem validação.
+Não apresentar os círculos de 3 km como limites oficiais nem inferir proteção legal apenas pela proximidade de uma coordenada. Para efeitos de jogabilidade, o projeto adota provisoriamente um raio circular de 3 km em torno dos oito pontos turísticos listados no estado da implementação. Estes círculos são uma regra conservadora inventada para o simulador: não correspondem a zonas legais, perímetros oficiais nem estudos de impacto. A camada cartográfica oficial continua pendente e, quando existir, deverá substituir ou refinar estes círculos sem reduzir a proteção sem validação.
 
 ## 2. Trânsito e transportes públicos
 
