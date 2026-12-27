@@ -56,7 +56,7 @@
     if(nivel>0&&pontuacao<25)return {acao:"degradar",nivel:nivel-1,protegido:false,pontuacao};
     return {acao:"manter",nivel,protegido:false,pontuacao};
   }
-  function calcularCapacidades({T,nv}){
+  function calcularCapacidades({T,nv,via}){
     const capacidade={agua:0,energia:0,saude:0,educacao:0,seguranca:0,bombeiros:0,residuos:0,transportes:0};
     for(let i=0;i<T.length;i++){
       const n=Math.max(1,nv[i]||1),t=T[i];
@@ -67,7 +67,7 @@
       if(t===8)capacidade.seguranca+=500*n;
       if(t===9)capacidade.bombeiros+=350*n;
       if(t===12)capacidade.residuos+=700*n;
-      if(t===4||t===14)capacidade.transportes+=60;
+      if(t===4||t===14||via?.[i])capacidade.transportes+=60;
     }
     return capacidade;
   }
