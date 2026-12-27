@@ -85,3 +85,11 @@ test("os indicadores urbanos comparam capacidade instalada e procura simulada",(
  assert.match(sistemas,/capacidadeServico/);
  assert.match(sistemas,/utilizacao/);
 });
+
+
+test("o painel Economia apresenta o orçamento municipal discriminado",()=>{
+ assert.match(jogo,/orcamentoDetalhado/);
+ assert.match(cidade,/Orçamento municipal/);
+ assert.match(cidade,/Total de receitas/);
+ assert.match(cidade,/Total de despesas/);
+});
