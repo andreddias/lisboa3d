@@ -41,6 +41,13 @@ test("objetivo fica abaixo da barra superior sem sobrepor pesquisa ou controlos"
  assert.doesNotMatch(jogo,/#hud\{top:(?:12|8)px!important/);
 });
 
+test("o painel do objetivo não mantém o fundo do HUD quando está oculto",()=>{
+ // O cartão da missão pertence ao modo de jogo e o seu CSS é injetado por jogo.js.
+ assert.match(jogo,/#missao\{display:none/);
+ assert.match(jogo,/#missao\.visivel\{display:block\}/);
+ assert.match(jogo,/#hud\{background:transparent!important/);
+});
+
 test("objetivos temporários reaparecem e podem ser consultados manualmente",()=>{
  assert.match(jogo,/temporizadorObjetivo=setInterval/);
  assert.match(jogo,/8500/);
@@ -50,6 +57,7 @@ test("objetivos temporários reaparecem e podem ser consultados manualmente",()=
 test("mapa inclui modelos próprios dos principais monumentos de Lisboa",()=>{
  for(const nome of ["Torre de Belém","Padrão dos Descobrimentos","Mosteiro dos Jerónimos","Castelo de São Jorge","Elevador de Santa Justa","Arco da Rua Augusta","MAAT","Cabos principais e pendurais","y+82,5762,36,6,7"])assert.ok(mapa.includes(nome),nome);
  assert.match(mapa,/grupoMonumentos/);
+ for(const detalhe of ["Silhuetas escultóricas simplificadas","Arcaria frontal","Ameias contínuas","Travamentos diagonais adicionais","Remate superior","Nervuras suaves"])assert.ok(mapa.includes(detalhe),detalhe);
 });
 
 
