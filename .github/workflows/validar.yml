@@ -43,6 +43,8 @@ jobs:
           node --check trafego-worker.js
           node --check painel-cidade.js
           node --check reclamacoes.js
+          node --check urbanismo.js
+          node --check painel-urbanismo.js
           node --test tests/*.test.cjs
           python - <<'PY'
           import re

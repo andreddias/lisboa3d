@@ -6,17 +6,17 @@ Só trabalho por fazer. O que já existe está descrito no README.
 
 O âmbito e as regras detalhadas estão em [PLANO_EVOLUCAO_CIDADE.md](PLANO_EVOLUCAO_CIDADE.md). A implementação deve ser faseada e manter a construção livre.
 
-- [ ] **Proteção turística e patrimonial:** obter e validar polígonos das zonas turísticas e áreas de enquadramento; impedir alterações automáticas e demolição; não inventar buffers.
-- [ ] **Zoneamento urbano:** usos residencial, comercial, industrial e misto; baixa/média/alta densidade; permitir alteração do uso do solo fora das áreas protegidas.
+- [ ] **Camada oficial de proteção turística e patrimonial:** obter e validar polígonos das zonas turísticas e áreas de enquadramento com fonte cartográfica/documental; importar para o jogo sem inventar buffers. Até lá, o jogador deve marcar manualmente as áreas a preservar.
+- [ ] **Zoneamento avançado:** mapas temáticos completos, planeamento por freguesia e regras de densidade ligadas à capacidade das redes e dos serviços.
 - [ ] **Evolução dos bairros:** procura, valorização/desvalorização, conservação, degradação e reabilitação, respeitando a proteção turística.
-- [ ] **Economia municipal:** receitas, impostos, rendas, valor do solo, investimento privado, emprego, custos, dívida e equilíbrio orçamental.
-- [ ] **Serviços por capacidade:** água, eletricidade, saneamento, saúde, educação, polícia, bombeiros, resíduos, estradas e transportes, com procura, cobertura, utilização e custos mensuráveis.
+- [ ] **Economia municipal avançada:** impostos/taxas por uso, rendas e valor do solo, estacionamento e transportes, investimento privado, criação/fecho de empresas, custo de vida, dívida de longo prazo e equilíbrio económico.
+- [ ] **Serviços por capacidade operacional:** completar capacidade, procura, cobertura e custos para água, eletricidade, saneamento, saúde, educação, polícia, bombeiros, resíduos, estradas e transportes; inventariar os equipamentos públicos reais já presentes no mapa. Os indicadores iniciais de capacidade instalada e procura simulada já aparecem no painel de sistemas, mas ainda não governam integralmente a prestação dos serviços.
 - [ ] **Mobilidade simulada:** reutilizar GTFS estático de CARRIS, Metro, CP, Fertagus e Carris Metropolitana; simular frequências, capacidade e procura; não usar dados em tempo real.
 - [ ] **Ambiente e qualidade de vida:** poluição, ruído, resíduos, espaços verdes, calor, inundações e incêndios, identificados como estimativas do jogo.
 - [ ] **Mapas de planeamento:** densidade, uso do solo, mobilidade, cobertura de serviços, valor imobiliário e ambiente.
 - [ ] **Obras municipais e turismo:** projetos com custos/prazos/impactos; turismo como pressão económica simulada sem alterar áreas protegidas.
 - [ ] **Expansão para além do mapa original:** migrar grelha fixa 256×256 para chunks/coordenadas de mundo; manter Lisboa real intacta e permitir bairros novos fora da área original.
-- [ ] **Migração de saves:** manter compatibilidade e validar saves antigos com testes de regressão.
+- [ ] **Migração estrutural dos saves:** adaptar o formato para chunks na expansão do mapa e validar saves antigos com testes de regressão de ponta a ponta.
 
 ## Trabalho técnico já identificado
 

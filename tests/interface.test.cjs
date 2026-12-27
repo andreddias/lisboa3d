@@ -68,3 +68,28 @@ test("material vermelho da Ponte 25 de Abril está declarado antes da sua utiliz
  assert.ok(declaracao>=inicio,"material vermelho declarado no escopo dos monumentos");
  assert.ok(uso>declaracao,"material declarado antes da construção dos cabos");
 });
+
+
+test("o modo de jogo carrega o motor e o painel de urbanismo",()=>{
+ assert.ok(mapa.includes('"urbanismo.js"'));
+ assert.ok(mapa.includes('"painel-urbanismo.js"'));
+ assert.match(jogo,/marcarProtecaoVista/);
+ assert.ok(jogo.includes("URB.estaProtegido"));
+ assert.ok(jogo.includes("URB.nivelMaximo"));
+});
+
+
+test("os indicadores urbanos comparam capacidade instalada e procura simulada",()=>{
+ const sistemas=fs.readFileSync("sistemas.js","utf8");
+ assert.match(sistemas,/calcularCapacidades/);
+ assert.match(sistemas,/capacidadeServico/);
+ assert.match(sistemas,/utilizacao/);
+});
+
+
+test("o painel Economia apresenta o orçamento municipal discriminado",()=>{
+ assert.match(jogo,/orcamentoDetalhado/);
+ assert.match(cidade,/Orçamento municipal/);
+ assert.match(cidade,/Total de receitas/);
+ assert.match(cidade,/Total de despesas/);
+});
