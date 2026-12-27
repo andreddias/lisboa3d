@@ -33,6 +33,9 @@ Este documento distingue funcionalidades implementadas, aproximações ainda exi
 
 ## Interface e experiência de utilização
 
+- [x] HUD final: indicadores, estado, relógio, controlos e botão Sair reunidos lado a lado numa única barra inferior que guarda e regressa ao menu principal.
+
+
 - [x] Interface reorganizada: HUD compacto, relógio junto a pausa/velocidade, guardar e gestão na barra inferior, painel único para valores financeiros e administração.
 - [x] Reclamações com popup inicial/novas ocorrências, pausa temporária da simulação, registo de leitura e acesso contínuo pelo indicador.
 - [x] Atalho Cidade integrado na barra de controlos e painéis administrativos sem sobreposição.
