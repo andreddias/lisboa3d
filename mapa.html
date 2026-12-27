@@ -470,7 +470,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
 i.textContent=matchMedia("(pointer:coarse)").matches?(location.search.includes("jogo")?"Desliza para olhar · Usa o direcional para mover · Ferramentas na barra inferior":"Desliza para olhar · Usa os botões superiores para navegar"):"Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
 const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size),"A levantar os edifícios…");if(vivos.size>=20){clearInterval(inicio);l.remove();window.pronto=true}},200);
 if(location.search.includes("jogo")){const carregar=src=>new Promise((ok,erro)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>erro(new Error("falta "+src));document.body.appendChild(s)});
- (async()=>{for(const src of["reclamacoes.js","simulacao.js","painel-cidade.js","jogo.js","sistemas.js"])await carregar(src);
-  await iniciarJogo({S,cam,c,alt,classes,alvo,existentes,perto:d=>{dist=d}});window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo})})().catch(e=>{i.textContent="Erro no jogo: "+e.message})}
+ (async()=>{for(const src of["reclamacoes.js","simulacao.js","urbanismo.js","painel-cidade.js","jogo.js","painel-urbanismo.js","sistemas.js"])await carregar(src);
+  await iniciarJogo({S,cam,c,alt,classes,alvo,existentes,perto:d=>{dist=d}});window.iniciarPainelUrbanismo?.(window.jogo);window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo})})().catch(e=>{i.textContent="Erro no jogo: "+e.message})}
 })().catch(e=>{lt.textContent="Erro: "+e.message});
 </script>
