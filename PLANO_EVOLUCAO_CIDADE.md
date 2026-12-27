@@ -6,6 +6,17 @@ Transformar Lisboa 3D num simulador de construção livre e gestão urbana de lo
 
 Este documento define o âmbito aprovado para desenvolvimento. Não significa que as funcionalidades abaixo já estejam implementadas.
 
+## Estado da implementação
+
+Implementado nesta primeira etapa:
+- Ferramenta no jogo para marcar/desmarcar manualmente áreas protegidas em torno da vista atual.
+- Proteção persistente no save, compatível com saves antigos sem o campo de urbanismo.
+- Bloqueio de construção, demolição, requalificação e evolução/degradação automática nas células protegidas.
+- Zoneamento de parcelas com usos residencial, comercial, industrial, misto ou livre e densidade máxima baixa/média/alta; as parcelas ficam identificadas visualmente e as novas construções respeitam o uso definido.
+- Indicadores iniciais de capacidade instalada dos serviços comparada com procura simulada.
+
+Ainda por implementar: camada cartográfica oficial das zonas turísticas, expansão real para além da grelha atual, economia municipal integrada, capacidade operacional completa dos serviços, mobilidade avançada, ambiente, obras e restante ciclo urbano. A existência de funções de cálculo no módulo não significa que esses sistemas estejam integrados no jogo.
+
 ## Regras obrigatórias do projeto
 
 1. **Construção livre:** o mapa real é o ponto de partida, não uma fronteira. O jogador pode expandir para terreno novo fora da área original.
