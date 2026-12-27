@@ -15,21 +15,33 @@ O âmbito e as regras detalhadas estão em [PLANO_EVOLUCAO_CIDADE.md](PLANO_EVOL
 - [ ] **Ambiente e qualidade de vida:** poluição, ruído, resíduos, espaços verdes, calor, inundações e incêndios, identificados como estimativas do jogo.
 - [ ] **Mapas de planeamento:** densidade, uso do solo, mobilidade, cobertura de serviços, valor imobiliário e ambiente.
 - [ ] **Obras municipais e turismo:** projetos com custos/prazos/impactos; turismo como pressão económica simulada sem alterar áreas protegidas.
-- [ ] **Expansão para além do mapa original:** migrar grelha fixa 256×256 para chunks/coordenadas de mundo; manter Lisboa real intacta e permitir bairros novos fora da área original.
-- [ ] **Migração estrutural dos saves:** adaptar o formato para chunks na expansão do mapa e validar saves antigos com testes de regressão de ponta a ponta.
+
+## Expansão por Portugal: o que falta
+
+- [ ] Confirmar no site publicado que o relevo (Terrain Tiles) carrega e alinha com Lisboa; nos testes foi simulado.
+- [ ] Medir o desempenho em hardware real com várias zonas cheias: toda a cidade é desenhada e simulada de uma vez, sem limitar o que está longe.
+- [ ] Rios e albufeiras com mais detalhe (os atuais são aproximados e faltam muitos).
+- [ ] Afinar a regra dos 50% e o tamanho da zona depois de jogar (são cerca de 2000 construções por zona cheia de terra).
+- [ ] Freguesias, mapas temáticos e pesquisa fora de Lisboa.
 
 ## Trabalho técnico já identificado
 
 - [ ] Confirmar população e rendas diretamente no INE; calibrar salários e capacidades (hoje são parâmetros do jogo).
-- [ ] Canal de participação próprio, sem conta GitHub (exige servidor, alojamento e moderação).
 - [ ] Passar o mercado de trabalho e a economia para o Web Worker.
 - [ ] Continuar a dividir `mapa.html` (monumentos, transportes, atores).
 - [ ] Monumentos: continuar a aumentar a fidelidade, validar em navegador todas as implantações e escalas e substituir os modelos procedurais simplificados por modelos LOD/GLB quando disponíveis.
-- [ ] Exportar e importar a cidade gravada (hoje perde-se ao limpar o navegador).
 - [ ] Testes automáticos do jogo num navegador (hoje só há testes de lógica e de texto do código).
 - [ ] Equilibrar orçamento e aprovação no início do jogo.
 - [ ] Ficheiro LICENSE e confirmação dos termos de uso dos limites das freguesias (CAOP).
 - [ ] Confirmar as datas das fichas históricas em fontes oficiais.
+
+## Adiado: exige serviço pago ou servidor
+
+Fora do âmbito enquanto não houver nada pago.
+
+- [ ] Gravação na nuvem, para continuar a cidade noutro computador.
+- [ ] Canal de participação próprio, sem conta GitHub (servidor, alojamento e moderação).
+- [ ] Vários jogadores (também não é pretendido).
 
 ## Critérios de qualidade
 
@@ -39,4 +51,4 @@ O âmbito e as regras detalhadas estão em [PLANO_EVOLUCAO_CIDADE.md](PLANO_EVOL
 - Executar testes automatizados e verificar os workflows antes de integrar alterações na branch principal.
 - Distinguir sempre estimativas do jogo, dados GTFS estáticos e horários fictícios.
 - Nunca alterar o mapa real ou zonas turísticas/patrimoniais protegidas por ação automática.
-- Nunca tratar o limite atual do mapa como limite de construção depois da implementação da expansão.
+- Nunca tratar os 16 km de Lisboa como limite de construção.

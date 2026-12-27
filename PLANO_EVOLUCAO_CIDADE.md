@@ -17,7 +17,7 @@ Implementado nesta primeira etapa:
 - Indicadores iniciais de capacidade instalada dos serviços comparada com procura simulada, com nota explícita sobre equipamentos reais ainda não inventariados.
 - Orçamento mensal discriminado por receita residencial/comercial/industrial, manutenção por serviço, juros e eventos extraordinários; apresentado no painel Economia.
 
-Ainda por implementar: camada cartográfica oficial das zonas turísticas, expansão real para além da grelha atual, economia municipal avançada (impostos diferenciados, rendas, valor do solo e investimento privado), capacidade operacional completa dos serviços, mobilidade avançada, ambiente, obras e restante ciclo urbano. A existência de funções de cálculo no módulo não significa que esses sistemas estejam integrados no jogo.
+Ainda por implementar: camada cartográfica oficial das zonas turísticas, economia municipal avançada (impostos diferenciados, rendas, valor do solo e investimento privado), capacidade operacional completa dos serviços, mobilidade avançada, ambiente, obras e restante ciclo urbano. A existência de funções de cálculo no módulo não significa que esses sistemas estejam integrados no jogo.
 
 ## Regras obrigatórias do projeto
 
@@ -114,18 +114,11 @@ Adicionar mapas temáticos ativáveis para:
 
 ## 9. Expansão para além do mapa original
 
-A implementação atual usa uma grelha fixa de 256 × 256 células de 64 m (16,384 km de lado), coincidente com a área de referência. A expansão exige uma mudança estrutural:
+**Implementado** (ver README): Lisboa mantém os índices originais; as zonas de 64 × 64 células são acrescentadas pela ordem de abertura (`grelha.js`), sobre Portugal continental sem cidades. Abertura gratuita, contígua, com 50% de preenchimento da zona mais recente. Gravação em IndexedDB com migração, exportar e importar; minimapa nacional.
 
-- substituir índices globais fixos por coordenadas de mundo e chunks endereçados por coordenadas inteiras;
-- manter a área original como conjunto de chunks com terreno, ruas e edifícios reais;
-- gerar/carregar terreno novo nos chunks exteriores sem copiar ou deslocar os dados de Lisboa;
-- permitir construir estradas, redes, serviços e bairros nos chunks novos;
-- fazer simulação, pesquisa de vizinhança, tráfego e serviços atravessarem fronteiras entre chunks;
-- gravar apenas alterações do jogador por chunk, com versão de save e migração do formato antigo;
-- carregar/descarregar chunks conforme a câmara e limitar a simulação distante para manter desempenho;
-- impedir que a expansão altere o relevo, o rio, os edifícios e as ruas reais já existentes.
+Continua em aberto (ver BACKLOG): limitar a simulação e o desenho do que está longe, e detalhe dos rios.
 
-A expansão inicial deve ser contígua à área original e visualmente coerente. A geração procedural não deve inventar monumentos, edifícios históricos nem dados oficiais.
+A geração de terreno não deve inventar monumentos, edifícios históricos nem dados oficiais.
 
 ## Sequência recomendada de implementação
 
@@ -153,7 +146,7 @@ A expansão inicial deve ser contígua à área original e visualmente coerente.
 3. Melhorar rede rodoviária, cruzamentos e estacionamento.
 4. Testar trajetos, transferências, lotação e efeitos no congestionamento.
 
-### Fase E — Expansão livre
+### Fase E — Expansão livre (implementada, falta otimizar o que está longe)
 1. Criar sistema de chunks e coordenadas de mundo.
 2. Migrar o mapa atual sem alterar a sua posição ou conteúdo.
 3. Permitir construção e redes fora da área original.
