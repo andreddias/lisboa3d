@@ -63,3 +63,18 @@ test("orçamento municipal discrimina receitas, despesas e eventos",()=>{
  const negativo=U.consolidarOrcamento({residencial:100},{energia:30},-12);
  assert.equal(negativo.totalReceitas,100);assert.equal(negativo.totalDespesas,42);assert.equal(negativo.saldo,58);
 });
+
+
+test("proteção turística automática cobre um raio de 3 km e não pode ser removida manualmente",()=>{
+ assert.equal(U.RAIO_PROTECAO_TURISTICA,3000);
+ assert.ok(U.PONTOS_TURISTICOS.some(p=>p.nome==="Arco da Rua Augusta"));
+ const indices=U.indicesProtecaoTuristica();
+ assert.ok(indices.length>0);
+ const arco=U.PONTOS_TURISTICOS.find(p=>p.nome==="Arco da Rua Augusta");
+ const dentro=(Math.floor((arco.x+8192)/64)+256*Math.floor((arco.y+8192)/64));
+ assert.equal(U.estaProtegido({},dentro),true);
+ const fora=0;
+ assert.equal(U.estaProtegido({},fora),false);
+ const s=U.marcarProtecao({},[dentro],false);
+ assert.equal(U.estaProtegido(s,dentro),true);
+});
