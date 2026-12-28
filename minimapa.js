@@ -4,9 +4,9 @@ function iniciarMinimapa({pais,posicao,irPara,abertos}){
  if(!matchMedia("(pointer:fine)").matches)return null;
  const PT=window.LisboaPortugal,T=168,cv=document.createElement("canvas"),ppp=Math.min(2,devicePixelRatio||1);
  cv.id="minimapa";cv.width=cv.height=T*ppp;cv.title="Portugal: clica para ir · roda do rato para ampliar";
- cv.style.cssText="position:fixed;left:72px;top:24vh;right:auto;bottom:auto;width:260px;height:260px;border-radius:50%;border:2px solid #fff;box-shadow:0 5px 22px #0008;background:#3f7fa8;cursor:crosshair;z-index:23;transition:opacity .18s ease,filter .18s ease";
+ cv.style.cssText="position:fixed;left:72px;top:24vh;right:auto;bottom:auto;width:208px;height:208px;border-radius:50%;border:2px solid #fff;box-shadow:0 5px 22px #0008;background:#3f7fa8;cursor:crosshair;z-index:23;transition:opacity .18s ease,filter .18s ease";
  document.body.appendChild(cv);
- const ajustarGlobo=()=>{const pequeno=innerWidth<700,baixo=innerHeight<620;cv.style.left=pequeno?"12px":"72px";cv.style.top=baixo?"25vh":"24vh";cv.style.width=cv.style.height=pequeno?"min(190px,42vw)":"min(260px,22vw)";credito.style.left=pequeno?"12px":"76px";credito.style.top=baixo?"calc(25vh + min(194px,42vw))": "calc(24vh + min(266px,22vw))"};
+ const ajustarGlobo=()=>{const pequeno=innerWidth<700,baixo=innerHeight<620;cv.style.left=pequeno?"12px":"72px";cv.style.top=baixo?"25vh":"24vh";cv.style.width=cv.style.height=pequeno?"min(190px,42vw)":"min(208px,18vw)";credito.style.left=pequeno?"12px":"76px";credito.style.top=baixo?"calc(25vh + min(194px,42vw))": "calc(24vh + min(214px,18vw))"};
  window.addEventListener("resize",ajustarGlobo);
  const credito=document.createElement("small");credito.textContent="Relevo: Terrain Tiles (EU-DEM, SRTM) · CAOP · Natural Earth";
  credito.style.cssText="position:fixed;left:76px;top:calc(28vh + 266px);right:auto;bottom:auto;max-width:260px;font:9px system-ui;color:#fff;text-shadow:0 1px 3px #000;z-index:23;pointer-events:none;text-align:left";document.body.appendChild(credito);
