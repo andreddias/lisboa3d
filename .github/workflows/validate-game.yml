@@ -19,6 +19,7 @@ jobs:
           node --check jogo.js
           node --check rotulos.js
           node --check transporte-visual.js
+          node --test tests/gravacao.test.js
       - name: Check inline JavaScript in mapa.html
         run: |
           python3 - <<'PY'
