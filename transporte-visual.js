@@ -2,7 +2,7 @@
 const CORES_MODO={bus:0xe6b422,tram:0xd94b35,metro:0xe34b9b,train:0x3c6f9e};
 const NOMES_MODO={bus:"Autocarros",tram:"Elétricos",metro:"Metro",train:"Comboios"};
 function criarFaixas(alt){
- const modos={},larguras={bus:.7,tram:.9,metro:1.3,train:1.4},alturas={bus:2,tram:2.3,metro:2.6,train:2.9};
+ const modos={},larguras={bus:.7,tram:.9,metro:1.3,train:1.4},alturas={bus:2,tram:2.3,metro:.25,train:2.9};
  function juntar(modo,forma){
   const m=modos[modo]||(modos[modo]={p:[],l:[]}),pontos=[];
   for(let i=0;i<forma.length;i++){ // pontos a cada 40 m, no máximo, para a linha seguir o relevo
