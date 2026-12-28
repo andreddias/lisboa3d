@@ -5,9 +5,16 @@
   function validar(s){
     const n=Number.isFinite,int=Number.isInteger;
     if(!s||typeof s!=="object"||!n(s.din)||!n(s.divida)||!n(s.taxa)||!int(s.mes)||s.mes<0||!Array.isArray(s.q))throw new Error("O ficheiro não é uma cidade do Lisboa 3D.");
-    if(!s.q.every(e=>Array.isArray(e)&&int(e[0])&&e[0]>=0&&int(e[1])&&e[1]>=1&&e[1]<=17&&int(e[2])&&e[2]>=0&&e[2]<=3))throw new Error("A cidade gravada tem construções inválidas.");
+    // Migração explícita dos saves antigos: algumas versões guardavam [índice,tipo]
+    // e outras [índice,tipo,nível]. Um nível ausente/null equivale ao nível inicial.
+    const q=s.q.map(e=>{
+      if(!Array.isArray(e)||!int(e[0])||e[0]<0||!int(e[1])||e[1]<1||e[1]>17)throw new Error("A cidade gravada tem construções inválidas.");
+      const nivel=e.length<3||e[2]===null?0:e[2];
+      if(!int(nivel)||nivel<0||nivel>3)throw new Error("A cidade gravada tem níveis de construção inválidos.");
+      return [e[0],e[1],nivel];
+    });
     if(s.blocos!==undefined&&!(Array.isArray(s.blocos)&&s.blocos.every(b=>Array.isArray(b)&&int(b[0])&&int(b[1]))))throw new Error("A cidade gravada tem zonas inválidas.");
-    return s;
+    return {...s,q,blocos:Array.isArray(s.blocos)?s.blocos:[]};
   }
   const exportar=estado=>JSON.stringify({formato:FORMATO,versao:VERSAO,estado});
   function importar(texto){
@@ -37,20 +44,34 @@
 
   function criarArmazem({base,local,chave=FORMATO,agora=Date.now}){
     const lerLocal=()=>{const t=local?.getItem(chave);return t?JSON.parse(t):null};
+    const candidato=(valor)=>{
+      if(!valor)return null;
+      try{return validar(valor)}catch(e){console.warn("Gravação incompatível; a tentar outra cópia:",e?.message);return null}
+    };
     return {
-      // devolve a gravação mais recente das duas origens (ou null)
+      // Lê e valida cada cópia separadamente: uma gravação antiga/corrompida
+      // não pode esconder uma cópia válida que ainda exista no outro armazenamento.
       async ler(){
-        let a=null,b=null,falha=null;
-        try{a=base?await base.ler():null}catch(e){falha=e}
-        try{b=lerLocal()}catch(e){falha=e}
+        let brutoIDB=null,brutoLocal=null,erroIDB=null,erroLocal=null;
+        try{brutoIDB=base?await base.ler():null}catch(e){erroIDB=e}
+        try{brutoLocal=lerLocal()}catch(e){erroLocal=e}
+        const a=candidato(brutoIDB),b=candidato(brutoLocal);
         const s=a&&b?((b.gravadoEm||0)>(a.gravadoEm||0)?b:a):a||b||null;
-        if(!s&&falha)throw falha;
-        return s;
+        if(s)return s;
+        if(erroIDB||erroLocal)throw new Error("Não foi possível ler uma cópia válida da cidade. "+(erroIDB?.message||erroLocal?.message||""));
+        if(brutoIDB||brutoLocal)throw new Error("As cópias da cidade existem, mas não são compatíveis com esta versão. Não foram apagadas.");
+        return null;
       },
+      // Mantém IndexedDB e localStorage sincronizados. Antes, o retorno imediato
+      // após escrever no IndexedDB deixava a cópia local antiga e podia provocar
+      // divergência se a escrita principal falhasse/interrompesse.
       async escrever(estado){
         const v={...estado,gravadoEm:agora()};
-        if(base)try{await base.escrever(v);return}catch(e){console.warn("IndexedDB:",e?.message)}
-        local.setItem(chave,JSON.stringify(v));
+        let sucesso=false,erro=null;
+        if(base)try{await base.escrever(v);sucesso=true}catch(e){erro=e;console.warn("IndexedDB:",e?.message)}
+        try{if(!local)throw new Error("localStorage indisponível");local.setItem(chave,JSON.stringify(v));sucesso=true}catch(e){erro=e;console.warn("localStorage:",e?.message)}
+        if(!sucesso)throw erro||new Error("Não foi possível gravar a cidade.");
+        return v;
       },
       async apagar(){local?.removeItem(chave);if(base)await base.apagar()}
     };
