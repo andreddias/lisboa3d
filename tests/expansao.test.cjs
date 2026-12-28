@@ -62,7 +62,7 @@ test("a proteção turística aplica-se por coordenadas fora da grelha original"
 
 const cidade={din:1,divida:0,taxa:9,mes:3,q:[[5,1,1]]};
 test("gravações antigas continuam válidas e a exportação volta a importar-se",()=>{
- assert.deepEqual(GRAV.importar(JSON.stringify(cidade)),cidade);
+ assert.deepEqual(GRAV.importar(JSON.stringify(cidade)),{...cidade,blocos:[]});
  assert.deepEqual(GRAV.importar(GRAV.exportar({...cidade,blocos:[[4,0]]})).blocos,[[4,0]]);
  assert.throws(()=>GRAV.importar("lixo"));
  assert.throws(()=>GRAV.importar('{"din":1}'));
