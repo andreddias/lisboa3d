@@ -98,3 +98,27 @@ test("um mês dura 2 minutos em ×1",()=>{
  assert.match(jogo,/MS_MES=120000/);
  assert.match(jogo,/acumuladorTempo>=MS_MES/);
 });
+
+
+test("menu inicial distribui a apresentação e explica a expansão do mapa",()=>{
+ const inicio=fs.readFileSync("index.html","utf8");
+ assert.match(inicio,/#inicio\{[^}]*grid-template-columns/);
+ assert.match(inicio,/Lisboa já está construída/);
+ assert.match(inicio,/O mapa está aberto/);
+ assert.match(inicio,/expandir o território|expandir/i);
+ assert.match(inicio,/És o presidente\./);
+ assert.doesNotMatch(inicio,/És o presidente da câmara/);
+});
+
+test("globo de localização fica no lado esquerdo e a pesquisa passa à frente quando ativa",()=>{
+ const mini=fs.readFileSync("minimapa.js","utf8");
+ assert.match(mini,/left:72px;top:24vh/);
+ assert.match(mini,/260px/);
+ assert.match(mapa,/#m:focus-within\{z-index:30!important\}/);
+ assert.match(mini,/left=pequeno\?"12px":"72px"/);
+});
+
+test("texto de ajuda usa apenas o cargo de presidente",()=>{
+ assert.match(jogo,/És o presidente\. Planeia a cidade/);
+ assert.doesNotMatch(jogo,/És o presidente da câmara/);
+});
