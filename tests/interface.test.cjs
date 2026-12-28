@@ -113,7 +113,7 @@ test("menu inicial distribui a apresentação e explica a expansão do mapa",()=
 
 test("globo de localização fica no lado esquerdo e a pesquisa passa à frente quando ativa",()=>{
  const mini=fs.readFileSync("minimapa.js","utf8");
- assert.match(mini,/left:72px;top:24vh/);
+ assert.match(mini,/left:72px;top:19vh/);
  assert.match(mini,/260px/);
  assert.match(mapa,/#m:focus-within\{z-index:30!important\}/);
  assert.match(mini,/left=pequeno\?"12px":"72px"/);
@@ -128,7 +128,7 @@ test("texto de ajuda usa apenas o cargo de presidente",()=>{
 test("o globo aparece apenas no modo Jogo e tem tamanho reduzido",()=>{
  assert.match(mapa,/if\(location\.search\.includes\("jogo"\)\)iniciarMinimapa/);
  assert.match(minimapa,/width:208px;height:208px/);
- assert.match(minimapa,/min\(208px,18vw\)/);
+ assert.match(minimapa,/Math\.min\(208,innerWidth\*\.18\)/);
 });
 
 test("no menu Explorar, o botão Página inicial passa a chamar-se Sair",()=>{
@@ -141,4 +141,18 @@ test("a seta do painel de construção tem evento de clique e fica acima dos out
  assert.match(jogo,/evento\.stopPropagation\(\)/);
  assert.match(jogo,/#ferramentas-construcao\{[^}]*z-index:60!important/);
  assert.match(jogo,/#ferramentas-construcao #alternar-construcao\{[^}]*z-index:61/);
+});
+
+
+test("globo do jogo sobe e mantém distância da pesquisa",()=>{
+ assert.match(minimapa,/Math\.max\(145,Math\.round\(innerHeight\*\.19\)\)/);
+ assert.match(minimapa,/cv\.style\.top=topo\+"px"/);
+ assert.match(minimapa,/credito\.style\.top=\(topo\+tamanho\+6\)\+"px"/);
+});
+
+test("painel recolhido mantém a seta visível e clicável para reabrir",()=>{
+ assert.match(jogo,/#ferramentas-construcao\.recolhido\{width:58px!important/);
+ assert.match(jogo,/#ferramentas-construcao\.recolhido #alternar-construcao\{[^}]*visibility:visible!important/);
+ assert.match(jogo,/#ferramentas-construcao\.recolhido #categorias-jogo,#ferramentas-construcao\.recolhido #fer\{display:none!important/);
+ assert.match(jogo,/alternarConstrucao\.addEventListener\("click",alternarPainelConstrucao\)/);
 });
