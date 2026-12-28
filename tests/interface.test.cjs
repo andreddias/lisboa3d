@@ -115,7 +115,7 @@ test("globo de localização fica no lado esquerdo e a pesquisa passa à frente 
  assert.match(mini,/left:72px;top:24vh/);
  assert.match(mini,/260px/);
  assert.match(mapa,/#m:focus-within\{z-index:30!important\}/);
- assert.match(mini,/left=pequeno\?\?"12px":"72px"/);
+ assert.match(mini,/left=pequeno\?"12px":"72px"/);
 });
 
 test("texto de ajuda usa apenas o cargo de presidente",()=>{
