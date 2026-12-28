@@ -468,9 +468,9 @@ inputPesquisa.addEventListener("keydown",e=>{if(e.key==="Escape"){listaPesquisa.
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea/i.test(document.activeElement?.tagName||"")){e.preventDefault();inputPesquisa.focus()}});
 const nomeModo=()=>rua?"Voltar a voar":"Andar na rua";
 const btModo=botao("Andar na rua",()=>{rua=!rua;btModo.textContent=nomeModo()});
-if(!location.search.includes("jogo"))botao("Página inicial",()=>location.href="./");
+if(!location.search.includes("jogo"))botao("Sair",()=>location.href="./");
 iniciarHistoria({grupo:grupoMonumentos,botao,irPara:(x,y)=>{alvo.set(x,alt(x,y),-y);rua=false;btModo.textContent=nomeModo();dist=420;el=.4}});
-iniciarMinimapa({pais,abertos:expansao.abertos,posicao:()=>({x:alvo.x,y:-alvo.z}),irPara:(x,y)=>{alvo.set(x,Math.max(0,alt(x,y)),-y);rua=false;btModo.textContent=nomeModo()}});
+if(location.search.includes("jogo"))iniciarMinimapa({pais,abertos:expansao.abertos,posicao:()=>({x:alvo.x,y:-alvo.z}),irPara:(x,y)=>{alvo.set(x,Math.max(0,alt(x,y)),-y);rua=false;btModo.textContent=nomeModo()}});
 const c=R.domElement;c.oncontextmenu=e=>e.preventDefault();
 c.onpointerdown=e=>c.setPointerCapture(e.pointerId);
 c.onpointermove=e=>{if(!e.buttons)return;if(e.buttons&2&&!rua){const k=dist/600;alvo.x-=(Math.cos(az)*e.movementX+Math.sin(az)*e.movementY)*k;alvo.z-=(-Math.sin(az)*e.movementX+Math.cos(az)*e.movementY)*k}
