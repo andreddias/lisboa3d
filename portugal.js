@@ -50,6 +50,12 @@
     return possiveis?feitas/possiveis:1;
   }
 
+  // Evita apresentar como 0% um progresso real inferior a 0,1%.
+  function formatarPercentagem(proporcao){
+    const valor=Math.max(0,proporcao*100),casas=valor>0&&valor<1?2:1;
+    return valor.toLocaleString("pt-PT",{minimumFractionDigits:casas,maximumFractionDigits:casas});
+  }
+
   // ---------- coordenadas (PT-TM06, a mesma conversão do transportes.py) ----------
   function mundo(lat,lon){
     const a=6378137,f=1/298.257222101,e2=f*(2-f),ep2=e2/(1-e2),R=Math.PI/180;
@@ -69,5 +75,5 @@
     }
     return[lat,lon];
   }
-  root.LisboaPortugal={C,Q,LADO,MEIO,TERRA,RIO,FORA,MINIMO_TERRA,META_PREENCHIMENTO,canto,blocoDe,dentro,mascara,temTerra,preenchimento,mundo,geografico};
+  root.LisboaPortugal={C,Q,LADO,MEIO,TERRA,RIO,FORA,MINIMO_TERRA,META_PREENCHIMENTO,canto,blocoDe,dentro,mascara,temTerra,preenchimento,formatarPercentagem,mundo,geografico};
 })(globalThis);
