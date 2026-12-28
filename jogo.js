@@ -168,7 +168,7 @@ async function gravar(){
  try{await filaGravacao;return true}catch(err){msg="Não foi possível gravar: "+(err?.message||"o armazenamento do navegador está cheio ou bloqueado.");painel();return false}
 }
 function carregar(s){
- GRAV.validar(s);({din,divida,taxa,mes}=s);reclamacoes=Array.isArray(s.reclamacoes)?s.reclamacoes:[];boletimMensal=s.boletimMensal||null;orcamentoDetalhado=s.orcamentoDetalhado||null;governo=SIM.normalizarGoverno(s.governo);urbanismo=URB.normalizarEstado(s.urbanismo);
+ s=GRAV.validar(s);({din,divida,taxa,mes}=s);reclamacoes=Array.isArray(s.reclamacoes)?s.reclamacoes:[];boletimMensal=s.boletimMensal||null;orcamentoDetalhado=s.orcamentoDetalhado||null;governo=SIM.normalizarGoverno(s.governo);urbanismo=URB.normalizarEstado(s.urbanismo);
  for(const[kx,ky]of s.blocos||[])abrirBloco(kx,ky);
  for(const[i,t,n]of s.q)if(i<N){T[i]=t;nv[i]=n}
  // só se desenha depois de carregar tudo, para as estradas ligarem às vizinhas
