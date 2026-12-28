@@ -128,7 +128,7 @@ test("texto de ajuda usa apenas o cargo de presidente",()=>{
 test("o globo aparece apenas no modo Jogo e tem tamanho reduzido",()=>{
  assert.match(mapa,/if\(location\.search\.includes\("jogo"\)\)iniciarMinimapa/);
  assert.match(minimapa,/width:208px;height:208px/);
- assert.match(minimapa,/min\(208px,18vw\)/);
+ assert.match(minimapa,/Math\.min\(208,innerWidth\*\.18\)/);
 });
 
 test("no menu Explorar, o botão Página inicial passa a chamar-se Sair",()=>{
