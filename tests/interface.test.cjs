@@ -112,7 +112,7 @@ test("menu inicial distribui a apresentação e explica a expansão do mapa",()=
 
 test("globo de localização fica no lado esquerdo e a pesquisa passa à frente quando ativa",()=>{
  const mini=fs.readFileSync("minimapa.js","utf8");
- assert.match(mini,/left:72px;top:28vh/);
+ assert.match(mini,/left:72px;top:24vh/);
  assert.match(mini,/260px/);
  assert.match(mapa,/#m:focus-within\{z-index:30!important\}/);
  assert.match(mini,/left:pequeno\?"12px":"72px"/);
