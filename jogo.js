@@ -162,10 +162,10 @@ function estadoGravavel(){const q=[];for(let i=0;i<N;i++)if(T[i])q.push([i,T[i],
  return{din,divida,taxa,mes,q,blocos:G.blocos.map(b=>[...b]),reclamacoes,boletimMensal,orcamentoDetalhado,governo,pessoas,urbanismo:URB.normalizarEstado(urbanismo)}}
 let filaGravacao=Promise.resolve();
 async function gravar(){
- if(bloqueado||!carregado)return;
+ if(bloqueado||!carregado)return false;
  const estado=estadoGravavel();
  filaGravacao=filaGravacao.catch(()=>{}).then(()=>armazem.escrever(estado));
- try{await filaGravacao}catch(err){msg="Não foi possível gravar: o armazenamento do navegador está cheio ou bloqueado.";painel()}
+ try{await filaGravacao;return true}catch(err){msg="Não foi possível gravar: "+(err?.message||"o armazenamento do navegador está cheio ou bloqueado.");painel();return false}
 }
 function carregar(s){
  GRAV.validar(s);({din,divida,taxa,mes}=s);reclamacoes=Array.isArray(s.reclamacoes)?s.reclamacoes:[];boletimMensal=s.boletimMensal||null;orcamentoDetalhado=s.orcamentoDetalhado||null;governo=SIM.normalizarGoverno(s.governo);urbanismo=URB.normalizarEstado(s.urbanismo);
@@ -328,7 +328,7 @@ const btPausa=bt(painelControles,"⏸",()=>{pausado=!pausado;btPausa.textContent
 painelControles.insertBefore(btPausa,tempoJogo.nextSibling);btPausa.title="Pausar a simulação";btPausa.setAttribute("aria-label",btPausa.title);
 const btVel=bt(painelControles,"×1",()=>{velocidadeSim=velocidadeSim===1?2:velocidadeSim===2?4:1;acumuladorTempo=0;btVel.textContent="×"+velocidadeSim;btVel.title="Velocidade ×"+velocidadeSim+" · "+(MS_MES/velocidadeSim/1000)+" segundos por mês";msg="Ritmo: "+(MS_MES/velocidadeSim/1000)+" segundos por mês."});
 btVel.title="Velocidade ×1 · 120 segundos por mês";
-bt(painelControles,"Guardar",()=>{gravar();msg="Cidade guardada neste dispositivo."});
+bt(painelControles,"Guardar",async()=>{const ok=await gravar();msg=ok?"Cidade guardada neste dispositivo.":"A gravação falhou. A cidade atual continua aberta; verifica o armazenamento antes de sair.";painel()});
 const btZona=bt(painelControles,"Abrir zona",pedirZona);
 bt(painelControles,"Objetivo",()=>mostrarObjetivo(true));
 bt(painelControles,"Gestão ▾",()=>{painelGestao.style.display=painelGestao.style.display==="none"?"block":"none";if(painelGestao.style.display==="block"){const cidade=document.getElementById("painel-cidade");if(cidade)cidade.style.display="none";criarResumoGestao();atualizarResumoGestao()}});
