@@ -4,6 +4,7 @@ const fs=require("node:fs");
 
 const jogo=fs.readFileSync("jogo.js","utf8");
 const mapa=fs.readFileSync("mapa.html","utf8");
+const minimapa=fs.readFileSync("minimapa.js","utf8");
 const cidade=fs.readFileSync("painel-cidade.js","utf8");
 
 test("reúne relógio, pausa, velocidade, guardar e gestão no dock do jogo",()=>{
