@@ -1,7 +1,13 @@
 <!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lisboa 3D</title><link rel="icon" href="data:,">
 <style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#b9d4ea,#3f7fa8);font:16px system-ui;color:#10202c;text-align:center;padding:16px;box-sizing:border-box}
-a{display:block;width:min(340px,100%);padding:18px;border-radius:12px;background:#fff;color:inherit;text-decoration:none;font-weight:600}a small{display:block;font-weight:400;opacity:.7}h1{margin:0}</style>
+.entrada{display:block;width:min(560px,100%);box-sizing:border-box;padding:16px;border-radius:12px;background:#fff;color:inherit;text-decoration:none;font-weight:600}.entrada small{display:block;font-weight:400;opacity:.7}h1{margin:0}
+img{width:min(560px,100%);height:auto;border-radius:14px;box-shadow:0 8px 28px #0004}
+p,footer{width:min(560px,100%);margin:0;border-radius:10px;background:#fffffff0;padding:10px 12px;box-sizing:border-box}p{font-size:14px;line-height:1.5}footer{font-size:13px;line-height:1.8}footer a{color:#0b4f80}</style>
 <h1>Lisboa 3D</h1>
-<a href="mapa.html">Ver Lisboa em 3D<small>Voa sobre a cidade ou anda na rua</small></a>
-<a href="mapa.html?jogo">Jogar<small>És o presidente da câmara. A tua cidade fica gravada neste browser.</small></a>
-<small>Dados © OpenStreetMap contributors · Copernicus DEM · CML · CAOP · Natural Earth · Terrain Tiles (Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey)</small></html>
+<img src="img/capa.jpg" width="1280" height="720" alt="Vista aérea da Baixa de Lisboa e do Terreiro do Paço no simulador">
+<a class="entrada" href="mapa.html">Ver Lisboa em 3D<small>Voa sobre a cidade ou anda na rua</small></a>
+<a class="entrada" href="mapa.html?jogo">Jogar<small>És o presidente da câmara. A tua cidade fica gravada neste browser.</small></a>
+<p><b>Melhor em computador</b>, com rato e teclado; o jogo não abre no telemóvel. Precisa de um browser recente com WebGL.<br>A primeira visita descarrega cerca de 10 MB ou mais: conta com 10 a 30 segundos (estimativa, depende da ligação e do computador). As visitas seguintes são mais rápidas.</p>
+<footer>Mapa: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · Relevo: Copernicus DEM e <a href="https://registry.opendata.aws/terrain-tiles">Terrain Tiles</a> (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">créditos</a>) · <a href="https://dados.cm-lisboa.pt/">Câmara Municipal de Lisboa</a><br>
+Limites: CAOP (DGTERRITORIO) · Rios: Natural Earth · Transportes: <a href="https://www.metrolisboa.pt/dados-abertos/">Metro</a>, <a href="https://carrismetropolitana.pt/open-data/">Carris Metropolitana</a>, <a href="https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS">CARRIS</a>, <a href="https://publico.cp.pt/gtfs/gtfs.zip">CP</a>, <a href="https://www.fertagus.pt/GTFSTMLzip/Fertagus_GTFS.zip">Fertagus</a></footer>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></html>

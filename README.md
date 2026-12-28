@@ -52,6 +52,15 @@ O relevo fora de Lisboa é pedido pelo browser aos [Terrain Tiles](https://regis
 - Cidades gravadas por versões anteriores são lidas automaticamente.
 - **Menu → Exportar cidade / Importar cidade** guarda ou repõe um ficheiro `.json`. Faz uma cópia antes de limpar o navegador.
 
+## Desempenho e controlos
+
+- **Qualidade gráfica** (painel **Explorar**): Automática, Baixa, Média ou Alta. Muda a resolução, as sombras, o detalhe do terreno e dos edifícios distantes e o número de carros e peões.
+- Carros, peões e transportes só carregam depois do primeiro clique, tecla ou roda.
+- Com o separador oculto não há desenho; com um painel de gestão aberto, desenha uma vez por segundo.
+- `dados/relevo.bin.gz` é o relevo comprimido (gerado por `ferramentas/comprimir_relevo.py`; se mudares o `heightmap.r16`, gera-o de novo). `sw.js` guarda os dados para a visita seguinte: sobe a versão nesse ficheiro quando os dados mudarem.
+- Botões no canto inferior esquerdo: aproximar, afastar, norte, ajuda, repor vista, início e ecrã inteiro.
+- Legenda de cores dos transportes por baixo desses botões.
+
 ## Correr no computador
 
     python lisboa.py
