@@ -25,10 +25,10 @@ jobs:
           from pathlib import Path
           import re
           html = Path("mapa.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>(.*?)</script>", html, re.I | re.S)
+          scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.I | re.S)
           if not scripts:
               raise SystemExit("No inline JavaScript found in mapa.html")
-          Path("/tmp/mapa-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/mapa-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/mapa-inline.js
       - name: Assert construction and regression fixes are present
