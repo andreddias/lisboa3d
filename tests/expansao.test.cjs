@@ -49,6 +49,15 @@ test("a máscara de um bloco concorda com o contorno do país",()=>{
  assert.equal(PT.temTerra(PT.mascara(pais,PT.blocoDe(mar[0]),PT.blocoDe(mar[1]))),false);
 });
 
+test("o preenchimento conta residenciais e apresenta valores pequenos sem os arredondar a zero",()=>{
+ const T=[1,0,0,0];
+ const progresso=PT.preenchimento([0,1,2,3],T,()=>true);
+ assert.equal(progresso,.25,"uma quadrícula residencial conta como construção");
+ assert.equal(PT.formatarPercentagem(progresso),"25,0");
+ assert.equal(PT.formatarPercentagem(.0004),"0,04","um residencial numa zona grande não deve aparecer como 0%");
+ assert.equal(PT.formatarPercentagem(0),"0,0");
+});
+
 test("o preenchimento conta só o terreno construível",()=>{
  const T=[1,0,4,0];
  assert.equal(PT.preenchimento([0,1,2,3],T,()=>true),.5);
