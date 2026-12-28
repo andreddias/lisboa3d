@@ -4,12 +4,12 @@ function iniciarMinimapa({pais,posicao,irPara,abertos}){
  if(!matchMedia("(pointer:fine)").matches)return null;
  const PT=window.LisboaPortugal,T=168,cv=document.createElement("canvas"),ppp=Math.min(2,devicePixelRatio||1);
  cv.id="minimapa";cv.width=cv.height=T*ppp;cv.title="Portugal: clica para ir · roda do rato para ampliar";
- cv.style.cssText="position:fixed;left:72px;top:24vh;right:auto;bottom:auto;width:208px;height:208px;border-radius:50%;border:2px solid #fff;box-shadow:0 5px 22px #0008;background:#3f7fa8;cursor:crosshair;z-index:23;transition:opacity .18s ease,filter .18s ease";
+ cv.style.cssText="position:fixed;left:72px;top:19vh;right:auto;bottom:auto;width:208px;height:208px;border-radius:50%;border:2px solid #fff;box-shadow:0 5px 22px #0008;background:#3f7fa8;cursor:crosshair;z-index:23;transition:opacity .18s ease,filter .18s ease";
  document.body.appendChild(cv);
- const ajustarGlobo=()=>{const pequeno=innerWidth<700,baixo=innerHeight<620;cv.style.left=pequeno?"12px":"72px";cv.style.top=baixo?"25vh":"24vh";cv.style.width=cv.style.height=pequeno?"min(190px,42vw)":"min(208px,18vw)";credito.style.left=pequeno?"12px":"76px";credito.style.top=baixo?"calc(25vh + min(194px,42vw))": "calc(24vh + min(214px,18vw))"};
+ const ajustarGlobo=()=>{const pequeno=innerWidth<700,tamanho=pequeno?Math.min(190,innerWidth*.42):Math.min(208,innerWidth*.18),topo=Math.max(145,Math.round(innerHeight*.19));cv.style.left=pequeno?"12px":"72px";cv.style.top=topo+"px";cv.style.width=cv.style.height=tamanho+"px";credito.style.left=pequeno?"12px":"76px";credito.style.top=(topo+tamanho+6)+"px"};
  window.addEventListener("resize",ajustarGlobo);
  const credito=document.createElement("small");credito.textContent="Relevo: Terrain Tiles (EU-DEM, SRTM) · CAOP · Natural Earth";
- credito.style.cssText="position:fixed;left:76px;top:calc(28vh + 266px);right:auto;bottom:auto;max-width:260px;font:9px system-ui;color:#fff;text-shadow:0 1px 3px #000;z-index:23;pointer-events:none;text-align:left";document.body.appendChild(credito);
+ credito.style.cssText="position:fixed;left:76px;top:calc(19vh + 214px);right:auto;bottom:auto;max-width:260px;font:9px system-ui;color:#fff;text-shadow:0 1px 3px #000;z-index:23;pointer-events:none;text-align:left";document.body.appendChild(credito);
  ajustarGlobo();
  const g=cv.getContext("2d");g.scale(ppp,ppp);
  const pontos=pais.aneis.flat(),xs=pontos.map(p=>p[0]),ys=pontos.map(p=>p[1]);
