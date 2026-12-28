@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - "**.js"
+      - "**.cjs"
       - "**.html"
       - "**.py"
       - ".github/workflows/**"
   pull_request:
     paths:
       - "**.js"
+      - "**.cjs"
       - "**.html"
       - "**.py"
       - ".github/workflows/**"
