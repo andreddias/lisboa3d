@@ -4,6 +4,7 @@ const fs=require("node:fs");
 
 const jogo=fs.readFileSync("jogo.js","utf8");
 const mapa=fs.readFileSync("mapa.html","utf8");
+const minimapa=fs.readFileSync("minimapa.js","utf8");
 const cidade=fs.readFileSync("painel-cidade.js","utf8");
 
 test("reúne relógio, pausa, velocidade, guardar e gestão no dock do jogo",()=>{
@@ -121,4 +122,23 @@ test("globo de localização fica no lado esquerdo e a pesquisa passa à frente 
 test("texto de ajuda usa apenas o cargo de presidente",()=>{
  assert.match(jogo,/És o presidente\. Planeia a cidade/);
  assert.doesNotMatch(jogo,/És o presidente da câmara/);
+});
+
+
+test("o globo aparece apenas no modo Jogo e tem tamanho reduzido",()=>{
+ assert.match(mapa,/if\(location\.search\.includes\("jogo"\)\)iniciarMinimapa/);
+ assert.match(minimapa,/width:208px;height:208px/);
+ assert.match(minimapa,/min\(208px,18vw\)/);
+});
+
+test("no menu Explorar, o botão Página inicial passa a chamar-se Sair",()=>{
+ assert.match(mapa,/botao\("Sair",\(\)=>location\.href="\.\/"\)/);
+ assert.doesNotMatch(mapa,/botao\("Página inicial"/);
+});
+
+test("a seta do painel de construção tem evento de clique e fica acima dos outros controlos",()=>{
+ assert.match(jogo,/alternarConstrucao\.addEventListener\("click",alternarPainelConstrucao\)/);
+ assert.match(jogo,/evento\.stopPropagation\(\)/);
+ assert.match(jogo,/#ferramentas-construcao\{[^}]*z-index:60!important/);
+ assert.match(jogo,/#ferramentas-construcao #alternar-construcao\{[^}]*z-index:61/);
 });
