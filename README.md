@@ -4,7 +4,7 @@ Mapa 3D de Lisboa no browser e um jogo simples de gestão da cidade.
 
 **Disponível para jogar:**
 
-- [Jogar no PC (presidente da câmara)](https://andreddias.github.io/lisboa3d/mapa.html?jogo)
+- [Jogar Lisboa 3D — modo presidente da câmara (PC)](https://andreddias.github.io/lisboa3d/mapa.html?jogo)
 - [Ver Lisboa em 3D](https://andreddias.github.io/lisboa3d/mapa.html)
 - [Menu](https://andreddias.github.io/lisboa3d/)
 
@@ -39,7 +39,7 @@ Lisboa (16 × 16 km) mantém-se igual. À volta, o mapa é o de Portugal contine
 
 - O terreno abre por zonas de 4 × 4 km (64 × 64 quadrículas), encostadas a terreno já aberto. Não custa dinheiro.
 - A primeira zona pode abrir logo. A seguinte só abre quando pelo menos **50% do terreno construível da zona mais recente** tiver construções tuas (estradas incluídas).
-- Botão **Abrir zona**: leva a vista à zona disponível mais próxima; um segundo clique confirma. O botão mostra o progresso até aos 50%.
+- Botão **Abrir zona**: leva a vista à zona disponível mais próxima; um segundo clique confirma. O botão mostra o progresso real até aos 50%, incluindo valores pequenos (por exemplo, `0,04%`, em vez de `0%`). Estradas e edifícios construídos pelo jogador contam para o preenchimento.
 - Nas zonas novas constrói-se como em Lisboa: estradas, luz, água, população, emprego e trânsito atravessam a fronteira.
 - Não se constrói fora de Portugal. Uma zona com quase nenhuma terra portuguesa não abre. Há um limite de 128 zonas.
 - **Minimapa** (só com rato): ponto vermelho na posição da vista; clica para ir a outro ponto; a roda amplia até ×32. Lisboa aparece a laranja e as zonas abertas a amarelo.
@@ -48,8 +48,9 @@ O relevo fora de Lisboa é pedido pelo browser aos [Terrain Tiles](https://regis
 
 ## Gravação
 
-- A cidade é gravada em **IndexedDB**, neste navegador. Se não estiver disponível, usa o `localStorage`.
-- Cidades gravadas por versões anteriores são lidas automaticamente.
+- A cidade é gravada em **IndexedDB** e a cópia do `localStorage` é mantida sincronizada como redundância.
+- Cada cópia é validada separadamente; uma cópia antiga ou incompatível não deve esconder a outra cópia válida.
+- Cidades gravadas por versões anteriores são migradas automaticamente para o formato atual.
 - **Menu → Exportar cidade / Importar cidade** guarda ou repõe um ficheiro `.json`. Faz uma cópia antes de limpar o navegador.
 
 ## Desempenho e controlos
@@ -77,10 +78,10 @@ Abre em http://localhost:8000.
 - **Q / E:** rodar a câmara
 - **⏸ / ▶:** o botão alterna entre pausa e reprodução. Quando mostra ⏸, a simulação está a avançar; ao clicar, muda para ▶ e o relógio mensal fica parado. Ao clicar novamente, regressa a ⏸ e a evolução continua. O tempo não avança enquanto está em pausa.
 - **Velocidade ×1 / ×2 / ×4:** ×1 = 2 minutos por mês (24 minutos por ano), ×2 = 1 minuto por mês (12 minutos por ano), ×4 = 30 segundos por mês (6 minutos por ano).
-- **Guardar:** grava imediatamente a cidade neste navegador.
+- **Guardar:** espera pela conclusão da gravação antes de confirmar que a cidade foi guardada neste navegador.
 - **Minimapa:** clicar para viajar, roda para ampliar (só com rato).
 
-No primeiro acesso ao jogo é apresentado um guia com instruções de construção, gestão e demolição. O botão **Dicas / Controlos** permite voltar a abri-lo. A barra de ferramentas do mapa pode ser deslocada horizontalmente em ecrãs pequenos. O modo de jogo é exclusivo para PC: ao selecionar **Jogar** num telemóvel, é apresentada uma mensagem a recomendar computador com rato e teclado, sem iniciar a simulação pesada. O mapa de Lisboa em 3D continua disponível em telemóveis.
+No primeiro acesso ao jogo é apresentado um guia com instruções de construção, gestão e demolição. O botão **Dicas / Controlos** permite voltar a abri-lo. No modo de jogo, as 18 ferramentas ficam numa barra lateral à esquerda, organizada por categorias; em ecrãs pequenos, a barra adapta a largura e permite percorrer as ferramentas verticalmente. O modo de jogo é exclusivo para PC: ao selecionar **Jogar** num telemóvel, é apresentada uma mensagem a recomendar computador com rato e teclado, sem iniciar a simulação pesada. O mapa de Lisboa em 3D continua disponível em telemóveis.
 
 ## Construção
 
