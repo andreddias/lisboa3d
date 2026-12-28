@@ -36,6 +36,11 @@ jobs:
         run: |
           python -m py_compile lisboa.py transportes.py test_transportes.py
           python -m unittest -v test_transportes.py
+          node --check rotulos.js
+          node --check transporte-visual.js
+          node --check qualidade.js
+          node --check controlos.js
+          node --check sw.js
           node --check jogo.js
           node --check grelha.js
           node --check portugal.js
@@ -73,6 +78,11 @@ jobs:
       - name: Validar sintaxe Python e JavaScript
         run: |
           python -m py_compile lisboa.py transportes.py
+          node --check rotulos.js
+          node --check transporte-visual.js
+          node --check qualidade.js
+          node --check controlos.js
+          node --check sw.js
           node --check jogo.js
           node --check grelha.js
           node --check portugal.js

@@ -296,7 +296,6 @@ document.body.appendChild(ajuda);
 const abrirAjuda=()=>{ajuda.style.display="grid"};
 const fecharAjuda=()=>{ajuda.style.display="none";localStorage.setItem("lisboa3d-ajuda-v1","1")};
 ajuda.querySelector("#fecharAjuda").onclick=fecharAjuda;
-if(!localStorage.getItem("lisboa3d-ajuda-v1"))abrirAjuda();
 const bt=(pai,n,f)=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{f(b);b.blur();painel()};pai.appendChild(b);return b};
 // HUD essencial e controlos agrupados.
 const barraInferior=document.createElement("div");barraInferior.id="barra-inferior-jogo";barraInferior.setAttribute("aria-label","Resumo e controlos da cidade");document.body.appendChild(barraInferior);barraInferior.appendChild(resumoJogo);
@@ -322,13 +321,14 @@ btVel.title="Velocidade ×1 · 120 segundos por mês";
 bt(painelControles,"Guardar",()=>{gravar();msg="Cidade guardada neste dispositivo."});
 const btZona=bt(painelControles,"Abrir zona",pedirZona);
 bt(painelControles,"Objetivo",()=>mostrarObjetivo(true));
-bt(painelControles,"Menu ▾",()=>{painelGestao.style.display=painelGestao.style.display==="none"?"block":"none";if(painelGestao.style.display==="block"){const cidade=document.getElementById("painel-cidade");if(cidade)cidade.style.display="none";criarResumoGestao();atualizarResumoGestao()}});
+bt(painelControles,"Gestão ▾",()=>{painelGestao.style.display=painelGestao.style.display==="none"?"block":"none";if(painelGestao.style.display==="block"){const cidade=document.getElementById("painel-cidade");if(cidade)cidade.style.display="none";criarResumoGestao();atualizarResumoGestao()}});
 bt(painelControles,"Sair",async()=>{await gravar();location.href="./"});
 bt(acoesGestao,"Dicas / Controlos",abrirAjuda);
 bt(acoesGestao,"Imposto −",()=>taxa=Math.max(0,taxa-1));bt(acoesGestao,"Imposto +",()=>taxa=Math.min(20,taxa+1));
 bt(acoesGestao,"Empréstimo 50k",()=>{if(mes<governo.semEmprestimoAte){msg="Empréstimos bloqueados depois das eleições.";return}din+=50000;divida+=50000});
 bt(acoesGestao,"Pagar 50k",()=>{const v=Math.min(50000,divida);if(!v){msg="Não tens dívida."}else if(din<v){msg="Dinheiro insuficiente para amortizar."}else{din-=v;divida-=v;msg="Dívida amortizada."}gravar()});
-bt(acoesGestao,"Terreno livre",()=>{let m=-1,d=1e18;for(let i=0;i<N;i++){const q=(cx(i)-alvo.x)**2+(cy(i)+alvo.z)**2;if(q<d&&q>300**2&&livre(i)&&viz(i,2,livre)>18){d=q;m=i}}if(m>=0){alvo.set(cx(m),0,-cy(m));perto(600)}});
+const irTerrenoLivre=()=>{let m=-1,d=1e18;for(let i=0;i<N;i++){const q=(cx(i)-alvo.x)**2+(cy(i)+alvo.z)**2;if(q<d&&q>300**2&&livre(i)&&viz(i,2,livre)>18){d=q;m=i}}if(m>=0){alvo.set(cx(m),0,-cy(m));perto(600)}};
+bt(acoesGestao,"Terreno livre",irTerrenoLivre);
 bt(acoesGestao,"Exportar cidade",exportarCidade);bt(acoesGestao,"Importar cidade",importarCidade);
 bt(acoesGestao,"Nova cidade",async()=>{if(confirm("Apagar a tua cidade e começar de novo?")){bloqueado=true;await armazem.apagar();localStorage.removeItem("lisboa3d-reclamacoes-vistas-v1");location.reload()}});
 function criarResumoGestao(){resumoGestao.innerHTML='<div class="metricas-gestao"><span>Disponível<strong id="gestao-dinheiro"></strong></span><span>Saldo mensal<strong id="gestao-saldo"></strong></span><span>Dívida<strong id="gestao-divida"></strong></span><span>Imposto<strong id="gestao-imposto"></strong></span><span>População<strong id="gestao-pop"></strong></span><span>Empregos<strong id="gestao-empregos"></strong></span></div>'}
@@ -374,7 +374,7 @@ expansao.aoCarregarAlturas((kx,ky)=>{const n=G.blocos.findIndex(b=>b[0]===kx&&b[
 simularPessoas();painel();if(reclamacoes.some(x=>x.estado==="aberta"&&!idsReclamacoesVistas.has(x.id)))setTimeout(abrirPopupReclamacoes,900);
 let instante=performance.now();
 setInterval(()=>{const agora=performance.now(),passou=Math.min(1000,agora-instante);instante=agora;if(pausado||document.hidden)return;acumuladorTempo+=passou*velocidadeSim;if(acumuladorTempo>=MS_MES){acumuladorTempo=0;passarMes()}},250);
-window.jogo={livres:()=>{let n=0;for(let i=0;i<N;i++)n+=livre(i);return n},ferramenta:k=>fer.children[k].click(),dados:()=>({T,nv,via,agua,exist,luz,cano,cx,cy,L,Q,N,G}),zonas:()=>({blocos:G.blocos.map(b=>[...b]),preenchimento:preenchimentoAtual(),candidatos:candidatos()}),abrirZona:(kx,ky)=>{const m=motivoZona(kx,ky);if(m)return m;abrirBloco(kx,ky);gravar();painel();return""},construirEm:(x,y,t)=>{const antes=ferr;ferr=t;const ok=construir(idx(x,y));ferr=antes;return ok},raio:raioDe,trafego:()=>trafego,
+window.jogo={objetivo:()=>missao.textContent,irTerrenoLivre,livres:()=>{let n=0;for(let i=0;i<N;i++)n+=livre(i);return n},ferramenta:k=>fer.children[k].click(),dados:()=>({T,nv,via,agua,exist,luz,cano,cx,cy,L,Q,N,G}),zonas:()=>({blocos:G.blocos.map(b=>[...b]),preenchimento:preenchimentoAtual(),candidatos:candidatos()}),abrirZona:(kx,ky)=>{const m=motivoZona(kx,ky);if(m)return m;abrirBloco(kx,ky);gravar();painel();return""},construirEm:(x,y,t)=>{const antes=ferr;ferr=t;const ok=construir(idx(x,y));ferr=antes;return ok},raio:raioDe,trafego:()=>trafego,
  estado:()=>({mes,din,divida,governo,cidadaos,resumo,trafego,abastecimento,orcamentoDetalhado,fonteFreguesias,calibracao,freguesias:SIM.estatisticasFreguesias(freguesias.map(f=>f.nome),mapaF,T,nv,cidadaos),nomeFreguesia:i=>freguesias[mapaF[i]]?.nome||"fora de Lisboa"}),
  centroVista:()=>({x:alvo.x,y:-alvo.z}),
  marcarProtecaoVista:(raio,proteger=true)=>{const centro=idx(alvo.x,-alvo.z);if(centro<0)return{ok:false,mensagem:"A vista está fora da área de jogo atual."};const indices=area(centro,raio);urbanismo=URB.marcarProtecao(urbanismo,indices,proteger);indices.forEach(desenhar);gravar();painel();return{ok:true,quantidade:indices.length}},

@@ -12,7 +12,7 @@ test("reúne relógio, pausa, velocidade, guardar e gestão no dock do jogo",()=
  assert.match(jogo,/btPausa=bt\(painelControles/);
  assert.match(jogo,/btVel=bt\(painelControles/);
  assert.match(jogo,/bt\(painelControles,"Guardar"/);
- assert.match(jogo,/Menu ▾/);
+ assert.match(jogo,/Gestão ▾/);
  assert.match(jogo,/id="resumo-jogo"/);
  assert.match(jogo,/id="barra-inferior-jogo"/);
  assert.match(jogo,/barraInferior\.appendChild\(resumoJogo\)/);

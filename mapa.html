@@ -1,9 +1,9 @@
 <!doctype html><meta charset="utf-8"><title>Lisboa 3D</title><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;overflow:hidden;font:14px system-ui}#m{position:fixed;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
+<style>html,body{margin:0;overflow:hidden;font:14px system-ui}#m{position:fixed;z-index:5;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
 button,#i{background:#fffd;color:#123;border:0;border-radius:7px;padding:7px 11px;font:inherit}button{touch-action:manipulation}#i{position:fixed;bottom:8px;left:8px;font-size:12px}@media(max-width:700px){#m{top:6px;left:6px;right:6px;gap:4px}#m button{min-height:42px;font-size:12px;padding:7px 9px}#i{bottom:6px;left:6px;max-width:70vw;background:#ffffffe8;padding:5px;border-radius:6px}}</style>
 <div id="l" style="position:fixed;inset:0;z-index:9;background:#14222f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
 <b id="lt">A carregar Lisboa…</b><progress id="lp" max="100" value="0" style="width:min(320px,70vw)"></progress></div>
-<div id="m"></div><div id="i"></div><script src="three.min.js"></script><script src="pesquisa.js"></script><script src="horarios.js"></script><script src="historia.js"></script><script src="grelha.js"></script><script src="portugal.js"></script><script src="expansao.js"></script><script src="minimapa.js"></script><script>
+<div id="m"></div><div id="i"></div><script src="three.min.js"></script><script src="pesquisa.js"></script><script src="horarios.js"></script><script src="historia.js"></script><script src="rotulos.js"></script><script src="transporte-visual.js"></script><script src="qualidade.js"></script><script src="controlos.js"></script><script src="grelha.js"></script><script src="portugal.js"></script><script src="expansao.js"></script><script src="minimapa.js"></script><script>
 (async()=>{
 // A gestão da cidade exige rato/teclado e espaço de ecrã; no telemóvel,
 // avisamos antes de carregar o terreno e iniciar a simulação pesada.
@@ -24,12 +24,28 @@ if(jogoEmEcraPequeno){
  return;
 }
 const passo=(v,txt)=>{lp.value=v;if(txt)lt.textContent=txt};
-async function relevo(){const r=await fetch("dados/heightmap.r16");if(!r.ok)throw new Error("falta dados/heightmap.r16");
+// relevo comprimido (diferenças por linha, bytes separados); sem suporte ou sem ficheiro, usa o original
+async function relevoComprimido(){
+ if(typeof DecompressionStream==="undefined")return null;
+ const r=await fetch("dados/relevo.bin.gz");if(!r.ok)return null;
+ passo(20,"A carregar o relevo…");
+ let bytes=new Uint8Array(await r.arrayBuffer());
+ if(bytes[0]===31&&bytes[1]===139)bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+ const W=4097,n=W*W;if(bytes.length!==n*2)return null;
+ passo(50,"A preparar o relevo…");
+ const h=new Uint16Array(n);
+ for(let j=0;j<W;j++){let v=0;for(let i=0;i<W;i++){const k=j*W+i;v=(v+(bytes[k]|bytes[n+k]<<8))&65535;h[k]=v}}
+ return h.buffer;
+}
+async function relevo(){const comprimido=await relevoComprimido().catch(()=>null);if(comprimido)return comprimido;
+ const r=await fetch("dados/heightmap.r16");if(!r.ok)throw new Error("falta dados/heightmap.r16");
  const b=new Uint8Array(33570818),leitor=r.body.getReader();let n=0;
  for(;;){const{done,value}=await leitor.read();if(done)break;b.set(value,n);n+=value.length;passo(n/b.length*65,"A carregar o relevo…")}return b.buffer}
 const mobile=matchMedia("(max-width: 700px)").matches||(navigator.hardwareConcurrency||8)<=4;
-const R=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:"high-performance"});R.setPixelRatio(Math.min(devicePixelRatio,mobile?1:1.5));
-R.shadowMap.enabled=!mobile;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const qualidade=lerQualidade();
+const R=new THREE.WebGLRenderer({antialias:qualidade.id!=="baixa",powerPreference:"high-performance"});R.setPixelRatio(Math.min(devicePixelRatio,qualidade.pixel));
+R.shadowMap.enabled=qualidade.sombras;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const emJogo=location.search.includes("jogo");
 const S=new THREE.Scene(),ceu=0xb9d4ea,ceuDia=new THREE.Color(ceu),ceuNoite=new THREE.Color(0x101a30);S.background=ceuDia.clone();S.fog=new THREE.Fog(ceu,900,4500);
 const cam=new THREE.PerspectiveCamera(55,1,1,30000);
 const ambiente=new THREE.HemisphereLight(0xdcecff,0x8a745c,.7);S.add(ambiente);
@@ -51,7 +67,7 @@ for(let i=0;i<p.length;i+=4){const c=p[i+2]>127?[70,105,130]:p[i+1]>127?[104,138
 g.putImageData(d,0,0);const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;
 passo(75,"A construir o terreno…");await new Promise(r=>setTimeout(r,30));
 const chaoM=new THREE.MeshLambertMaterial({map:tex});
-const segmentosTerreno=mobile?128:256;
+const segmentosTerreno=qualidade.terreno;
 for(let a=0;a<8;a++)for(let b=0;b<8;b++){const geo=new THREE.PlaneGeometry(2048,2048,segmentosTerreno,segmentosTerreno);geo.rotateX(-Math.PI/2);
  const q=geo.attributes.position,uv=geo.attributes.uv,cx=-8192+a*2048+1024,cz=-8192+b*2048+1024;
  for(let k=0;k<q.count;k++){const x=q.getX(k)+cx,z=q.getZ(k)+cz;q.setXYZ(k,x,alt(x,-z),z);uv.setXY(k,(x+8192)/16384,(8192-z)/16384)}
@@ -102,6 +118,13 @@ function adicionarAtor(grupo,pontos,largura,deslocamento,velocidade,fase,tipo,cr
  grupo.add(ator);
  atores.push({grupo,ator,pontos,acumulado,comprimento,velocidade,fase,deslocamento,tipo,tempo:0,distancia:0,paragens:cruzamentos.map(i=>acumulado[i]).filter(Number.isFinite)})
 }
+let interagiu=false;const atoresPendentes=[];
+function primeiraInteracao(){
+ if(interagiu)return;interagiu=true;
+ for(const t of["pointerdown","keydown","wheel","touchstart"])removeEventListener(t,primeiraInteracao,true);
+ for(const f of atoresPendentes.splice(0))f();
+ carregarTransportes();
+}
 function atualizarAtores(dt){
  for(let i=atores.length-1;i>=0;i--){
   const a=atores[i];if(!a.grupo.parent){atores.splice(i,1);continue}
@@ -132,15 +155,17 @@ function atualizarAtores(dt){
   if(a.tipo==="peao")a.ator.position.y+=Math.abs(Math.sin(a.tempo*8))*0.18
  }
 }
-function construir(t){const grupo=new THREE.Group(),v=[],c=[],u=[],tv=[],tc=[],rv=[];
- t.b.forEach((e,n)=>{const h=e[0],pts=[];for(let i=1;i<e.length;i+=2)pts.push(new THREE.Vector2(e[i],e[i+1]));
+// longe: sem os edifícios pequenos, plantas e ruas com menos pontos, sem carros, peões nem sinais
+function construir(t,simples=false){const grupo=new THREE.Group(),v=[],c=[],u=[],tv=[],tc=[],rv=[];grupo.userData.simples=simples;
+ t.b.forEach((e,n)=>{const h=e[0];let pts=[];for(let i=1;i<e.length;i+=2)pts.push(new THREE.Vector2(e[i],e[i+1]));
+  if(simples){if(Math.abs(THREE.ShapeUtils.area(pts))<120)return;const menos=pts.filter((p,i)=>!i||p.distanceTo(pts[i-1])>6);if(menos.length>=3)pts=menos}
   const hs=pts.map(q=>alt(q.x,q.y)),base=Math.min(...hs)-1,topo=Math.max(...hs)+h,cor=cores[(n*7+pts.length)%8];let s=0;
   pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length],l=a.distanceTo(b),u1=s/3,u2=(s+Math.max(1,Math.round(l/3))*3)/3,vt=(topo-base)/3.2;s=u2*3;
    v.push(a.x,base,-a.y,b.x,base,-b.y,b.x,topo,-b.y,a.x,base,-a.y,b.x,topo,-b.y,a.x,topo,-a.y);
    u.push(u1,0,u2,0,u2,vt,u1,0,u2,vt,u1,vt);for(let k=0;k<6;k++)c.push(cor.r,cor.g,cor.b)});
   const tl=telhas[h>25?3:(n*5+pts.length)%3];
   for(const tri of THREE.ShapeUtils.triangulateShape(pts,[]))for(const i of tri){tv.push(pts[i].x,topo,-pts[i].y);tc.push(tl.r,tl.g,tl.b)}});
- for(const e of t.r){const w=e[0]/2;for(let i=1;i+3<e.length;i+=2){const ax=e[i],ay=e[i+1],dx=e[i+2]-ax,dy=e[i+3]-ay,l=Math.hypot(dx,dy)||1,n=Math.ceil(l/8),ox=-dy/l*w,oy=dx/l*w;
+ for(const e of t.r){const w=e[0]/2;for(let i=1;i+3<e.length;i+=2){const ax=e[i],ay=e[i+1],dx=e[i+2]-ax,dy=e[i+3]-ay,l=Math.hypot(dx,dy)||1,n=Math.ceil(l/(simples?32:8)),ox=-dy/l*w,oy=dx/l*w;
   for(let k=0;k<n;k++){const P=(s,l)=>{const x=ax+dx*s/n+ox*l,y=ay+dy*s/n+oy*l;return[x,alt(x,y)+.4,-y]},a=P(k,1),b=P(k,-1),cc=P(k+1,1),dd=P(k+1,-1);rv.push(...a,...b,...cc,...b,...dd,...cc)}}}
  // Grafo viário: os veículos percorrem várias ruas ligadas, não apenas uma linha isolada.
  const ruas=t.r.map((e)=>{const pontos=[];for(let j=1;j+1<e.length;j+=2)pontos.push([e[j],e[j+1]]);return{e,pontos}});
@@ -150,9 +175,9 @@ function construir(t){const grupo=new THREE.Group(),v=[],c=[],u=[],tv=[],tc=[],r
  ruas.forEach((r,i)=>{if(r.pontos.length<2)return;for(const p of[r.pontos[0],r.pontos[r.pontos.length-1]]){const k=chave(p);if(!ligacoes.has(k))ligacoes.set(k,[]);ligacoes.get(k).push(i)}});
  // Infraestrutura visual simplificada por mosaico: iluminação e semáforos nos nós viários.
  let postesCriados=0;
- for(let ri=0;ri<ruas.length&&postesCriados<12;ri+=4){const pts=ruas[ri].pontos;if(pts.length<5)continue;const p=pts[Math.floor(pts.length/2)],x=p[0],y=p[1],z=alt(x,y),poste=new THREE.Group();const haste=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,7,5),posteMat);haste.position.y=3.5;poste.add(haste);const braco=new THREE.Mesh(new THREE.BoxGeometry(2.4,.3,.3),posteMat);braco.position.set(.9,6.6,0);poste.add(braco);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.8,6,5),lampadaMat);lamp.position.set(1.9,6.5,0);poste.add(lamp);poste.position.set(x,z,-y);grupoLuzes.add(poste);lampasMapa.push({lamp,root:grupoLuzes});postesCriados++}
+ for(let ri=0;!simples&&ri<ruas.length&&postesCriados<12;ri+=4){const pts=ruas[ri].pontos;if(pts.length<5)continue;const p=pts[Math.floor(pts.length/2)],x=p[0],y=p[1],z=alt(x,y),poste=new THREE.Group();const haste=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,7,5),posteMat);haste.position.y=3.5;poste.add(haste);const braco=new THREE.Mesh(new THREE.BoxGeometry(2.4,.3,.3),posteMat);braco.position.set(.9,6.6,0);poste.add(braco);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.8,6,5),lampadaMat);lamp.position.set(1.9,6.5,0);poste.add(lamp);poste.position.set(x,z,-y);grupoLuzes.add(poste);lampasMapa.push({lamp,root:grupoLuzes});postesCriados++}
  let sinaisCriados=0;
- for(const [k,ids] of ligacoes){if(ids.length<3||sinaisCriados>=8)continue;const pts=ruas[ids[0]].pontos,p=chave(pts[0])===k?pts[0]:pts[pts.length-1],x=p[0],y=p[1],z=alt(x,y),g=new THREE.Group(),mast=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,6,5),posteMat);mast.position.y=3;g.add(mast);const red=new THREE.Mesh(new THREE.SphereGeometry(.7,6,5),vermelhoSem),green=new THREE.Mesh(new THREE.SphereGeometry(.7,6,5),verdeSem);red.position.set(0,5.1,.55);green.position.set(0,3.8,.55);g.add(red,green);g.position.set(x,z,-y);grupoSinais.add(g);sinaisMapa.push({grupo:g,root:grupoSinais,red,green});sinaisCriados++}
+ for(const [k,ids] of ligacoes){if(simples||ids.length<3||sinaisCriados>=8)continue;const pts=ruas[ids[0]].pontos,p=chave(pts[0])===k?pts[0]:pts[pts.length-1],x=p[0],y=p[1],z=alt(x,y),g=new THREE.Group(),mast=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,6,5),posteMat);mast.position.y=3;g.add(mast);const red=new THREE.Mesh(new THREE.SphereGeometry(.7,6,5),vermelhoSem),green=new THREE.Mesh(new THREE.SphereGeometry(.7,6,5),verdeSem);red.position.set(0,5.1,.55);green.position.set(0,3.8,.55);g.add(red,green);g.position.set(x,z,-y);grupoSinais.add(g);sinaisMapa.push({grupo:g,root:grupoSinais,red,green});sinaisCriados++}
 
  function percursoLigado(inicio){
   const usados=new Set(),pontos=[],cruzamentos=[];let atual=inicio,entrada=ruas[inicio]?.pontos[0],comprimento=0;
@@ -170,25 +195,30 @@ function construir(t){const grupo=new THREE.Group(),v=[],c=[],u=[],tv=[],tc=[],r
   }
   return{pontos,cruzamentos};
  }
+ const criarAtores=()=>{if(!grupo.parent)return;
  let carros=0,peoes=0;
  for(let ri=0;ri<ruas.length;ri++){
   const e=ruas[ri].e,rota=percursoLigado(ri),pontos=rota.pontos;
   if(pontos.length<2)continue;
   const comprimento=pontos.slice(1).reduce((n,p,j)=>n+Math.hypot(p[0]-pontos[j][0],p[1]-pontos[j][1]),0);
   if(comprimento<90)continue;
-  if(carros<4&&comprimento>150){adicionarAtor(grupo,pontos,e[0],0,8+(ri%4)*1.5,(ri*137)%Math.max(1,comprimento),"carro",rota.cruzamentos);carros++}
-  if(peoes<6&&comprimento>110){const lado=ri%2?1:-1;adicionarAtor(grupo,pontos,e[0],lado*(e[0]/2+3.5),.9+(ri%3)*.2,(ri*83)%Math.max(1,comprimento),"peao",rota.cruzamentos);peoes++}
+  if(carros<qualidade.carros&&comprimento>150){adicionarAtor(grupo,pontos,e[0],0,8+(ri%4)*1.5,(ri*137)%Math.max(1,comprimento),"carro",rota.cruzamentos);carros++}
+  if(peoes<qualidade.peoes&&comprimento>110){const lado=ri%2?1:-1;adicionarAtor(grupo,pontos,e[0],lado*(e[0]/2+3.5),.9+(ri%3)*.2,(ri*83)%Math.max(1,comprimento),"peao",rota.cruzamentos);peoes++}
  }
- malha(v,c,u,parM,grupo);malha(tv,tc,null,topM,grupo);malha(rv,null,null,viaM,grupo);S.add(grupo);return grupo}
+ };
+ malha(v,c,u,parM,grupo);malha(tv,tc,null,topM,grupo);malha(rv,null,null,viaM,grupo);S.add(grupo);
+ if(!simples){if(interagiu)criarAtores();else atoresPendentes.push(criarAtores)}
+ return grupo}
 
-let grupoTransportes=null,veiculosTransportes=[];
+let grupoTransportes=null,veiculosTransportes=[],faixas=null;
 async function carregarTransportes(){
  try{
   const resposta=await fetch("dados/transportes.json");
   if(!resposta.ok)throw new Error("dados/transportes.json não encontrado; inicia o projeto com python lisboa.py.");
-  const dados=await resposta.json(),grupo=new THREE.Group(),materiais=new Map(),camadasModo={},paragensPick=[],coresModo={bus:0xe6b422,tram:0xd94b35,metro:0xe34b9b,train:0x3c6f9e};
+  const dados=await resposta.json(),grupo=new THREE.Group(),camadasModo={},paragensPick=[],coresModo=CORES_MODO;
+  faixas=criarFaixas(alt);const nomesRotulados=new Set();
   const camadaModo=modo=>{if(!camadasModo[modo]){camadasModo[modo]=new THREE.Group();grupo.add(camadasModo[modo])}return camadasModo[modo]};
-  const matModo=(modo)=>{if(!materiais.has(modo))materiais.set(modo,new THREE.LineBasicMaterial({color:coresModo[modo]||0x777777,transparent:true,opacity:.8}));return materiais.get(modo)};
+
   const matVeiculo=(cor)=>new THREE.MeshLambertMaterial({color:cor});
   let nRotas=0,nVeiculos=0;
   const hora=Number(new Intl.DateTimeFormat("pt-PT",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Lisbon"}).format(new Date()));
@@ -198,8 +228,7 @@ async function carregarTransportes(){
   for(const rota of intercaladas){
    const pontos=(rota.shape||[]).map(p=>new THREE.Vector3(p[0],alt(p[0],p[1])+1.8,-p[1]));
    if(pontos.length<2)continue;
-   const geo=new THREE.BufferGeometry().setFromPoints(pontos);
-   camadaModo(rota.mode).add(new THREE.Line(geo,matModo(rota.mode)));
+   faixas.juntar(rota.mode,rota.shape);camadaModo(rota.mode);
    nRotas++;
    const partidas=rota.hours?rota.hours[hora]:null;
    if(nVeiculos<140&&partidas!==0){
@@ -208,6 +237,7 @@ async function carregarTransportes(){
     const larg=rota.mode==="train"?3.2:2.5,altV=rota.mode==="train"?3.2:2.5;
     const caixa=new THREE.Mesh(new THREE.BoxGeometry(compr,altV,larg),matVeiculo(cor));caixa.position.y=altV/2+.6;caixa.castShadow=true;veiculo.add(caixa);
     const vidro=new THREE.Mesh(new THREE.BoxGeometry(compr*.55,altV*.35,larg+.04),new THREE.MeshLambertMaterial({color:0x9dbbc9}));vidro.position.set(-compr*.08,altV*.72,0);veiculo.add(vidro);
+    const teto=new THREE.Mesh(new THREE.BoxGeometry(compr*.8,.5,larg*.7),new THREE.MeshBasicMaterial({color:0xffffff}));teto.position.y=altV+.85;veiculo.add(teto);
     camadaModo(rota.mode).add(veiculo);
     const acumulado=[0];let comprimento=0;
     for(let i=1;i<pontos.length;i++){comprimento+=pontos[i].distanceTo(pontos[i-1]);acumulado.push(comprimento)}
@@ -225,18 +255,19 @@ async function carregarTransportes(){
    const modo=p.mode==="all"?"all":p.mode,cor=coresModo[modo]||0xf3f0e8;
    if(!materiaisParagem.has(modo))materiaisParagem.set(modo,new THREE.MeshLambertMaterial({color:cor}));
    const marcador=new THREE.Mesh(geoParagem,materiaisParagem.get(modo));marcador.position.set(p.x,alt(p.x,p.y)+3,-p.y);camadaModo(modo).add(marcador);paragensPick.push({marcador,dados:p});
-   if((modo==="metro"||modo==="train")&&p.name){
-    const c=document.createElement("canvas");c.width=512;c.height=96;const ctx=c.getContext("2d");
-    ctx.fillStyle="rgba(18,34,48,.82)";ctx.fillRect(0,8,512,80);ctx.font="bold 34px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.fillText(p.name.slice(0,30),256,48,490);
-    const tex=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-    sprite.position.set(p.x,alt(p.x,p.y)+20,-p.y);sprite.scale.set(62,12,1);camadaModo(modo).add(sprite);
+   const nome=(modo==="metro"?"Metro ":"Comboio ")+p.name;
+   if((modo==="metro"||modo==="train")&&p.name&&!nomesRotulados.has(nome)){
+    nomesRotulados.add(nome);
+    rotulos.adicionar({texto:nome,x:p.x,y:alt(p.x,p.y)+14,z:-p.y,prioridade:1,alcance:2600,visivel:()=>grupo.visible&&camadasModo[modo].visible});
    }
   }
+  for(const modo of faixas.modos())camadaModo(modo).add(faixas.malha(modo));
+  const legenda=legendaTransportes(faixas.modos(),emJogo);
   S.add(grupo);grupoTransportes=grupo;
   // cada sentido repete o total da linha: conta cada linha uma só vez
   const viagensDia=[...new Map((dados.routes||[]).map(r=>[r.agency+"|"+r.id,r.trips_per_day||0])).values()].reduce((s,n)=>s+n,0);
   window.transportesLisboa={rotas:nRotas,veiculos:veiculosTransportes.length,paragens:(dados.stops||[]).length,viagensDia,avisos:dados.warnings||[]};
-  const bt=document.createElement("button");bt.textContent="Transportes: ligados";bt.onclick=()=>{grupo.visible=!grupo.visible;bt.textContent=grupo.visible?"Transportes: ligados":"Transportes: ocultos"};m.appendChild(bt);
+  const bt=document.createElement("button");bt.textContent="Transportes: ligados";bt.onclick=()=>{grupo.visible=!grupo.visible;legenda.style.display=grupo.visible?"flex":"none";bt.textContent=grupo.visible?"Transportes: ligados":"Transportes: ocultos"};m.appendChild(bt);
   for(const [modo,rotulo] of [["bus","Autocarros"],["tram","Elétricos"],["metro","Metro"],["train","Comboios"]]){if(!camadasModo[modo])continue;const filtro=document.createElement("button");filtro.textContent=rotulo+" ✓";filtro.onclick=()=>{camadasModo[modo].visible=!camadasModo[modo].visible;filtro.textContent=rotulo+(camadasModo[modo].visible?" ✓":" ×")};m.appendChild(filtro)}
   const popup=document.createElement("div");popup.style.cssText="display:none;position:fixed;z-index:20;left:50%;bottom:18px;transform:translateX(-50%);max-width:85vw;padding:10px 14px;border-radius:9px;background:#102536ee;color:#fff";document.body.appendChild(popup);
   const picker=new THREE.Raycaster(),ponto=new THREE.Vector2();R.domElement.addEventListener("click",ev=>{const rect=R.domElement.getBoundingClientRect();ponto.set((ev.clientX-rect.left)/rect.width*2-1,-((ev.clientY-rect.top)/rect.height)*2+1);picker.setFromCamera(ponto,cam);const hit=picker.intersectObjects(paragensPick.map(x=>x.marcador),false)[0];if(!hit){popup.style.display="none";return}const p=paragensPick.find(x=>x.marcador===hit.object)?.dados;if(p){const[h,min]=new Intl.DateTimeFormat("pt-PT",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Europe/Lisbon"}).format(new Date()).split(":").map(Number);popup.textContent=[p.name||"Paragem sem nome",p.agency||""].filter(Boolean).join(" · ")+" — Próximas (horário fictício): "+LisboaHorarios.proximos(p.name+p.agency,p.mode,h*60+min).join(", ");popup.style.display="block"}});
@@ -244,12 +275,14 @@ async function carregarTransportes(){
  }catch(e){console.warn("Transportes públicos:",e.message);window.transportesLisboa={erro:e.message}}
 }
 function atualizarTransportes(dt){
+ const escala=Math.max(2.8,Math.min(12,dist/210));faixas?.ajustar(dist);
  for(const a of veiculosTransportes){
+  a.veiculo.scale.setScalar(escala);
   a.tempo+=dt;let d=(a.fase+a.tempo*a.velocidade)%(a.comprimento*2);if(d>a.comprimento)d=a.comprimento*2-d;
   let k=0;while(k<a.acumulado.length-2&&a.acumulado[k+1]<d)k++;
   const p=a.pontos[k],q=a.pontos[k+1],seg=Math.max(.001,a.acumulado[k+1]-a.acumulado[k]),t=(d-a.acumulado[k])/seg;
   const dx=q.x-p.x,dz=q.z-p.z;
-  a.veiculo.position.set(p.x+dx*t,alt(p.x+dx*t,-(p.z+dz*t))+a.altura,p.z+dz*t);
+  a.veiculo.position.set(p.x+dx*t,alt(p.x+dx*t,-(p.z+dz*t))+a.altura+escala,p.z+dz*t);
   a.veiculo.rotation.y=Math.atan2(-dz,dx)+(d>a.comprimento?Math.PI:0);
  }
 }
@@ -258,12 +291,13 @@ function atualizarTransportes(dt){
 const vivos=new Map();let ocupado=false,total=0;
 // sem o índice (instalações antigas) tenta todos os mosaicos, como antes
 const existentes=await fetch("dados/mosaicos.json").then(r=>r.ok?r.json():null).then(x=>x&&new Set(x)).catch(()=>null);
-async function mosaicos(){if(ocupado)return;const ci=Math.floor((alvo.x+8192)/1024),cj=Math.floor((-alvo.z+8192)/1024),r=dist<900?2:3,quer=[];
+async function mosaicos(){if(ocupado)return;const ci=Math.floor((alvo.x+8192)/1024),cj=Math.floor((-alvo.z+8192)/1024),r=qualidade.raio[dist<900?0:1],quer=[];
  for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++)if(i>=0&&j>=0&&i<16&&j<16)quer.push([Math.hypot(i-ci,j-cj),i+"_"+j]);
  for(const[k,m]of vivos)if(!quer.some(q=>q[1]===k)){if(m){S.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}vivos.delete(k)}
  camadasSinaisMapa.splice(0,camadasSinaisMapa.length,...camadasSinaisMapa.filter(g=>g.parent?.parent));camadasLuzesMapa.splice(0,camadasLuzesMapa.length,...camadasLuzesMapa.filter(g=>g.parent?.parent));sinaisMapa.splice(0,sinaisMapa.length,...sinaisMapa.filter(s=>s.root.parent?.parent));lampasMapa.splice(0,lampasMapa.length,...lampasMapa.filter(x=>x.root.parent?.parent));
- const falta=quer.sort((a,b)=>a[0]-b[0]).find(q=>!vivos.has(q[1]));if(!falta)return;ocupado=true;
- try{const res=!existentes||existentes.has(falta[1])?await fetch(`dados/m_${falta[1]}.json`):null;vivos.set(falta[1],res?.ok?construir(await res.json()):null)}catch(e){console.error(e);vivos.set(falta[1],null)}ocupado=false}
+ const simples=k=>{const[i,j]=k.split("_").map(Number);return Math.max(Math.abs(i-ci),Math.abs(j-cj))>qualidade.detalhe};
+ const falta=quer.sort((a,b)=>a[0]-b[0]).find(q=>!vivos.has(q[1])||vivos.get(q[1])&&vivos.get(q[1]).userData.simples!==simples(q[1]));if(!falta)return;ocupado=true;
+ try{const res=!existentes||existentes.has(falta[1])?await fetch(`dados/m_${falta[1]}.json`):null;const novo=res?.ok?construir(await res.json(),simples(falta[1])):null,antigo=vivos.get(falta[1]);if(antigo){S.remove(antigo);antigo.traverse(o=>o.geometry?.dispose())}vivos.set(falta[1],novo)}catch(e){console.error(e);vivos.set(falta[1],null)}ocupado=false}
 // ponte e Cristo Rei (o resto dos monumentos vem das plantas do OpenStreetMap)
 function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeometry(lx,ly,lz),new THREE.MeshLambertMaterial({color:cor}));m.position.set(x,y,z);m.rotation.y=ry||0;m.castShadow=true;S.add(m)}
 {const a=[-1461,-6239],b=[-1391,-2800],dx=b[0]-a[0],dy=b[1]-a[1],ry=Math.atan2(dx,-dy);
@@ -272,6 +306,7 @@ function caixa(x,y,z,lx,ly,lz,cor,ry){const m=new THREE.Mesh(new THREE.BoxGeomet
  const y=alt(-933,-5762);caixa(-933,y+7,5762,42,14,42,0xd4c9b5);caixa(-933,y+28,5762,18,34,18,0xe8e0d0);caixa(-933,y+49,5762,13,12,13,0xe8e0d0);caixa(-933,y+61,5762,9,10,9,0xe8e0d0);caixa(-933,y+77,5762,7,22,7,0xe8e0d0);caixa(-933,y+82,5762,36,6,7,0xe8e0d0)}
 // Monumentos emblemáticos de Lisboa: modelos procedurais próprios, posicionados no sistema local do mapa.
 const grupoMonumentos=new THREE.Group();S.add(grupoMonumentos);
+const rotulos=criarRotulos(cam);
 const matMon=(cor)=>new THREE.MeshLambertMaterial({color:cor});
 const pedra=matMon(0xd8c9a9),pedraClara=matMon(0xe4d8c0),metal=matMon(0x555d64),vidro=matMon(0x8db5c4);
 const vermelho=matMon(0xb5331f); // material próprio para a estrutura vermelha da Ponte 25 de Abril
@@ -332,7 +367,10 @@ monumento("MAAT",-3017,-3818,g=>{
 },[.85,1,.85]);
 // Cabos principais e pendurais: reforçam a silhueta suspensa da Ponte 25 de Abril.
 {const g=new THREE.Group(),a=[-1461,-6239],b=[-1391,-2800],dx=b[0]-a[0],dy=b[1]-a[1];for(const t of[.3,.72]){const x=a[0]+dx*t,z=-(a[1]+dy*t);for(const side of[-14,14]){linha(g,[x+side,190,z],[a[0]+side,73,-a[1]],1.1,vermelho);linha(g,[x+side,190,z],[b[0]+side,73,-b[1]],1.1,vermelho)}for(let n=1;n<9;n++){const q=n/10,xx=x+dx*(q-.5)*.8,zz=z-dy*(q-.5)*.8;linha(g,[xx,72+115*(1-Math.abs(q-.5)*2),zz],[xx,72,zz],.32,metal)}}S.add(g)}
-for(const g of grupoMonumentos.children){const c=document.createElement("canvas");c.width=512;c.height=96;const ctx=c.getContext("2d");ctx.fillStyle="rgba(16,30,45,.86)";ctx.fillRect(4,8,504,80);ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(g.userData.nome,256,48,480);const tex=new THREE.CanvasTexture(c);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.position.set(0,115,0);sprite.scale.set(115,22,1);g.add(sprite)}
+for(const g of grupoMonumentos.children)rotulos.adicionar({texto:g.userData.nome,x:g.position.x,y:g.position.y+75,z:g.position.z,prioridade:3,alcance:9000});
+// a praça fica marcada na estátua de D. José; o terminal fluvial são os edifícios junto à margem
+rotulos.adicionar({texto:"Terreiro do Paço (Praça do Comércio)",x:2133,y:alt(2133,-2574)+14,z:2574,prioridade:4,alcance:6000});
+rotulos.adicionar({texto:"Terminal fluvial",x:2380,y:alt(2380,-2660)+22,z:2660,prioridade:.5,alcance:2500});
 
 // câmara: voo ou rua
 const alvo=new THREE.Vector3(2150,0,2450);let az=.4,el=.55,dist=700,rua=false;
@@ -419,15 +457,23 @@ formPesquisa.addEventListener("submit",e=>{e.preventDefault();const termo=inputP
 inputPesquisa.addEventListener("input",()=>{pedidoPesquisa++;clearTimeout(temporizadorPesquisa);const termo=inputPesquisa.value.trim();if(termo.length<2){listaPesquisa.hidden=true;return}temporizadorPesquisa=setTimeout(()=>pesquisarLocal(termo),350)});
 inputPesquisa.addEventListener("keydown",e=>{if(e.key==="Escape"){listaPesquisa.hidden=true;inputPesquisa.blur()}});
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea/i.test(document.activeElement?.tagName||"")){e.preventDefault();inputPesquisa.focus()}});
-const btModo=botao("Voo",()=>{rua=!rua;btModo.textContent=rua?"Rua":"Voo"});
-if(!location.search.includes("jogo"))botao("Menu",()=>location.href="./");
-iniciarHistoria({grupo:grupoMonumentos,botao,irPara:(x,y)=>{alvo.set(x,alt(x,y),-y);rua=false;btModo.textContent="Voo";dist=420;el=.4}});
-iniciarMinimapa({pais,abertos:expansao.abertos,posicao:()=>({x:alvo.x,y:-alvo.z}),irPara:(x,y)=>{alvo.set(x,Math.max(0,alt(x,y)),-y);rua=false;btModo.textContent="Voo"}});
+const nomeModo=()=>rua?"Voltar a voar":"Andar na rua";
+const btModo=botao("Andar na rua",()=>{rua=!rua;btModo.textContent=nomeModo()});
+if(!location.search.includes("jogo"))botao("Página inicial",()=>location.href="./");
+iniciarHistoria({grupo:grupoMonumentos,botao,irPara:(x,y)=>{alvo.set(x,alt(x,y),-y);rua=false;btModo.textContent=nomeModo();dist=420;el=.4}});
+iniciarMinimapa({pais,abertos:expansao.abertos,posicao:()=>({x:alvo.x,y:-alvo.z}),irPara:(x,y)=>{alvo.set(x,Math.max(0,alt(x,y)),-y);rua=false;btModo.textContent=nomeModo()}});
 const c=R.domElement;c.oncontextmenu=e=>e.preventDefault();
 c.onpointerdown=e=>c.setPointerCapture(e.pointerId);
 c.onpointermove=e=>{if(!e.buttons)return;if(e.buttons&2&&!rua){const k=dist/600;alvo.x-=(Math.cos(az)*e.movementX+Math.sin(az)*e.movementY)*k;alvo.z-=(-Math.sin(az)*e.movementX+Math.cos(az)*e.movementY)*k}
  else if(!window.pintar){az-=e.movementX*.004;el=Math.max(rua?-.6:.12,Math.min(1.5,el+e.movementY*.003))}};
-c.onwheel=e=>{dist=Math.max(60,Math.min(6000,dist*(e.deltaY>0?1.15:.87)))};
+const ampliar=f=>{dist=Math.max(60,Math.min(6000,dist*f))};
+c.onwheel=e=>ampliar(e.deltaY>0?1.15:.87);
+beliscar(c,ampliar);
+const vistaInicial={x:alvo.x,y:alvo.y,z:alvo.z,az,el,dist};
+const reporVista=()=>{az=vistaInicial.az;el=vistaInicial.el;dist=vistaInicial.dist;rua=false;btModo.textContent=nomeModo()};
+const controlos=iniciarControlos({zoom:f=>{primeiraInteracao();ampliar(f)},repor:reporVista,inicio:()=>{primeiraInteracao();reporVista();alvo.set(vistaInicial.x,vistaInicial.y,vistaInicial.z)},norte:()=>{az=0},angulo:()=>az,
+ ajuda:()=>abrirGuia({canvas:c,final:window.jogo&&{objetivo:window.jogo.objetivo,destino:window.jogo.irTerrenoLivre}})});
+seletorQualidade(qualidade,painelExploracao);
 const T={};
 let clima=0,modoDiaNoite=true,cicloManual=.5;
 const chuvaPos=new Float32Array(240*3);
@@ -440,7 +486,7 @@ btCarros=botao("Carros: ligados",()=>{visibilidadeAtores.carro=!visibilidadeAtor
 btPeoes=botao("Peões: ligados",()=>{visibilidadeAtores.peao=!visibilidadeAtores.peao;btPeoes.textContent="Peões: "+(visibilidadeAtores.peao?"ligados":"ocultos")});
 btDiaNoite=botao("Ciclo dia/noite",()=>{modoDiaNoite=!modoDiaNoite;if(!modoDiaNoite)cicloManual=(Math.sin(performance.now()/120000*Math.PI*2)+1)/2;btDiaNoite.textContent=modoDiaNoite?"Ciclo dia/noite":"Retomar dia/noite"});
 const painelMobilidade=document.createElement("aside");painelMobilidade.style.cssText="display:none;position:fixed;right:8px;bottom:48px;z-index:15;max-width:min(300px,85vw);padding:10px 12px;border-radius:10px;background:#fffffff2;color:#142536;box-shadow:0 3px 14px #0003;font:12px system-ui";document.body.appendChild(painelMobilidade);
-botao("Mobilidade",()=>{painelMobilidade.style.display=painelMobilidade.style.display==="none"?"block":"none";const t=window.transportesLisboa||{};painelMobilidade.textContent="GTFS: "+(t.rotas??"a carregar")+" percursos · "+(t.paragens??"—")+" paragens · "+(t.viagensDia??"—")+" viagens/dia. Mosaicos carregados: "+vivos.size+". A circulação e as contagens de carros/peões são demonstrativas, não posições em tempo real."});
+botao("Dados de transportes",()=>{painelMobilidade.style.display=painelMobilidade.style.display==="none"?"block":"none";const t=window.transportesLisboa||{};painelMobilidade.textContent="GTFS: "+(t.rotas??"a carregar")+" percursos · "+(t.paragens??"—")+" paragens · "+(t.viagensDia??"—")+" viagens/dia. Mosaicos carregados: "+vivos.size+". A circulação e as contagens de carros/peões são demonstrativas, não posições em tempo real."});
 const btSem=botao("Semáforos: ligados",()=>{visibilidadeInfraMapa.semaforos=!visibilidadeInfraMapa.semaforos;camadasSinaisMapa.forEach(g=>g.visible=visibilidadeInfraMapa.semaforos);btSem.textContent="Semáforos: "+(visibilidadeInfraMapa.semaforos?"ligados":"ocultos")});
 const btLuz=botao("Iluminação: ligada",()=>{visibilidadeInfraMapa.iluminacao=!visibilidadeInfraMapa.iluminacao;camadasLuzesMapa.forEach(g=>g.visible=visibilidadeInfraMapa.iluminacao);btLuz.textContent="Iluminação: "+(visibilidadeInfraMapa.iluminacao?"ligada":"oculta")});
 
@@ -455,9 +501,14 @@ onkeydown=e=>{if(/input|textarea|select/i.test(e.target?.tagName||""))return;if(
 onkeyup=e=>T[e.code]=0;
 onblur=()=>Object.keys(T).forEach(k=>T[k]=0);
 const tam=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize=tam;tam();
-carregarTransportes();
+for(const t of["pointerdown","keydown","wheel","touchstart"])addEventListener(t,primeiraInteracao,{capture:true,passive:true});
 const rel=new THREE.Clock();
-R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
+// com um painel por cima do mapa, desenha só uma vez por segundo
+const aberto=id=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=="none"};
+let ultimoDesenho=0;
+R.setAnimationLoop(()=>{if(document.hidden)return;
+ if(["popup-reclamacoes","ajuda","painel-gestao","painel-cidade"].some(aberto)&&performance.now()-ultimoDesenho<1000)return;
+ ultimoDesenho=performance.now();const dt=Math.min(.1,rel.getDelta()),
  frente=Number(!!(T.KeyW||T.ArrowUp))-Number(!!(T.KeyS||T.ArrowDown)),
  lado=Number(!!(T.KeyD||T.ArrowRight))-Number(!!(T.KeyA||T.ArrowLeft)),
  v=dt*(rua?((T.ShiftLeft||T.ShiftRight)?60:12):dist*.9);
@@ -472,11 +523,14 @@ R.setAnimationLoop(()=>{const dt=Math.min(.1,rel.getDelta()),
  const ciclo=modoDiaNoite?(Math.sin(performance.now()/120000*Math.PI*2)+1)/2:cicloManual;ambiente.intensity=.12+ciclo*.62;
  if(performance.now()-ultimoSinalMapa>850){faseSinaisMapa++;ultimoSinalMapa=performance.now();for(const s of sinaisMapa){if(!s.grupo.parent)continue;const verde=faseSinaisMapa%2===0;s.red.visible=!verde;s.green.visible=verde}}
  for(const item of lampasMapa)if(item.root.parent)item.lamp.material.color.set(ciclo<.25?0xffd36b:0x62676b);sol.intensity=.12+ciclo*.85;parM.emissiveIntensity=(1-ciclo)*.85;S.background.lerpColors(ceuNoite,ceuDia,ciclo);S.fog.color.copy(S.background);window.sistemasUrbanos?.atualizar(performance.now());
- az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=clima===2?Math.max(80,S.fog.far*.08):S.fog.far*.3;if(clima===2)S.fog.far=Math.max(900,dist*1.5);mosaicos();expansao.atualizar(alvo,dist);R.render(S,cam)});
+ az+=((T.KeyE|0)-(T.KeyQ|0))*dt;S.fog.far=Math.max(3000,dist*3);S.fog.near=clima===2?Math.max(80,S.fog.far*.08):S.fog.far*.3;if(clima===2)S.fog.far=Math.max(900,dist*1.5);mosaicos();expansao.atualizar(alvo,dist);controlos.atualizar();R.render(S,cam);rotulos.atualizar()});
 i.textContent=matchMedia("(pointer:coarse)").matches?(location.search.includes("jogo")?"Desliza para olhar · Usa o direcional para mover · Ferramentas na barra inferior":"Desliza para olhar · Usa os botões superiores para navegar"):"Arrastar: olhar · Botão direito: mover · Roda: zoom · WASD / Setas: andar · Shift: correr · Q/E: rodar";
-const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size),"A levantar os edifícios…");if(vivos.size>=20){clearInterval(inicio);l.remove();window.pronto=true}},200);
+const inicio=setInterval(()=>{passo(Math.min(99,80+vivos.size*2),"A levantar os edifícios…");if(vivos.size>=9){clearInterval(inicio);l.remove();window.pronto=true}},200);
 if(location.search.includes("jogo")){const carregar=src=>new Promise((ok,erro)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>erro(new Error("falta "+src));document.body.appendChild(s)});
  (async()=>{for(const src of["reclamacoes.js","simulacao.js","urbanismo.js","gravacao.js","painel-cidade.js","jogo.js","painel-urbanismo.js","sistemas.js"])await carregar(src);
-  await iniciarJogo({S,cam,c,alt,classes,alvo,existentes,pais,expansao,perto:d=>{dist=d}});window.iniciarPainelUrbanismo?.(window.jogo);window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo})})().catch(e=>{i.textContent="Erro no jogo: "+e.message})}
+  await iniciarJogo({S,cam,c,alt,classes,alvo,existentes,pais,expansao,perto:d=>{dist=d}});window.iniciarPainelUrbanismo?.(window.jogo);window.iniciarSistemasUrbanos({S,alt,cidade:window.jogo});
+  let visto=false;try{visto=!!localStorage.getItem("lisboa3d-ajuda-v1")}catch{}
+  if(!visto)abrirGuia({canvas:c,final:{objetivo:window.jogo.objetivo,destino:window.jogo.irTerrenoLivre}})})().catch(e=>{i.textContent="Erro no jogo: "+e.message})}
 })().catch(e=>{lt.textContent="Erro: "+e.message});
+if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
