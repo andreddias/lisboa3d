@@ -290,7 +290,7 @@ function atualizarTransportes(dt){
   let k=0;while(k<a.acumulado.length-2&&a.acumulado[k+1]<d)k++;
   const p=a.pontos[k],q=a.pontos[k+1],seg=Math.max(.001,a.acumulado[k+1]-a.acumulado[k]),t=(d-a.acumulado[k])/seg;
   const dx=q.x-p.x,dz=q.z-p.z;
-  a.veiculo.position.set(p.x+dx*t,alt(p.x+dx*t,-(p.z+dz*t))+.2+(a.alturaModelo*escala)/2,p.z+dz*t);
+  a.veiculo.position.set(p.x+dx*t,alt(p.x+dx*t,-(p.z+dz*t))+.2-.6*escala,p.z+dz*t);
   a.veiculo.rotation.y=Math.atan2(-dz,dx)+(d>a.comprimento?Math.PI:0);
  }
 }
@@ -493,8 +493,8 @@ let btCarros,btPeoes,btDiaNoite;
 btCarros=botao("Carros: ligados",()=>{visibilidadeAtores.carro=!visibilidadeAtores.carro;btCarros.textContent="Carros: "+(visibilidadeAtores.carro?"ligados":"ocultos")});
 btPeoes=botao("Peões: ligados",()=>{visibilidadeAtores.peao=!visibilidadeAtores.peao;btPeoes.textContent="Peões: "+(visibilidadeAtores.peao?"ligados":"ocultos")});
 btDiaNoite=botao("Ciclo dia/noite",()=>{modoDiaNoite=!modoDiaNoite;if(!modoDiaNoite)cicloManual=(Math.sin(performance.now()/DURACAO_CICLO_DIA_NOITE*Math.PI*2)+1)/2;btDiaNoite.textContent=modoDiaNoite?"Ciclo dia/noite":"Retomar dia/noite"});
-const painelMobilidade=document.createElement("aside");painelMobilidade.style.cssText="display:none;position:fixed;right:8px;top:86px;bottom:auto;z-index:27;width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 100px);overflow:auto;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:#fffffff2;color:#142536;box-shadow:0 3px 14px #0003;font:12px system-ui";document.body.appendChild(painelMobilidade);
-botao("Dados de transportes",()=>{painelMobilidade.style.display=painelMobilidade.style.display==="none"?"block":"none";const t=window.transportesLisboa||{};painelMobilidade.textContent="GTFS: "+(t.rotas??"a carregar")+" percursos · "+(t.paragens??"—")+" paragens · "+(t.viagensDia??"—")+" viagens/dia. Mosaicos carregados: "+vivos.size+". A circulação e as contagens de carros/peões são demonstrativas, não posições em tempo real."});
+const painelMobilidade=document.createElement("aside");painelMobilidade.style.cssText="display:none;position:fixed;right:8px;top:86px;bottom:auto;z-index:27;width:min(300px,calc(100vw - 16px));max-height:min(38vh,420px);overflow:auto;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:#fffffff2;color:#142536;box-shadow:0 3px 14px #0003;font:12px system-ui";document.body.appendChild(painelMobilidade);
+botao("Dados de transportes",()=>{painelMobilidade.style.top=(Math.max(86,document.getElementById("m").getBoundingClientRect().bottom+10))+"px";painelMobilidade.style.display=painelMobilidade.style.display==="none"?"block":"none";const t=window.transportesLisboa||{};painelMobilidade.textContent="GTFS: "+(t.rotas??"a carregar")+" percursos · "+(t.paragens??"—")+" paragens · "+(t.viagensDia??"—")+" viagens/dia. Mosaicos carregados: "+vivos.size+". A circulação e as contagens de carros/peões são demonstrativas, não posições em tempo real."});
 const btSem=botao("Semáforos: ligados",()=>{visibilidadeInfraMapa.semaforos=!visibilidadeInfraMapa.semaforos;camadasSinaisMapa.forEach(g=>g.visible=visibilidadeInfraMapa.semaforos);btSem.textContent="Semáforos: "+(visibilidadeInfraMapa.semaforos?"ligados":"ocultos")});
 const btLuz=botao("Iluminação: ligada",()=>{visibilidadeInfraMapa.iluminacao=!visibilidadeInfraMapa.iluminacao;camadasLuzesMapa.forEach(g=>g.visible=visibilidadeInfraMapa.iluminacao);btLuz.textContent="Iluminação: "+(visibilidadeInfraMapa.iluminacao?"ligada":"oculta")});
 
