@@ -1,6 +1,6 @@
 # Backlog — Lisboa 3D
 
-Só trabalho por fazer. O que já existe está descrito no README.
+Só trabalho por fazer. As correções já integradas nos PRs #27 e #28 e nos commits seguintes não voltam a aparecer como tarefas abertas; o estado atual do jogo está descrito no README.
 
 ## Evolução urbana aprovada
 
@@ -48,7 +48,7 @@ Fora do âmbito enquanto não houver nada pago.
 - Não gerar reclamações sem uma condição mensurável que as justifique.
 - Não marcar uma reclamação como resolvida apenas por o jogador a ocultar; a condição subjacente tem de deixar de existir.
 - Manter saves antigos compatíveis quando se acrescentam novos campos.
-- Executar testes automatizados e verificar os workflows antes de integrar alterações na branch principal.
+- Executar `node --test tests/*.test.cjs`, os testes Python aplicáveis e verificar os workflows antes de integrar alterações na branch principal.
 - Distinguir sempre estimativas do jogo, dados GTFS estáticos e horários fictícios.
 - Nunca alterar o mapa real ou zonas turísticas/patrimoniais protegidas por ação automática.
 - Nunca tratar os 16 km de Lisboa como limite de construção.
