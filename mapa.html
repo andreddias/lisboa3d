@@ -234,7 +234,7 @@ async function carregarTransportes(){
   const porOperador=new Map();for(const r of dados.routes||[]){if(!porOperador.has(r.agency))porOperador.set(r.agency,[]);porOperador.get(r.agency).push(r)}
   const filas=[...porOperador.values()],intercaladas=[];for(let n=0;filas.some(f=>n<f.length);n++)for(const f of filas)if(n<f.length)intercaladas.push(f[n]);
   for(const rota of intercaladas){
-   const pontos=(rota.shape||[]).map(p=>new THREE.Vector3(p[0],alt(p[0],p[1])+(rota.mode==="metro"?.25:1.8),-p[1]));
+   const pontos=(rota.shape||[]).map(p=>new THREE.Vector3(p[0],alt(p[0],p[1])+(rota.mode==="metro" ? 0.25 : 1.8),-p[1]));
    if(pontos.length<2)continue;
    faixas.juntar(rota.mode,rota.shape);camadaModo(rota.mode);
    nRotas++;
