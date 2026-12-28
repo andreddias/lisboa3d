@@ -4,10 +4,10 @@ function iniciarMinimapa({pais,posicao,irPara,abertos}){
  if(!matchMedia("(pointer:fine)").matches)return null;
  const PT=window.LisboaPortugal,T=168,cv=document.createElement("canvas"),ppp=Math.min(2,devicePixelRatio||1);
  cv.id="minimapa";cv.width=cv.height=T*ppp;cv.title="Portugal: clica para ir · roda do rato para ampliar";
- cv.style.cssText="position:fixed;right:12px;bottom:84px;width:"+T+"px;height:"+T+"px;border-radius:50%;border:2px solid #fff;box-shadow:0 4px 18px #0006;background:#3f7fa8;cursor:crosshair;z-index:23";
- document.body.appendChild(cv);
+ cv.style.cssText="position:fixed;left:72px;top:28vh;right:auto;bottom:auto;width:260px;height:260px;border-radius:50%;border:2px solid #fff;box-shadow:0 5px 22px #0008;background:#3f7fa8;cursor:crosshair;z-index:23;transition:opacity .18s ease,filter .18s ease";
+ document.body.appendChild(cv);\n const ajustarGlobo=()=>{const pequeno=innerWidth<700,baixo=innerHeight<620;cv.style.left=pequeno?"12px":"72px";cv.style.top=baixo?"25vh":"28vh";cv.style.width=cv.style.height=pequeno?"min(190px,42vw)":"min(260px,22vw)";credito.style.left=pequeno?"12px":"76px";credito.style.top=baixo?"calc(25vh + min(194px,42vw))": "calc(28vh + min(266px,22vw))"};\n window.addEventListener("resize",ajustarGlobo);
  const credito=document.createElement("small");credito.textContent="Relevo: Terrain Tiles (EU-DEM, SRTM) · CAOP · Natural Earth";
- credito.style.cssText="position:fixed;right:12px;bottom:70px;max-width:230px;font:9px system-ui;color:#fff;text-shadow:0 1px 3px #000;z-index:23;pointer-events:none;text-align:right";document.body.appendChild(credito);
+ credito.style.cssText="position:fixed;left:76px;top:calc(28vh + 266px);right:auto;bottom:auto;max-width:260px;font:9px system-ui;color:#fff;text-shadow:0 1px 3px #000;z-index:23;pointer-events:none;text-align:left";document.body.appendChild(credito);\n ajustarGlobo();
  const g=cv.getContext("2d");g.scale(ppp,ppp);
  const pontos=pais.aneis.flat(),xs=pontos.map(p=>p[0]),ys=pontos.map(p=>p[1]);
  const limites=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
