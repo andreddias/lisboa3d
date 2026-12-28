@@ -142,3 +142,17 @@ test("a seta do painel de construção tem evento de clique e fica acima dos out
  assert.match(jogo,/#ferramentas-construcao\{[^}]*z-index:60!important/);
  assert.match(jogo,/#ferramentas-construcao #alternar-construcao\{[^}]*z-index:61/);
 });
+
+
+test("globo do jogo sobe e mantém distância da pesquisa",()=>{
+ assert.match(minimapa,/Math\.max\(145,Math\.round\(innerHeight\*\.19\)\)/);
+ assert.match(minimapa,/cv\.style\.top=topo\+"px"/);
+ assert.match(minimapa,/credito\.style\.top=\(topo\+tamanho\+6\)\+"px"/);
+});
+
+test("painel recolhido mantém a seta visível e clicável para reabrir",()=>{
+ assert.match(jogo,/#ferramentas-construcao\.recolhido\{width:58px!important/);
+ assert.match(jogo,/#ferramentas-construcao\.recolhido #alternar-construcao\{[^}]*visibility:visible!important/);
+ assert.match(jogo,/#ferramentas-construcao\.recolhido #categorias-jogo,#ferramentas-construcao\.recolhido #fer\{display:none!important/);
+ assert.match(jogo,/alternarConstrucao\.addEventListener\("click",alternarPainelConstrucao\)/);
+});
