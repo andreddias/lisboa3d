@@ -5,7 +5,7 @@ function criarRotulos(cam){
  function adicionar({texto,x,y,z,prioridade=1,alcance=3000,visivel}){
   const el=document.createElement("span");el.textContent=texto;
   el.style.cssText="position:absolute;left:0;top:0;display:none;white-space:nowrap;padding:3px 8px;border-radius:6px;background:#102230e6;color:#fff;border:1px solid #ffffff66;font:600 12px/1.3 system-ui;box-shadow:0 2px 6px #0006";
-  caixa.appendChild(el);lista.push({el,texto,pos:new THREE.Vector3(x,y,z),prioridade,alcance,visivel,aberto:false});
+  caixa.appendChild(el);const rotulo={el,texto,pos:new THREE.Vector3(x,y,z),prioridade,alcance,visivel,aberto:false};lista.push(rotulo);return()=>{const i=lista.indexOf(rotulo);if(i>=0)lista.splice(i,1);el.remove()};
  }
  function atualizar(){
   const ativos=[];
