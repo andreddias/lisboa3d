@@ -3,7 +3,7 @@
 button,#i{background:#fffd;color:#123;border:0;border-radius:7px;padding:7px 11px;font:inherit}button{touch-action:manipulation}#i{position:fixed;bottom:8px;left:8px;font-size:12px}@media(max-width:700px){#m{top:6px;left:6px;right:6px;gap:4px}#m button{min-height:42px;font-size:12px;padding:7px 9px}#i{bottom:6px;left:6px;max-width:70vw;background:#ffffffe8;padding:5px;border-radius:6px}}</style>
 <div id="l" style="position:fixed;inset:0;z-index:9;background:#14222f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
 <b id="lt">A carregar Lisboa…</b><progress id="lp" max="100" value="0" style="width:min(320px,70vw)"></progress></div>
-<div id="m"></div><div id="i"></div><script src="three.min.js"></script><script src="pesquisa.js"></script><script src="horarios.js"></script><script src="historia.js"></script><script src="rotulos.js"></script><script src="transporte-visual.js"></script><script src="qualidade.js"></script><script src="controlos.js"></script><script src="grelha.js"></script><script src="portugal.js"></script><script src="expansao.js"></script><script src="minimapa.js"></script><script>
+<div id="m"></div><div id="i"></div><script src="three.min.js"></script><script src="pesquisa.js"></script><script src="horarios.js"></script><script src="historia.js"></script><script src="rotulos.js"></script><script src="transporte-visual.js"></script><script src="qualidade.js"></script><script src="controlos.js"></script><script src="grelha.js"></script><script src="portugal.js"></script><script src="expansao.js"></script><script>
 (async()=>{
 // A gestão da cidade exige rato/teclado e espaço de ecrã; no telemóvel,
 // avisamos antes de carregar o terreno e iniciar a simulação pesada.
@@ -470,7 +470,7 @@ const nomeModo=()=>rua?"Voltar a voar":"Andar na rua";
 const btModo=botao("Andar na rua",()=>{rua=!rua;btModo.textContent=nomeModo()});
 if(!location.search.includes("jogo"))botao("Sair",()=>location.href="./");
 iniciarHistoria({grupo:grupoMonumentos,botao,irPara:(x,y)=>{alvo.set(x,alt(x,y),-y);rua=false;btModo.textContent=nomeModo();dist=420;el=.4}});
-if(location.search.includes("jogo"))iniciarMinimapa({pais,abertos:expansao.abertos,posicao:()=>({x:alvo.x,y:-alvo.z}),irPara:(x,y)=>{alvo.set(x,Math.max(0,alt(x,y)),-y);rua=false;btModo.textContent=nomeModo()}});
+
 const c=R.domElement;c.oncontextmenu=e=>e.preventDefault();
 c.onpointerdown=e=>c.setPointerCapture(e.pointerId);
 c.onpointermove=e=>{if(!e.buttons)return;if(e.buttons&2&&!rua){const k=dist/600;alvo.x-=(Math.cos(az)*e.movementX+Math.sin(az)*e.movementY)*k;alvo.z-=(-Math.sin(az)*e.movementX+Math.cos(az)*e.movementY)*k}
