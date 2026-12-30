@@ -2,31 +2,34 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:linear-gradient(135deg,#b9d4ea,#3f7fa8);font:16px system-ui;color:#10202c;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
-#inicio{width:min(1480px,100%);display:grid;grid-template-columns:minmax(190px,1fr) minmax(320px,560px) minmax(190px,1fr);align-items:center;gap:clamp(18px,3vw,48px)}
-.lateral{padding:22px 20px;border:1px solid #ffffffb8;border-radius:16px;background:#ffffffe8;box-shadow:0 8px 26px #17354b20;line-height:1.6}
-.lateral h2{margin:0 0 10px;font-size:clamp(18px,1.7vw,23px);line-height:1.25}
-.lateral p{margin:0;font-size:15px}
+#inicio{width:min(1480px,100%);display:grid;grid-template-columns:minmax(250px,360px) minmax(0,1fr);align-items:center;gap:clamp(18px,2.4vw,36px)}
+#informacoes{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lateral{padding:16px 18px;border:1px solid #ffffffb8;border-radius:16px;background:#ffffffe8;box-shadow:0 8px 26px #17354b20;line-height:1.5}
+.lateral h2{margin:0 0 6px;font-size:clamp(17px,1.35vw,21px);line-height:1.25}
+.lateral p{margin:0;font-size:14px}
 #centro{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;min-width:0}
 h1{margin:0;font-size:clamp(28px,4vw,40px)}
 img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 8px 28px #0004}
 .entrada{display:block;width:100%;padding:14px 16px;border-radius:12px;background:#fff;color:inherit;text-decoration:none;font-weight:650;text-align:center;box-shadow:0 3px 12px #17354b18}
 .entrada:hover{background:#f0f7fc;transform:translateY(-1px)}
 .entrada small{display:block;margin-top:3px;font-weight:400;opacity:.75}
-.aviso{width:100%;margin:0;border-radius:10px;background:#fffffff0;padding:10px 12px;font-size:13px;line-height:1.5}
+.aviso{margin:0;font-size:13px;line-height:1.45}
 footer{width:min(1100px,100%);margin:0;border-radius:10px;background:#fffffff0;padding:10px 14px;font-size:12px;line-height:1.8;text-align:center}
 footer a{color:#0b4f80}
-@media(max-width:900px){body{padding:18px}#inicio{grid-template-columns:minmax(0,1fr) minmax(300px,560px);max-width:760px}#centro{grid-column:2;grid-row:1/3}.lateral{padding:16px}.lateral p{font-size:13px}}
-@media(max-width:620px){body{padding:12px;justify-content:flex-start;gap:14px}#inicio{display:flex;flex-direction:column;gap:12px}#centro{order:0;width:100%}.lateral{width:100%;padding:14px 16px}.lateral h2{font-size:18px}.lateral p{font-size:14px}footer{font-size:11px}}
+@media(max-width:900px){body{padding:18px}#inicio{grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:18px}.lateral{padding:14px}.lateral p{font-size:13px}}
+@media(max-width:620px){body{padding:12px;justify-content:flex-start;gap:14px}#inicio{display:flex;flex-direction:column;gap:14px}#centro{order:0;width:100%}#informacoes{order:1;width:100%;gap:10px}.lateral{width:100%;padding:13px 15px}.lateral h2{font-size:18px}.lateral p{font-size:14px}footer{font-size:11px}}
 </style>
 <main id="inicio">
-<aside class="lateral" aria-label="Sobre Lisboa"><h2>Lisboa já está construída</h2><p>A cidade está pronta para explorar: percorre as ruas, descobre os monumentos e observa Lisboa em 3D.</p></aside>
+<aside id="informacoes" aria-label="Informações sobre o mapa">
+<section class="lateral" aria-label="Sobre Lisboa"><h2>Lisboa já está construída</h2><p>Percorre as ruas, descobre os monumentos e vê Lisboa em 3D.</p></section>
+<section class="lateral" aria-label="Expansão do mapa"><h2>O mapa está aberto</h2><p>Lisboa é apenas o começo. Explora toda a cidade e outros bairros.</p></section>
+<section class="lateral" aria-label="Compatibilidade"><h2>Melhor em computador</h2><p class="aviso">Recomendado para computador. Usa rato e teclado.</p></section>
+</aside>
 <section id="centro"><h1>Lisboa 3D</h1>
 <img src="img/capa.jpg" width="1280" height="720" alt="Vista aérea da Baixa de Lisboa e do Terreiro do Paço no simulador">
 <a class="entrada" href="mapa.html">Explorar Lisboa em 3D<small>Voa sobre a cidade ou anda na rua</small></a>
 <a class="entrada" href="mapa.html?jogo">Jogar<small>És o presidente. A tua cidade fica gravada neste browser.</small></a>
-<p class="aviso"><b>Melhor em computador</b>, com rato e teclado; o jogo não abre no telemóvel. Precisa de um browser recente com WebGL.<br>A primeira visita descarrega cerca de 10 MB ou mais: conta com 10 a 30 segundos (estimativa, depende da ligação e do computador). As visitas seguintes são mais rápidas.</p>
 </section>
-<aside class="lateral" aria-label="Criar novos cenários"><h2>O mapa está aberto</h2><p>Lisboa é apenas o começo. Podes expandir o território para além da cidade e construir novos bairros, cidades e cenários à tua maneira.</p></aside>
 </main>
 <footer>Mapa: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · Relevo: Copernicus DEM e <a href="https://registry.opendata.aws/terrain-tiles">Terrain Tiles</a> (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">créditos</a>) · <a href="https://dados.cm-lisboa.pt/">Câmara Municipal de Lisboa</a><br>
 Limites: CAOP (DGTERRITORIO) · Rios: Natural Earth · Transportes: <a href="https://www.metrolisboa.pt/dados-abertos/">Metro</a>, <a href="https://carrismetropolitana.pt/open-data/">Carris Metropolitana</a>, <a href="https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS">CARRIS</a>, <a href="https://publico.cp.pt/gtfs/gtfs.zip">CP</a>, <a href="https://www.fertagus.pt/GTFSTMLzip/Fertagus_GTFS.zip">Fertagus</a></footer>
