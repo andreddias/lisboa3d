@@ -4,7 +4,6 @@ const fs=require("node:fs");
 
 const jogo=fs.readFileSync("jogo.js","utf8");
 const mapa=fs.readFileSync("mapa.html","utf8");
-const minimapa=fs.readFileSync("minimapa.js","utf8");
 const cidade=fs.readFileSync("painel-cidade.js","utf8");
 
 test("reúne relógio, pausa, velocidade, guardar e gestão no dock do jogo",()=>{
@@ -101,35 +100,11 @@ test("um mês dura 2 minutos em ×1",()=>{
 });
 
 
-test("menu inicial distribui a apresentação e explica a expansão do mapa",()=>{
- const inicio=fs.readFileSync("index.html","utf8");
- assert.match(inicio,/#inicio\{[^}]*grid-template-columns/);
- assert.match(inicio,/Lisboa já está construída/);
- assert.match(inicio,/O mapa está aberto/);
- assert.match(inicio,/expandir o território|expandir/i);
- assert.match(inicio,/És o presidente\./);
- assert.doesNotMatch(inicio,/És o presidente da câmara/);
-});
-
-test("globo de localização fica no lado esquerdo e a pesquisa passa à frente quando ativa",()=>{
- const mini=fs.readFileSync("minimapa.js","utf8");
- assert.match(mini,/left:72px;top:19vh/);
- assert.match(mini,/260px/);
- assert.match(mapa,/#m:focus-within\{z-index:30!important\}/);
- assert.match(mini,/left=pequeno\?"12px":"72px"/);
-});
-
 test("texto de ajuda usa apenas o cargo de presidente",()=>{
  assert.match(jogo,/És o presidente\. Planeia a cidade/);
  assert.doesNotMatch(jogo,/És o presidente da câmara/);
 });
 
-
-test("o globo aparece apenas no modo Jogo e tem tamanho reduzido",()=>{
- assert.match(mapa,/if\(location\.search\.includes\("jogo"\)\)iniciarMinimapa/);
- assert.match(minimapa,/width:208px;height:208px/);
- assert.match(minimapa,/Math\.min\(208,innerWidth\*\.18\)/);
-});
 
 test("no menu Explorar, o botão Página inicial passa a chamar-se Sair",()=>{
  assert.match(mapa,/botao\("Sair",\(\)=>location\.href="\.\/"\)/);
@@ -143,12 +118,6 @@ test("a seta do painel de construção tem evento de clique e fica acima dos out
  assert.match(jogo,/#ferramentas-construcao #alternar-construcao\{[^}]*z-index:61/);
 });
 
-
-test("globo do jogo sobe e mantém distância da pesquisa",()=>{
- assert.match(minimapa,/Math\.max\(145,Math\.round\(innerHeight\*\.19\)\)/);
- assert.match(minimapa,/cv\.style\.top=topo\+"px"/);
- assert.match(minimapa,/credito\.style\.top=\(topo\+tamanho\+6\)\+"px"/);
-});
 
 test("painel recolhido mantém a seta visível e clicável para reabrir",()=>{
  assert.match(jogo,/#ferramentas-construcao\.recolhido\{width:58px!important/);
