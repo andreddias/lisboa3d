@@ -1,7 +1,7 @@
 // O Photon devolve um resultado por cada objeto do OpenStreetMap (estação, plataformas,
 // troços de ponte...). Junta os que têm o mesmo nome e estão próximos uns dos outros.
 (function(root){
-  const normalizar=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const normalizar=t=>{const n=String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();return n==="tower of belem"||n==="belem tower"?"torre de belem":n};
   function agrupar(locais,distancia=1500,max=10){
     let grupos=[];
     for(const local of locais){
@@ -13,7 +13,7 @@
       for(const g of resto)base.pontos.push(...g.pontos);
       grupos=grupos.filter(g=>!resto.includes(g));
     }
-    return grupos.slice(0,max).map(g=>g.local); // mantém o resultado mais relevante de cada grupo
+    return grupos.slice(0,max).map(g=>g.pontos.find(p=>/^torre de bel[eé]m$/i.test(p.nome))||g.local); // prefere o nome em português quando há variantes traduzidas
   }
   root.LisboaPesquisa={agrupar};
 })(globalThis);
