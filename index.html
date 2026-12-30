@@ -10,9 +10,9 @@ body{margin:0;min-height:100vh;background:linear-gradient(135deg,#b9d4ea,#3f7fa8
 #centro{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;min-width:0}
 h1{margin:0;font-size:clamp(28px,4vw,40px)}
 img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 8px 28px #0004}
-.entrada{display:block;width:100%;padding:14px 16px;border-radius:12px;background:#fff;color:inherit;text-decoration:none;font-weight:650;text-align:center;box-shadow:0 3px 12px #17354b18}
+#acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.entrada{display:flex;align-items:center;justify-content:center;min-height:54px;padding:14px 16px;border-radius:12px;background:#fff;color:inherit;text-decoration:none;font-weight:650;text-align:center;box-shadow:0 3px 12px #17354b18}
 .entrada:hover{background:#f0f7fc;transform:translateY(-1px)}
-.entrada small{display:block;margin-top:3px;font-weight:400;opacity:.75}
 .aviso{margin:0;font-size:13px;line-height:1.45}
 footer{width:min(1100px,100%);margin:0;border-radius:10px;background:#fffffff0;padding:10px 14px;font-size:12px;line-height:1.8;text-align:center}
 footer a{color:#0b4f80}
@@ -27,8 +27,10 @@ footer a{color:#0b4f80}
 </aside>
 <section id="centro"><h1>Lisboa 3D</h1>
 <img src="img/capa.jpg" width="1280" height="720" alt="Vista aérea da Baixa de Lisboa e do Terreiro do Paço no simulador">
-<a class="entrada" href="mapa.html">Explorar Lisboa em 3D<small>Voa sobre a cidade ou anda na rua</small></a>
-<a class="entrada" href="mapa.html?jogo">Jogar<small>És o presidente. A tua cidade fica gravada neste browser.</small></a>
+<div id="acoes" aria-label="Opções do mapa">
+<a class="entrada" href="mapa.html">Explorar Lisboa em 3D</a>
+<a class="entrada" href="mapa.html?jogo">Jogar</a>
+</div>
 </section>
 </main>
 <footer>Mapa: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · Relevo: Copernicus DEM e <a href="https://registry.opendata.aws/terrain-tiles">Terrain Tiles</a> (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">créditos</a>) · <a href="https://dados.cm-lisboa.pt/">Câmara Municipal de Lisboa</a><br>
