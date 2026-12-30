@@ -29,7 +29,7 @@ jobs:
       - name: Obter repositório
         uses: actions/checkout@v4
       - name: Preparar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Validar sintaxe Python e JavaScript
@@ -72,7 +72,7 @@ jobs:
       - name: Obter repositório
         uses: actions/checkout@v4
       - name: Preparar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Validar sintaxe Python e JavaScript
