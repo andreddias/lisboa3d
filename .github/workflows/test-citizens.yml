@@ -42,7 +42,6 @@ jobs:
           node --check grelha.js
           node --check portugal.js
           node --check expansao.js
-          node --check minimapa.js
           node --check gravacao.js
           node --check sistemas.js
           node --check reclamacoes.js
