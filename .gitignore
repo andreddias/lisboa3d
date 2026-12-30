@@ -1,3 +1,10 @@
 dados/cache/
 dados/transportes.json
 dados/transportes.json.tmp
+
+# Ficheiros locais, segredos e bytecode Python
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
