@@ -114,7 +114,7 @@ Adicionar mapas temáticos ativáveis para:
 
 ## 9. Expansão para além do mapa original
 
-**Implementado** (ver README): Lisboa mantém os índices originais; as zonas de 64 × 64 células são acrescentadas pela ordem de abertura (`grelha.js`), sobre Portugal continental sem cidades. Abertura gratuita, contígua, com 50% de preenchimento da zona mais recente. Gravação em IndexedDB com migração, exportar e importar; minimapa nacional.
+**Implementado** (ver README): Lisboa mantém os índices originais; as zonas de 64 × 64 células são acrescentadas pela ordem de abertura (`grelha.js`), sobre Portugal continental sem cidades. Abertura gratuita, contígua, com 50% de preenchimento da zona mais recente. Gravação em IndexedDB com migração, exportar e importar;
 
 Continua em aberto (ver BACKLOG): limitar a simulação e o desenho do que está longe, e detalhe dos rios.
 
